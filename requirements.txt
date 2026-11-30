@@ -1,0 +1,11 @@
+# Python 3.12 (uv venv .venv --python 3.12)
+pandas==3.1.1
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.9.1
+statsmodels==0.15.0  # proportional odds model (CLM)
+lightgbm==4.7.0
+interpret==0.7.8      # Explainable Boosting Machine (glass-box model)
+shap==0.54.1          # post-hoc explanations
+matplotlib==3.11.2
+ipykernel==7.4.0
