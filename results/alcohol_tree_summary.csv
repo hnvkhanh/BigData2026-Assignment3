@@ -1,0 +1,5 @@
+method,qwk_mean,qwk_sd,minus_tree_alc,minus_tree_alc_sd,folds_better_than_tree_alc,pooled_accuracy,predicts_classes
+tree_alc,0.418337,0.009384,0.000000,0.000000,0,0.506733,5 6 7 8
+tree_all,0.405687,0.023104,-0.012650,0.015002,0,0.524400,4 5 6 7 8
+lgbm_alc,0.415537,0.007097,-0.002800,0.003962,1,0.522133,5 6 7
+lgbm_all,0.417807,0.007858,-0.000529,0.003315,1,0.515333,5 6 7 8

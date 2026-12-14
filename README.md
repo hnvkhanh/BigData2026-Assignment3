@@ -85,6 +85,11 @@ submissions/        generated CSVs (gitignored)
 .venv/Scripts/python src/single_tree_regressor.py # E26: single regression tree with nested-CV LightGBM comparison
 .venv/Scripts/python src/residual_lgbm.py         # E32: alcohol LightGBM + lambda x residual LightGBM
 .venv/Scripts/python src/split_ensemble.py        # E33: alcohol-only / no-alcohol LightGBM blend + SHAP, ~4 min
+.venv/Scripts/python src/plot_alcohol_quality.py  # figure: alcohol vs quality (counts, band means, class mix)
+.venv/Scripts/python src/alcohol_tree.py          # E34: decision tree on alcohol only
+.venv/Scripts/python src/alcohol_linear.py        # E35: linear / polynomial regression on alcohol only
+.venv/Scripts/python src/alcohol_isotonic.py      # E36: isotonic regression on alcohol only
+.venv/Scripts/python src/feature_trees.py         # E37: one tree per feature, then a final tree on their outputs
 uv run --no-project --python 3.10 --with "tensorflow==2.10.*" --with "numpy<1.24" --with "pandas<2.1" \
     --with "scikit-learn<1.4" --with "scipy<1.12" --with "matplotlib<3.9" python src/mlp_face.py  # E27, ~3 min
 uv run --no-project --python 3.10 --with "tensorflow==2.10.*" --with "numpy<1.24" --with "pandas<2.1" \

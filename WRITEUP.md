@@ -38,10 +38,11 @@ of it. Add new experiments at the bottom of section 4 and new rows to the submis
 
 Generated but not submitted: `ens_single_lgbm_sp.csv` (0.4215), `ens_hill.csv` (0.4208), `ens_tutz.csv`
 (0.4173), and the E01 baselines `lgbm.csv` and `ridge.csv`. E08 added `ens_single_cat_reg.csv` (0.4200),
-`ens_avg_with_cat.csv` (0.4210) and `ens_nnls_with_cat.csv` (0.4186). E33 added `ens_split_nnls.csv` (0.4164;
-it predicts no class 8). E32 added `residual_lgbm.csv`, which in effect is the alcohol-only model (lambda 0.1 on
-all OOF rows; it changes no class). The last one predicts only 29 wines as
-class 8, so its cut points look unstable; do not submit it.
+`ens_avg_with_cat.csv` (0.4210) and `ens_nnls_with_cat.csv` (0.4186). The last one predicts only 29 wines as
+class 8, so its cut points look unstable; do not submit it. E32 added `residual_lgbm.csv`, which in effect is the
+alcohol-only model (lambda 0.1 on all OOF rows; it changes no class). E33 added `ens_split_nnls.csv` (0.4164; it
+predicts no class 8). E34-E36 added `alcohol_tree.csv` (0.4183), `alcohol_linear.csv` (degree 3, 0.4171) and
+`alcohol_isotonic.csv` (0.4168). E37 added `feature_trees.csv` (0.4174).
 
 > The E08 run briefly overwrote the submitted `ens_nnls.csv`. It was regenerated from the same 9 models
 > (deterministic; the class counts and weights match S2 exactly). `ensemble.py` now refuses to overwrite an
@@ -1229,6 +1230,176 @@ class 8, so its cut points look unstable; do not submit it.
   alcohol x chemistry interactions. In return, the explanation is very clean: alcohol's step curve plus a small
   additive correction. It is no better than the alcohol-only models, which is consistent with E13 and E14.
 
+### E34: a decision tree on alcohol alone (2026-12-14)
+- **Goal:** how much of the E26 single tree (all 11 features) and of LightGBM remains when the model sees only
+  alcohol. A tree on one feature is a step function: each leaf is an alcohol interval.
+- **The data first** (`src/plot_alcohol_quality.py`, `figures/alcohol_quality.png`,
+  `results/alcohol_quality_bins.csv`). Three panels over 0.1% alcohol bins of the training data. The figure suits
+  the report's opening:
+  1. **Wines per bin.** 8,108 of 15,000 wines have under 10% alcohol (peak: 2,094 at 9.5%). Bins above 12% hold
+     about 40-150 wines.
+  2. **Mean quality with 95% CIs.** The band means are 5.38 (9-10%), 5.75 (10-11%), 6.17 (11-12%) and 6.48
+     (12-13%). The CIs of neighbouring bands do not overlap, while inside a band almost every bin's CI crosses the
+     band mean. Quality drops to 6.17 at 12.9% and 5.98 at 13%+.
+  3. **Class mix per bin** (diverging colours: reds 3-5, blues 6-8; both arms pass the dataviz palette validator).
+     Below 10% the mix is about 60% class 5 and 35% class 6; in 10-11% about 30/50 with 13% class 7; in 11-12% about
+     15/45/33; at 12-12.6% class 7 is 50-69% and class 8 up to 8%. The mix is the same in every bin of a band.
+     Classes 3 and 4 are 3-5% of almost every bin, and the 35% of class-6 wines under 10% have the same alcohol as
+     the class-5 wines, which is the 5/6 confusion every model shares.
+- **Setup:** `src/alcohol_tree.py`. The protocol is E26's: nested 5-fold CV (outer seed 2026). Depth (1-6) and
+  minimum leaf size (50-400) are chosen by 4-fold inner OOF QWK, and the cut points are fitted on those inner OOF
+  scores. The comparisons, on the same outer and inner splits, are the E26 tree on all 11 features, LightGBM on
+  alcohol only and LightGBM on all 11 (`lgbm_reg`). The final tree is tuned by 5-fold OOF on all of train.
+- **Results** (`results/alcohol_tree_{cv,summary,confusion_counts}.csv`):
+
+  | model | QWK | vs alcohol tree | folds better than the alcohol tree |
+  |---|---:|---:|---:|
+  | **tree, alcohol only** | **0.4183 +/- 0.009** | | |
+  | LightGBM, all 11 features | 0.4178 +/- 0.008 | -0.0005 | 1/5 |
+  | LightGBM, alcohol only | 0.4155 +/- 0.007 | -0.0028 | 1/5 |
+  | tree, all 11 features (E26) | 0.4057 +/- 0.023 | -0.0126 | 0/5 |
+
+  - The other ten features *hurt* a single tree. Their splits use up leaves and samples that alcohol needed, and the
+    all-feature tree collapses on fold 2 (0.361), while the alcohol tree stays at 0.403-0.429.
+  - This protocol tunes the cut points on inner folds, so its LightGBM score (0.4178) is below the 0.4215 of the
+    ensemble protocol. Compare within the table only.
+- **The final tree** (depth 3, min leaf 100, 8 leaves; `results/alcohol_tree_leaves.csv`,
+  `figures/alcohol_tree.png`, `figures/alcohol_tree_diagram.png`):
+
+  | alcohol | wines | mean quality | class |
+  |---|---:|---:|---:|
+  | < 9.97 (2 leaves) | 8,108 | 5.34-5.38 | 5 |
+  | 9.97-10.95 (2 leaves) | 3,647 | 5.74-5.76 | 6 |
+  | 10.95-11.95 (2 leaves) | 2,499 | 6.14-6.18 | 7 |
+  | 11.95-12.65 | 557 | 6.51 | 8 |
+  | > 12.65 | 189 | 6.26 | 7 |
+
+  The main splits fall at the whole numbers. The extra splits (9.85, 10.75, 11.15) separate leaves whose means differ
+  by less than 0.05 and the same class. The 12.65 split is the dip above about 12.7% (E15).
+- **Weak spots:** no class 3 or 4 is ever predicted. Of the 6,059 class-6 wines, 1,858 are predicted 6 and 2,804
+  are predicted 5. The class-8 leaf (mean 6.51) sits just above the 7|8 cut point (6.45): it predicts 8 for 379 test
+  wines but gets only 16 of 204 class-8 wines right in CV. `submissions/alcohol_tree.csv` has not been submitted.
+- **Depth sweep** (ad-hoc, scratch script; fixed depth and leaf size with the same nested cut points):
+
+  | max depth | leaves | QWK |
+  |---|---:|---:|
+  | 1 | 2 | 0.362 |
+  | 2 | 4 | 0.407 |
+  | **3** | **8** | **0.417** |
+  | 4 | 10-16 | 0.415-0.416 |
+  | 5-6 | 13-38 | 0.409-0.415 |
+  | 8-10 | 17-58 | 0.409-0.418 |
+  | unlimited (one leaf per alcohol value) | 58 | 0.413 |
+
+  Alcohol takes only 60 distinct values. Depth 2 finds the three whole-number steps; depth 3 adds the 12.65 split
+  (+0.009); every further split fits noise. Class-6 recall stays at about 31% at every depth.
+- **Takeaway:** an 8-leaf tree on alcohol ties LightGBM on the same folds and beats the all-feature tree on 5/5
+  folds. In rules: below 10% -> 5, 10-11% -> 6, 11-12% -> 7, 12-12.65% -> 8, above that -> 7.
+
+### E35: linear and polynomial regression on alcohol alone (2026-12-14)
+- **Goal:** does a plain linear model on alcohol do as well as the tree, and does a polynomial capture more?
+- **Setup:** `src/alcohol_linear.py`. Least squares of quality on alcohol, degrees 1-5 (standardised alcohol), with
+  the E34 protocol, paired with the depth-3 alcohol tree (min leaf 100). One more variant chooses the degree
+  inside each outer fold.
+- **Results** (`results/alcohol_linear_{cv,summary,coefs}.csv`, `figures/alcohol_linear.png`):
+
+  | model | QWK | vs depth-3 tree | folds better than the tree |
+  |---|---:|---:|---:|
+  | linear (degree 1) | 0.4164 +/- 0.008 | -0.0004 | 0/5 |
+  | degree 2 | 0.4164 | -0.0004 | 1/5 |
+  | degree 3 | 0.4171 | +0.0003 | 2/5 |
+  | degree 4 | 0.4162 | -0.0006 | 2/5 |
+  | degree 5 | 0.4152 | -0.0016 | 2/5 |
+  | degree chosen inside CV (3-5) | 0.4173 | +0.0005 | 3/5 |
+  | depth-3 tree | 0.4168 | | |
+
+  - **The fitted line:** quality = 5.59 + 0.36 x (alcohol - 10). Each % of alcohol adds 0.36 quality, the average
+    step height.
+  - **Why a line is enough:** QWK sees only the order of the predictions and the cut points, and a line keeps
+    alcohol's order. The linear model is therefore "cut alcohol at 5 places", and the fitted cut points land at 10
+    and 11%. It cannot model the dip above about 12.7% and never predicts class 8. Extrapolating below the data, it
+    predicts class 3 for a handful of very-low-alcohol wines.
+  - Degree 3 and above bend down above 12.5% (degree 3: class 6 again from 13.8%), but they shoot upward below 9%,
+    where there are almost no wines. That costs no QWK but would mislead as an explanation.
+  - `submissions/alcohol_linear.csv` (degree 3) has not been submitted.
+- **Takeaway:** one coefficient on alcohol gives 0.416, about 0.005 below `lgbm_reg` under the ensemble protocol.
+  That is the whole gap between the simplest possible model and the best one.
+
+### E36: isotonic regression on alcohol alone (2026-12-14)
+- **Goal:** fit the best non-decreasing function of alcohol, with no depth, degree or step positions to choose.
+- **Setup:** `src/alcohol_isotonic.py`. scikit-learn `IsotonicRegression(out_of_bounds="clip")` with the E34/E35
+  protocol, paired with the depth-3 alcohol tree, the linear model and the cubic.
+- **Results** (`results/alcohol_isotonic_{cv,summary,steps}.csv`, `figures/alcohol_isotonic.png`):
+
+  | model | QWK | vs depth-3 tree | predicts |
+  |---|---:|---:|---|
+  | **isotonic** | **0.4168 +/- 0.008** | 0.0000 (identical on 5/5 folds) | 5, 6, 7 |
+  | depth-3 tree | 0.4168 | | 5, 6, 7 |
+  | linear | 0.4164 | -0.0004 | 3, 5, 6, 7 |
+  | cubic | 0.4171 | +0.0003 | 5, 6, 7, 8 |
+
+  - The fit has 13 steps that group into the familiar bands: 5.35-5.38 below 10%, 5.74-5.77 for 10-11%, 6.14-6.18
+    for 11-12%, and 6.45 from 12%. The big jumps land at exactly 10.0, 11.0 and 12.0, found without being told
+    where to look.
+  - With a single feature the cut points decide everything, and every model puts them at 10% and 11%. That is why
+    isotonic and the tree agree fold for fold.
+  - It can only go up, so the 12%+ band is one step at 6.45, pooling the peak at 12-12.6% (about 6.5) with the dip
+    at 13%+ (about 6.0). That step is below the 7|8 cut point (6.67), so class 8 is never predicted.
+  - scikit-learn interpolates linearly between neighbouring training values, so the steps are slightly sloped.
+  - `submissions/alcohol_isotonic.csv` has not been submitted.
+- **Takeaway:** the best monotone function of alcohol is a staircase at whole numbers. Four different alcohol-only
+  models (tree, line, polynomial, isotonic) all score 0.416-0.417, so that is the ceiling for alcohol alone,
+  whatever shape the model takes.
+
+### E37: one tree per feature, then one tree on their outputs (2026-12-14)
+- **Goal:** give a final tree every feature's best one-feature summary and see what it uses.
+- **Setup:** `src/feature_trees.py`.
+  - **Level 1:** one `DecisionTreeRegressor` per feature (depth 3, min leaf 100, the E34 setting), turning that
+    feature into a predicted quality. The scores are out of fold on the base folds (seed 42); the test scores come
+    from trees fitted on all of train.
+  - **Level 2:** one tree on the 11 scores, scored like the ensembles: outer folds seed 2026, depth (2-6) and min
+    leaf (50-400) chosen by 4-fold inner OOF QWK, cut points fitted on the inner OOF scores.
+  - **Compared on the same outer folds:** a linear regression on the 11 scores, the level-1 alcohol score alone
+    (= the E34 tree) and `lgbm_reg` (cut points only, as in `ensemble.py`).
+- **Level 1** (`results/feature_trees_level1.csv`, `figures/feature_trees_level1.png`; QWK alone is OOF with cut
+  points fitted on the same rows, for ranking only):
+
+  | feature | QWK alone | what its tree learned |
+  |---|---:|---|
+  | alcohol | 0.417 | the staircase at 10, 11 and 12%, and the dip above 12.65% |
+  | total SO2 | 0.106 | a steady fall: about 5.7 below 40, 5.35 above 110 |
+  | fixed acidity | 0.082 | U-shape: low around 7-8, higher at both ends |
+  | sulphates | 0.058 | peak around 0.7-0.9 |
+  | free SO2 / residual sugar | 0.046 / 0.045 | nearly flat / a slight rise above 3 |
+  | density / citric acid | 0.034 / 0.033 | a slight fall (it tracks alcohol) / a slight rise above 0.45 |
+  | chlorides / volatile acidity / pH | 0.020 / 0.005 / 0.000 | flat |
+
+  The non-alcohol trees move quality only within about 5.4-5.9; alcohol's covers 5.35-6.5. The order matches E15.
+- **Results** (nested CV, `results/feature_trees_{cv,summary}.csv`):
+
+  | model | QWK | vs `lgbm_reg` | vs alcohol tree |
+  |---|---:|---:|---:|
+  | `lgbm_reg` | **0.4215** | | +0.0047 (better on 5/5) |
+  | **stacked trees** (11 one-feature trees -> final tree) | 0.4174 +/- 0.007 | -0.0041 (worse on 5/5) | +0.0006 (better on 2/5) |
+  | alcohol tree alone | 0.4168 | -0.0047 | |
+  | linear regression on the 11 scores | 0.4165 | -0.0051 | -0.0003 |
+
+  - The CV chose shallow final trees: depth 2 with 4 leaves on 3 of 5 folds (alcohol splits only), and depth 3-4
+    on the other two.
+  - The linear weights on the scores are alcohol 0.98, sulphates 0.39, total SO2 0.22, and the rest within +/-0.16.
+- **The final tree** (depth 3, min leaf 200, 8 leaves; `figures/feature_trees_meta.png`,
+  `results/feature_trees_meta_leaves.csv`):
+  - Its first two levels split only on the alcohol score, at the band boundaries. The alcohol score carries 99.2%
+    of the tree's error reduction.
+  - The third level splits on three other scores, and only one of those splits changes a class:
+    - sulphates, below 10% alcohol: 5.37 vs 5.43, class 5 both ways;
+    - citric acid, 11-12%: 6.27 vs 6.16, class 7 both ways;
+    - pH, 12-12.65%: 6.43 (class 7, 335 wines) vs 6.64 (class 8, 222 wines).
+  - `submissions/feature_trees.csv` (152 test wines predicted 8) has not been submitted.
+- **Takeaway:** given every feature's best one-feature tree, the final tree is the alcohol tree plus a pH split that
+  decides 7 vs 8 for about 560 top-band wines. It does not reach LightGBM. That model's extra 0.004 comes from many
+  small adjustments across hundreds of trees, which a few splits on summarised scores cannot reproduce.
+
 ## 5. Key findings so far
 
 1. **The noise ceiling is low.** Every reasonable model or ensemble scores 0.417-0.4215 in nested CV.
@@ -1324,6 +1495,17 @@ class 8, so its cut points look unstable; do not submit it.
 32. **Splitting LightGBM into alcohol-only and no-alcohol models does not help** (E33). The NNLS blend of the four
     models (regressor and classifier, each fitted twice) scores 0.4164, below `lgbm_reg` on 5/5 folds. It keeps the
     alcohol-only classifier and a small no-alcohol correction. Its exact SHAP gives alcohol 81% of the importance.
+33. **A tree on alcohol alone ties LightGBM** (E34). Depth 3 and 8 leaves give 0.4183, against 0.4178 for
+    `lgbm_reg` on the same folds and 0.4057 for the E26 tree on all features (worse on 5/5 folds). Deeper trees only
+    fit noise. The figure `figures/alcohol_quality.png` shows why: mean quality is flat within each whole-number
+    band and jumps between them.
+34. **Shape doesn't matter for alcohol** (E35, E36). A straight line (0.4164; +0.36 quality per % alcohol),
+    polynomials (0.4152-0.4171) and isotonic regression (0.4168, identical to the tree on every fold) all land at
+    0.416-0.417. With one feature, the QWK cut points at 10% and 11% decide everything. That is the alcohol-only
+    ceiling, 0.004-0.005 below the best model.
+35. **Stacking one tree per feature under a final tree adds nothing** (E37). The final tree spends 99% of its error
+    reduction on the alcohol score; its only class-changing split on another feature is pH, which decides 7 vs 8 at
+    12-12.65% alcohol. It scores 0.4174, +0.0006 over the alcohol tree and below `lgbm_reg` on 5/5 folds.
 
 ## 6. Next experiments / TODO
 
