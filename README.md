@@ -29,13 +29,15 @@ cd data && unzip -o *.zip && rm *.zip
 ## Layout
 
 ```
-src/common.py       load_data, qwk, threshold fitting (regression -> classes), stratified folds, write_submission
+src/common.py       load_data, qwk, threshold fitting (regression -> classes), stratified folds, write_submission,
+                    alcohol step indicators / alcohol band features
 src/train.py        single-model 5-fold CV baseline: --model {lgbm, ebm, ridge}
-src/base_models.py  10 base learners -> oof/<name>.npz (OOF + test predictions)
+src/base_models.py  12 base learners -> oof/<name>.npz (OOF + test predictions)
 src/ensemble.py     combiners over oof/, scored by nested CV -> results/ensemble_cv[_tag].csv, submissions/ens_*.csv
 src/ontram.py       ONTRAM ordinal neural networks (Kook et al. 2022): CV, --report (NLL/RPS), --interpret
 src/explain_shap.py TreeSHAP for CatBoost / LightGBM regression -> figures/shap_<model>/, results/shap_importance_<model>.csv
-figures/            SHAP plots, ontram GAM shape functions
+src/explain_ebm.py  EBM shape functions vs LightGBM SHAP -> figures/ebm[_band]/, results/ebm[_band]_{terms,vs_shap}.csv
+figures/            SHAP plots, EBM shape functions, ontram GAM / hybrid / alcohol-effect plots
 data/               competition files (gitignored)
 oof/                cached base-model predictions (gitignored)
 submissions/        generated CSVs (gitignored)
@@ -47,9 +49,10 @@ submissions/        generated CSVs (gitignored)
 .venv/Scripts/python src/base_models.py           # ~2 min on 28 cores; cached models are skipped (--force to redo)
 .venv/Scripts/python src/ensemble.py --write nnls hill tutz   # existing submissions are not overwritten (--overwrite, --tag)
 .venv/Scripts/python src/explain_shap.py --model cat         # or --model lgbm
-.venv/Scripts/python src/ontram.py                          # 5 ONTRAM models -> oof/ (~5 min on CPU)
+.venv/Scripts/python src/explain_ebm.py                     # EBM shape functions vs SHAP (--band: with floor(alcohol))
+.venv/Scripts/python src/ontram.py                          # 8 ONTRAM models -> oof/ (~9 min on CPU)
 .venv/Scripts/python src/ontram.py --report                 # NLL / RPS / QWK of all probabilistic models
-.venv/Scripts/python src/ontram.py --interpret              # SI-LS vs CLM coefficients, GAM shape plots
+.venv/Scripts/python src/ontram.py --interpret              # SI-LS vs CLM, GAM shapes, alcohol curves, hybrid coefficients
 ```
 
 Base learners: the paper's methods plus boosted variants.
@@ -66,6 +69,9 @@ Base learners: the paper's methods plus boosted variants.
 | `ebm` |  | Explainable Boosting Machine regression |
 | `cat_reg` |  | CatBoost regression (depth 5, l2 20, 600 trees), explained with SHAP |
 | `ontram_si_ls`, `ontram_gam`, `ontram_si_cs`, `ontram_ci`, `mcc` | ONTRAM (Kook et al.) | ordinal neural transformation models, from linear proportional odds to complex intercept; `ontram_gam` gives one log-odds-ratio curve per feature |
+| `ontram_hybrid` |  | ONTRAM with a shape network for alcohol only and linear terms for the other 10 features |
+| `clm_steps`, `ontram_gam_steps`, `ontram_hybrid_steps` |  | the same models plus 0/1 terms alcohol >= 10, 11, 12, so each coefficient is a jump in log-odds |
+| `ebm_band` |  | `ebm` plus `alcohol band` = floor(alcohol) as a 12th feature |
 
 Combiners: `tutz` is the joint ensemble of Tutz (2021) from the paper: a performance-weighted mean of class
 probabilities, then expected class and thresholds. The others are `avg` (z-score mean), `nnls` (non-negative

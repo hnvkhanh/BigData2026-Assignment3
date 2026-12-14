@@ -9,8 +9,9 @@ of it. Add new experiments at the bottom of section 4 and new rows to the submis
 | | |
 |---|---|
 | Best nested-CV QWK | 0.4215: LightGBM regression (`single:lgbm_reg`), tied with `single:lgbm_sp`. CatBoost scores 0.4200 (E08). |
+| Best interpretable-by-design model | 0.4168: proportional-odds CLM + alcohol steps (`clm_steps`, E11-E12), 14 coefficients. It is 0.0047 +/- 0.0029 below `lgbm_reg` (behind on 5/5 folds). |
 | Best public LB | 0.4446: `ens_nnls.csv` (linear stacking ensemble) |
-| Planned final picks | `ens_single_lgbm_reg.csv` (primary, explainable with TreeSHAP) + `ens_nnls.csv` (hedge) |
+| Planned final picks | `ens_single_lgbm_reg.csv` (primary, explainable with TreeSHAP) + `ens_nnls.csv` (hedge). Glass-box option: `ens_single_clm_steps_alcohol.csv` (not yet submitted). |
 | Noise level | about +/-0.009 QWK between CV folds, and probably +/-0.01-0.015 on the public LB. Gaps under 0.005 are noise. |
 
 ## 2. Evaluation protocol
@@ -283,6 +284,150 @@ class 8, so its cut points look unstable; do not submit it.
   model to present in the report next to `lgbm_reg` + SHAP. Its submission is
   `ens_single_ontram_gam_with_ontram.csv` (not submitted).
 
+### E10: EBM shape functions vs SHAP (2026-12-14)
+- **Goal:** compare an explanation that is the model itself (EBM shape functions) with a post-hoc one (TreeSHAP of
+  LightGBM), and see whether they tell the same story.
+- **Setup:** `src/explain_ebm.py` fits the `ebm` settings (`interactions=10`, 14 outer bags) on all of train and
+  explains the test set. An EBM is additive (prediction = intercept + one term per feature + 10 pair terms), and
+  each term is centred on the training data, so a main-effect term f_j(x_j) is in the same units as a SHAP value
+  (quality points, 0 = average wine). intercept + sum of terms reproduces `predict` to 4e-15. Comparison numbers
+  are per test wine: EBM's term value vs LightGBM's SHAP value for the same feature
+  (`results/ebm_vs_shap.csv`, `results/ebm_terms.csv`).
+- **Results:**
+
+  | feature | EBM mean \|term\| | LightGBM mean \|SHAP\| | correlation, per wine |
+  |---|---|---|---|
+  | alcohol | 0.284 | 0.285 | **0.992** |
+  | total sulfur dioxide | 0.039 | 0.028 | 0.960 |
+  | free sulfur dioxide | 0.031 | 0.021 | 0.958 |
+  | sulphates | 0.025 | 0.022 | 0.949 |
+  | fixed acidity, citric acid, chlorides, volatile acidity, density | 0.011-0.016 | 0.009-0.013 | 0.85-0.92 |
+  | pH | 0.009 | 0.009 | 0.50 |
+  | residual sugar | 0.005 | 0.002 | 0.25 |
+
+  The 10 pair terms add 0.033 in total (7% of all term importance). The largest pair is pH x alcohol at 0.006, so
+  the model is almost purely additive.
+- **Agreement:** the two methods rank the features the same way (alcohol >> total SO2 > free SO2 / sulphates >
+  the rest), and the shapes overlap closely for every feature with a real effect (`figures/ebm/vs_shap.png`).
+  The low correlations for pH and residual sugar come from effects that are about zero in both models, so they
+  are noise.
+- **Alcohol:** EBM gives each of the 60 distinct alcohol values its own bin, so its shape function shows the steps
+  at 10, 11 and 12 % directly (`figures/ebm/shapes.png`), just as the trees do. On top of that it adds small ramps
+  within each band, and a drop above 12.7 % where there are few wines.
+- **Where they differ:** in the sparse tails. EBM keeps going down for total SO2 above 100 (to -0.14) while
+  LightGBM flattens at about -0.08. LightGBM's `min_child_samples=100` cannot isolate the few wines out there, and
+  EBM's per-feature boosting can. The same happens for free SO2 above 35 and density above 1.000. This is why the
+  EBM importances for the SO2 features are larger.
+- **Takeaway:** a glass-box model and a post-hoc explanation of a different black box give the same picture,
+  feature by feature, which is strong evidence that the explanation reflects the data rather than one model's
+  quirks. EBM is still 0.0076 below LightGBM in nested CV (E11 paired table).
+
+### E11: alcohol step features for the linear, EBM and GAM models (2026-12-14)
+- **Goal:** E08 found that mean quality jumps at whole-number alcohol values. Give that structure to the models
+  that cannot fit it from the raw value.
+- **Check on the raw data:** mean quality just below / just above each threshold (0.2-wide windows):
+
+  | threshold | 9.5 | **10** | 10.5 | **11** | 11.5 | **12** | 12.5 |
+  |---|---|---|---|---|---|---|---|
+  | jump in mean quality | +0.01 | **+0.38** | -0.03 | **+0.38** | -0.04 | **+0.33** | -0.04 |
+
+  The half-integers are a control: nothing happens there. Above 13 % there are only 43 training wines, so no step
+  was added there.
+- **Setup:** two encodings (`common.py`):
+  - *step indicators* `alcohol >= 10`, `>= 11`, `>= 12` (0/1, not standardised), added as linear terms. Each
+    coefficient is the jump in log-odds at that level. Used by `clm_steps` (`base_models.py`) and by
+    `ontram_gam_steps` / `ontram_hybrid_steps` (`ontram.py`, see E12).
+  - *alcohol band* = floor(alcohol) as a 12th feature, for EBM (`ebm_band`), which then fits it as one step-shaped
+    shape function.
+- **Results** (nested CV, all on the same outer folds; `results/ensemble_cv_alcohol.csv`). The paired column is the
+  per-fold difference to the model without the feature, which removes the fold-to-fold noise:
+
+  | model | without | with | paired difference | folds improved | NLL without -> with |
+  |---|---|---|---|---|---|
+  | CLM | 0.4040 | **0.4168** | **+0.0129 +/- 0.0044** | 5/5 | 1.0892 -> 1.0779 |
+  | ontram GAM | 0.4121 | 0.4142 | +0.0021 +/- 0.0034 | 3/5 | 1.0826 -> 1.0783 |
+  | ontram hybrid (E12) | 0.4155 | 0.4165 | +0.0010 +/- 0.0009 | 4/5 | 1.0813 -> 1.0785 |
+  | EBM (band) | 0.4139 | 0.4125 | -0.0015 +/- 0.0049 | 2/5 | (not probabilistic) |
+
+- **Linear model:** the steps lift the CLM from last place among the interpretable models to first. With 3 extra
+  parameters it closes 73% of its gap to LightGBM (0.0175 -> 0.0047). LightGBM is still ahead on all 5 folds,
+  but by only 0.0047 +/- 0.0029.
+- **GAM:** the ontram GAM networks smooth the steps (E09), and the step terms give a small, inconsistent gain in
+  QWK but a clear gain in NLL (-0.004).
+- **EBM:** no gain. EBM's fine binning already captures the steps (E10). With the band added, EBM splits the
+  alcohol effect evenly between the two terms (0.142 each). The `alcohol band` term carries the steps
+  (-0.13 / +0.03 / +0.25 / +0.43 quality points for the 9 / 10 / 11 / 12 % bands) and raw alcohol becomes a
+  smooth ramp (`figures/ebm_band/shapes.png`). The total is the same as before (correlation with SHAP 0.993).
+  Splitting one effect over two terms makes each term harder to read, so plain `ebm` is the better model to
+  show.
+- **Submission:** `ens_single_clm_steps_alcohol.csv` (not submitted). It predicts no class 8 (classes 5/6/7 =
+  5361/2414/2225), whereas `lgbm_reg` predicts 303 eights. Its fitted cut points put the top wines into class 7.
+- **Takeaway:** the step structure is real, and it matters most for the model that is most interpretable: a
+  proportional-odds model with 14 coefficients is now within 0.005 QWK of the best tree model.
+
+### E12: ONTRAM hybrid, a shape network for alcohol and linear terms for the rest (2026-12-14)
+- **Goal:** the paper's interpretability / flexibility trade-off. E09-E10 suggest that alcohol is the only
+  non-linear feature, so test a model that is non-linear only there.
+- **Setup:** `src/ontram.py`, new `AdditiveShift` (shape networks for a chosen set of inputs, linear terms for the
+  rest), same intercepts, training and 5-network deep ensembles as E09:
+
+  | model | shift beta(x) |
+  |---|---|
+  | `ontram_hybrid` | beta_alc(alcohol) + x_rest'b (1 network, 10 linear terms) |
+  | `ontram_hybrid_steps` | the same + the 3 step terms of E11 |
+  | `ontram_gam_steps` | the ontram GAM (11 networks) + the 3 step terms |
+
+  `--interpret alcohol` refits these and the CLMs on all of train. It writes `figures/ontram/alcohol_effect.png`
+  (the alcohol effect of every model), `figures/ontram/hybrid_coefs.png` and `results/ontram_hybrid_coefs.csv`
+  (linear terms), and `results/alcohol_curves.csv`.
+- **Results** (nested CV, paired differences on the same outer folds; NLL from `ontram.py --report`):
+
+  | model | QWK | NLL | vs ontram GAM | vs ontram SI-LS (linear) |
+  |---|---|---|---|---|
+  | ontram SI-LS (E09) | 0.4028 | 1.0895 | | |
+  | ontram GAM (E09) | 0.4121 | 1.0826 | | |
+  | **ontram hybrid** | **0.4155** | **1.0813** | +0.0034 +/- 0.0043 (4/5 folds) | **+0.0127 +/- 0.0058 (5/5)** |
+  | ontram hybrid + steps | 0.4165 | 1.0785 | | |
+  | ontram GAM + steps | 0.4142 | 1.0783 | | |
+  | CLM + steps (E11) | 0.4168 | 1.0779 | | |
+
+- **Only alcohol needs to be non-linear.** One network for alcohol plus 10 linear terms beats the GAM with 11
+  networks in both QWK (within noise) and NLL. Its linear coefficients match the classical CLM's: all 10 hybrid
+  estimates are inside the CLM's 95% CIs, with or without the step terms. The spread across the 5 networks is at
+  most 0.016 (0.007 with the step terms).
+- **The alcohol effect** (`figures/ontram/alcohol_effect.png`): without step terms, the networks catch the jump
+  at 10% sharply. They smooth the one at 11% over several tenths of a percent and miss the one at 12% entirely,
+  rising straight through it. The linear CLM forces a straight line, which is wrong almost everywhere. With step
+  terms, all three models agree: average log-odds levels of about -0.74, +0.26, +1.41 and +2.14 in the 9, 10, 11
+  and 12 % bands. Within each band the effect is nearly flat
+  (range of 0.05 log-odds for the CLM, against 0.86 per band when alcohol is forced to be linear).
+- **Final interpretable model (CLM + steps, `results/ontram_hybrid_coefs.csv`).** Log-odds ratios for a higher
+  quality class, with 95% CIs:
+
+  | term | log odds-ratio | odds ratio |
+  |---|---|---|
+  | alcohol >= 10 % | 1.06 [0.93, 1.19] | x2.9 |
+  | alcohol >= 11 % | 1.22 [1.07, 1.37] | x3.4 |
+  | alcohol >= 12 % | 0.81 [0.61, 1.01] | x2.2 |
+  | alcohol within a band (per SD) | -0.06 [-0.16, 0.05] | none |
+  | total sulfur dioxide (per SD of log) | -0.12 [-0.18, -0.07] | x0.88 |
+  | free sulfur dioxide (per SD of log) | +0.10 [0.05, 0.16] | x1.11 |
+  | fixed acidity (per SD) | +0.07 [0.03, 0.11] | x1.07 |
+  | sulphates (per SD of log) | +0.05 [0.02, 0.08] | x1.05 |
+  | chlorides (per SD of log) | +0.04 [0.01, 0.07] | x1.04 |
+  | volatile acidity, citric acid, residual sugar, density, pH | CIs include 0 | |
+
+  A wine at 12% alcohol has about 22 times the odds of a higher class than one at 9.x %, all else equal
+  (exp(1.06 + 1.22 + 0.81)). Inside a band, more alcohol does nothing.
+- **Note on the step terms of the network models:** in `ontram_hybrid_steps` and `ontram_gam_steps` the alcohol
+  network takes over part of each jump, so their step coefficients are smaller (0.66 / 1.00 / 0.78 for the
+  hybrid) and vary more across seeds (sd up to 0.19). Their total alcohol curve is the same as the CLM's. That
+  is why the CLM, where the split is unique, is the one to report.
+- **Submission:** `ens_single_ontram_hybrid_steps_alcohol.csv` (not submitted).
+- **Takeaway:** the paper's trade-off resolves cleanly on this data. Flexibility is only needed for alcohol, and
+  once alcohol is given its step structure, even that can be a linear model. The CLM + steps is the simplest
+  model in the study, is about as good as any interpretable model, and is 0.005 below LightGBM.
+
 ## 5. Key findings so far
 
 1. **The noise ceiling is low.** Every reasonable model or ensemble scores 0.417-0.4215 in nested CV.
@@ -295,25 +440,33 @@ class 8, so its cut points look unstable; do not submit it.
 5. **The data differs from the original.** Alcohol is the only strong signal (Spearman 0.39, about 68% of
    SHAP importance). In the UCI data volatile acidity correlates strongly with quality; here its
    correlation is about 0.
-6. **Alcohol acts as a step function at whole-number values** (E08). This is visible in both the SHAP plots
-   and the raw means.
+6. **Alcohol acts as a step function at whole-number values** (E08, E11, E12). This is visible in the SHAP plots,
+   the EBM shape and the raw means (+0.33 to +0.38 quality at 10, 11 and 12 %, nothing at the half-integers).
+   Within a band, alcohol has no effect (CLM slope -0.06, CI includes 0).
 7. **The boosted models (LightGBM, CatBoost) agree.** Their scores are about equal and their SHAP importances
    are nearly identical, which makes the explanation robust to the choice of model.
 8. **The interpretable-by-design models agree with SHAP** (E09). The ontram GAM curves, the SI-LS odds ratios
    and the tree SHAP all rank alcohol >> total SO2 > free SO2 / sulphates / fixed acidity.
 9. **Proportional odds is too restrictive here** (E09). A complex intercept improves NLL by about 0.02 over
    every proportional-odds model, but it does not help QWK.
+10. **A glass-box model and a post-hoc explanation agree feature by feature** (E10). EBM shape functions and
+    LightGBM SHAP values correlate at 0.99 for alcohol and 0.95-0.96 for the next three features, and both rank
+    the features the same way. They differ only in sparse tails.
+11. **Only alcohol needs to be non-linear** (E12). One shape network for alcohol plus linear terms beats a full
+    GAM. With the 3 step terms even alcohol can be linear: CLM + steps scores 0.4168, +0.013 over the plain CLM
+    on 5/5 folds, and comes within 0.005 of LightGBM.
 
 ## 6. Next experiments / TODO
 
 - [x] SHAP explanations (global, dependence, local) for `lgbm_reg` and `cat_reg` (E08, `src/explain_shap.py`).
-- [ ] EBM shape functions as an interpretable-by-design comparison with the SHAP plots.
-- [ ] Add `floor(alcohol)` (or alcohol bands) as a feature for the CLM / EBM / linear models, since they
-      cannot fit the step effect from the raw value (E08). The ontram GAM also smooths the 11% and 12% steps
-      (E09), so it should be tested there too.
-- [ ] ontram hybrid: a GAM term for alcohol with linear terms for the rest (the paper's interpretability /
-      flexibility trade-off). Also consider a less restrictive intercept (see the proportional-odds
-      evidence in E09).
+- [x] EBM shape functions as an interpretable-by-design comparison with the SHAP plots (E10, `src/explain_ebm.py`).
+- [x] Alcohol step indicators / `floor(alcohol)` for the CLM, EBM and ontram GAM (E11). Large gain for the CLM,
+      none for EBM.
+- [x] ontram hybrid: a shape network for alcohol with linear terms for the rest (E12).
+- [ ] A less restrictive intercept, e.g. cut points that depend on alcohol band only (non-proportional odds for
+      alcohol). E09 found evidence against proportional odds; check whether it is all in alcohol.
+- [ ] Decide whether to submit `ens_single_clm_steps_alcohol.csv` as a glass-box final pick (it predicts no
+      class 8; see E11).
 - [ ] **Original UCI red-wine data** (1,599 rows) added to training. First check that the course allows outside
       data. This is the most likely lever to move scores by more than noise.
 - [ ] Seed-bag `lgbm_reg` (3-5 seeds) to reduce variance.

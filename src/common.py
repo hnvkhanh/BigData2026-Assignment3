@@ -19,6 +19,24 @@ FEATURES = [
 ]
 SEED = 42
 
+# Mean quality jumps by about +0.35 at each of these whole-number alcohol levels and is flat in between (WRITEUP
+# E08, E11). Above 13% there are too few wines (43 in train) for another step.
+ALC_STEPS = (10, 11, 12)
+STEP_NAMES = [f"alcohol >= {t}" for t in ALC_STEPS]
+
+
+def alcohol_steps(X):
+    """0/1 indicators alcohol >= 10, >= 11, >= 12, shape (n, 3). As linear terms, each coefficient is a jump."""
+    a = np.asarray(X["alcohol"], dtype=float)
+    return np.column_stack([a >= t for t in ALC_STEPS]).astype(np.float32)
+
+
+def with_alcohol_band(X):
+    """Add `alcohol band` = floor(alcohol), so an additive model can fit the step effect as one shape function."""
+    X = X.copy()
+    X["alcohol band"] = np.floor(X["alcohol"])
+    return X
+
 
 def load_data():
     """Return (train, test) DataFrames; the target is cast to int."""

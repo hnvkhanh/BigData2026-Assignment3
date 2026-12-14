@@ -12,6 +12,12 @@ Models (the paper's Table 2, wine part):
     ontram_ci       CI_x      h = theta_k(x)                       complex intercept (most flexible)
     mcc             MCC       softmax + cross-entropy              unordered multi-class baseline
 
+Semi-structured variants (the paper's interpretability / flexibility trade-off; WRITEUP E11, E12). s(x) holds the
+0/1 indicators alcohol >= 10, 11, 12, entered as linear terms so each coefficient is a jump in log-odds:
+    ontram_hybrid        h = theta_k - beta_alc(alcohol) - x_rest'b             shape network for alcohol only
+    ontram_hybrid_steps  h = theta_k - beta_alc(alcohol) - x_rest'b - s(x)'d
+    ontram_gam_steps     h = theta_k - sum_j beta_j(x_j) - s(x)'d
+
 A positive shift moves probability to higher classes. As in the paper, every model is a deep ensemble: n_seeds
 networks with different initialisations, whose predicted class distributions are averaged.
 
@@ -19,7 +25,9 @@ Usage:
     python src/ontram.py                        # CV all models -> oof/<name>.npz (picked up by ensemble.py)
     python src/ontram.py --models ontram_gam --force
     python src/ontram.py --report               # NLL / RPS / QWK of every probabilistic model in oof/
-    python src/ontram.py --interpret            # SI-LS coefficients vs statsmodels CLM, GAM shape plots
+    python src/ontram.py --interpret            # both parts below
+    python src/ontram.py --interpret base       # SI-LS coefficients vs statsmodels CLM, GAM shape plots
+    python src/ontram.py --interpret alcohol    # alcohol curves with / without step terms, hybrid coefficients
 """
 import argparse
 import sys
@@ -33,15 +41,31 @@ from torch import nn
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from base_models import LOG_FEATURES, OOF_DIR, run_cv  # noqa: E402
-from common import FEATURES, ROOT, SEED, TARGET, apply_thresholds, fit_thresholds, load_data, qwk  # noqa: E402
+from common import (FEATURES, ROOT, SEED, STEP_NAMES, TARGET, alcohol_steps, apply_thresholds,  # noqa: E402
+                    fit_thresholds, load_data, qwk)
 
-MODELS = ["ontram_si_ls", "ontram_gam", "ontram_si_cs", "ontram_ci", "mcc"]
+# name -> (features that get their own shape network, add the alcohol step indicators as linear terms).
+# Every input not in the first list enters linearly.
+SEMI = {
+    "ontram_hybrid": (["alcohol"], False),
+    "ontram_hybrid_steps": (["alcohol"], True),
+    "ontram_gam_steps": (FEATURES, True),
+}
+MODELS = ["ontram_si_ls", "ontram_gam", "ontram_si_cs", "ontram_ci", "mcc", *SEMI]
 torch.set_num_threads(8)
+
+
+def uses_steps(kind):
+    return kind in SEMI and SEMI[kind][1]
 
 
 # ---------------------------------------------------------------- preprocessing
 class Prep:
-    """log1p on skewed features, then standardise (statistics from the fitting rows only)."""
+    """log1p on skewed features, then standardise (statistics from the fitting rows only). With steps, the 0/1
+    alcohol step indicators are appended as columns J..J+2, unstandardised."""
+
+    def __init__(self, steps=False):
+        self.steps = steps
 
     def fit(self, X):
         Z = self._log(X)
@@ -56,7 +80,8 @@ class Prep:
         return Z.to_numpy(dtype=np.float32)
 
     def transform(self, X):
-        return (self._log(X) - self.mean) / self.std
+        Z = (self._log(X) - self.mean) / self.std
+        return np.hstack([Z, alcohol_steps(X)]) if self.steps else Z
 
 
 # ---------------------------------------------------------------- model
@@ -89,6 +114,20 @@ class FeatureNets(nn.Module):
         return self.contributions(x).sum(1, keepdim=True)
 
 
+class AdditiveShift(nn.Module):
+    """beta(x) = sum_{j in nn_idx} beta_j(x_j) + x[lin_idx]'b: shape networks for some inputs, linear for the rest."""
+
+    def __init__(self, nn_idx, lin_idx):
+        super().__init__()
+        self.nn_idx, self.lin_idx = list(nn_idx), list(lin_idx)
+        self.nets = FeatureNets(len(self.nn_idx))
+        self.linear = nn.Linear(len(self.lin_idx), 1, bias=False) if self.lin_idx else None
+
+    def forward(self, x):
+        out = self.nets(x[:, self.nn_idx])
+        return out if self.linear is None else out + self.linear(x[:, self.lin_idx])
+
+
 class Ontram(nn.Module):
     def __init__(self, kind, J, K, theta0):
         super().__init__()
@@ -104,6 +143,10 @@ class Ontram(nn.Module):
                 self.intercept[-1].bias.copy_(g0)
         else:
             self.gamma = nn.Parameter(g0)
+        if kind in SEMI:
+            nn_idx = [FEATURES.index(f) for f in SEMI[kind][0]]
+            self.shift = AdditiveShift(nn_idx, [j for j in range(J) if j not in nn_idx])
+            return
         self.shift = {"ontram_si_ls": lambda: nn.Linear(J, 1, bias=False),
                       "ontram_gam": lambda: FeatureNets(J),
                       "ontram_si_cs": lambda: mlp(J, 1),
@@ -131,6 +174,7 @@ HPARAMS = {  # lr, weight decay, max epochs
     "ontram_si_cs": (1e-3, 1e-4, 200),
     "ontram_ci": (1e-3, 1e-4, 200),
     "mcc": (1e-3, 1e-4, 200),
+    **{kind: (3e-3, 1e-4, 300) for kind in SEMI},  # same settings as the GAM
 }
 
 
@@ -169,7 +213,7 @@ def train_one(kind, X, codes, K, theta0, seed, batch=512, patience=25):
 
 
 def fit_ensemble(kind, X_tr, y_tr, labels, n_seeds):
-    prep = Prep().fit(X_tr)
+    prep = Prep(steps=uses_steps(kind)).fit(X_tr)
     Z = prep.transform(X_tr)
     codes = np.searchsorted(labels, y_tr).astype(np.int64)
     K = len(labels)
@@ -302,6 +346,120 @@ def interpret(n_seeds):
     print("wrote", out_dir / "gam_shapes.png")
 
 
+def alcohol_curve(shift_fn, X, grid):
+    """Effect of alcohol alone in an additive model, in log-odds: the shift with every other feature held at one
+    wine, as alcohol moves along the grid (the step indicators follow alcohol). 0 = average training wine."""
+    def at(values):
+        Xr = X.iloc[np.zeros(len(values), dtype=int)].reset_index(drop=True)
+        Xr["alcohol"] = values
+        return shift_fn(Xr)
+    return at(grid) - at(X["alcohol"].to_numpy()).mean()
+
+
+def ontram_shift_fn(prep, members):
+    def f(X):
+        x = torch.from_numpy(prep.transform(X))
+        with torch.no_grad():
+            return np.mean([m.shift(x).numpy().ravel() for m in members], axis=0)
+    return f
+
+
+def interpret_alcohol(n_seeds):
+    """Does a model need a step function for alcohol, and are the other features linear enough? Fits the GAM and
+    hybrid ontrams with and without the step terms and the CLM with and without them, all on the full train set."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from base_models import clm_design, fit_clm_model
+
+    BLUE, ORANGE, AQUA, TEXT, TEXT_2, GRID = "#257de0", "#f47230", "#00b894", "#191919", "#666666", "#e7e7e7"
+    train, _ = load_data()
+    X, y = train[FEATURES], train[TARGET].to_numpy()
+    labels = np.sort(np.unique(y))
+    others = [f for f in FEATURES if f != "alcohol"]
+    lo, hi = np.quantile(X["alcohol"], [0.005, 0.995])
+    grid = np.arange(np.floor(lo * 10) / 10, hi + 1e-9, 0.01)  # fine, so that a step shows as a vertical jump
+
+    curves, coefs = {}, {}
+    for steps in (False, True):
+        sc, res = fit_clm_model(X, y, labels, steps, maxiter=3000)
+        name = "clm_steps" if steps else "clm"
+        p = 11 + 3 * steps
+        beta, se = np.asarray(res.params[:p]), np.asarray(res.bse[:p])
+        curves[name] = alcohol_curve(lambda Xd: clm_design(sc, Xd, steps) @ beta, X, grid)
+        terms = FEATURES + (STEP_NAMES if steps else [])
+        coefs[name] = pd.Series(beta, terms)
+        coefs[name + "_ci_low"], coefs[name + "_ci_high"] = pd.Series(beta - 1.96 * se, terms), pd.Series(beta + 1.96 * se, terms)
+    for kind in ["ontram_gam", "ontram_gam_steps", "ontram_hybrid", "ontram_hybrid_steps"]:
+        prep, members = fit_ensemble(kind, X, y, labels, n_seeds)
+        curves[kind] = alcohol_curve(ontram_shift_fn(prep, members), X, grid)
+        if kind in SEMI and members[0].shift.linear is not None:
+            shift = members[0].shift
+            names = (FEATURES + (STEP_NAMES if uses_steps(kind) else []))
+            terms = [names[j] for j in shift.lin_idx]
+            w = np.array([m.shift.linear.weight.detach().numpy().ravel() for m in members])
+            coefs[kind], coefs[kind + "_sd_over_seeds"] = pd.Series(w.mean(0), terms), pd.Series(w.std(0), terms)
+        print(f"  fitted {kind}")
+
+    table = pd.DataFrame(coefs).reindex(others + ["alcohol"] + STEP_NAMES)
+    table.to_csv(ROOT / "results" / "ontram_hybrid_coefs.csv", float_format="%.4f")
+    print("\nlinear terms (log odds-ratio per 1 SD of the log/standardised feature; per jump for the step terms):")
+    print(table[[c for c in table.columns if not c.endswith(("_low", "_high", "_seeds"))]].round(3).to_string())
+    pd.DataFrame({"alcohol": grid, **curves}).to_csv(ROOT / "results" / "alcohol_curves.csv", index=False, float_format="%.4f")
+
+    # figure 1: the alcohol effect without and with the step terms
+    out_dir = ROOT / "figures" / "ontram"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    fam = [("ontram_gam", "ontram GAM: a network per feature", BLUE),
+           ("ontram_hybrid", "ontram hybrid: a network for alcohol, linear for the rest", ORANGE),
+           ("clm", "CLM: linear in every feature", AQUA)]
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.6), sharey=True)
+    for ax, suffix, sub in zip(axes, ["", "_steps"], ["without step terms", "with step terms alcohol >= 10, 11, 12"]):
+        for base, label, color in fam:
+            ax.plot(grid, curves[base + suffix], color=color, linewidth=2, label=label)
+        ax.axhline(0, color=TEXT_2, linewidth=0.8)
+        ax.grid(color=GRID, linewidth=0.6)
+        for s in ("top", "right"):
+            ax.spines[s].set_visible(False)
+        ax.set_title(sub, loc="left", fontsize=10, color=TEXT)
+        ax.set_xlabel("alcohol (% vol)")
+    axes[0].set_ylabel("effect on the log-odds of a higher class")
+    fig.suptitle("Effect of alcohol in four interpretable ordinal models (0 = average wine)", x=0.01, y=0.99, ha="left",
+                 fontsize=11, color=TEXT)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="upper left", bbox_to_anchor=(0.005, 0.95), ncol=3,
+               frameon=False, fontsize=9, labelcolor=TEXT_2)
+    fig.tight_layout(rect=(0, 0, 1, 0.89))
+    fig.savefig(out_dir / "alcohol_effect.png", dpi=150)
+    plt.close(fig)
+
+    # figure 2: the linear terms of the hybrid vs the CLM, both with the step terms
+    rows = sorted(others, key=lambda f: -abs(table.loc[f, "clm_steps"])) + STEP_NAMES
+    ypos = np.arange(len(rows))[::-1].astype(float)
+    ypos[-3:] -= 0.6  # gap before the step terms
+    fig, ax = plt.subplots(figsize=(7.6, 5.8))
+    t = table.loc[rows]
+    ax.errorbar(t.clm_steps, ypos + 0.14, xerr=[t.clm_steps - t.clm_steps_ci_low, t.clm_steps_ci_high - t.clm_steps],
+                fmt="o", color=AQUA, ecolor=AQUA, elinewidth=1.5, markersize=6, label="CLM + steps (95% CI)")
+    ax.errorbar(t.ontram_hybrid_steps, ypos - 0.14, xerr=t.ontram_hybrid_steps_sd_over_seeds, fmt="o", color=ORANGE,
+                ecolor=ORANGE, elinewidth=1.5, markersize=6, label=f"ontram hybrid + steps (+/- 1 sd over {n_seeds} seeds)")
+    ax.axvline(0, color=TEXT_2, linewidth=0.8)
+    ax.set_yticks(ypos, rows)
+    ax.grid(axis="y", visible=False)
+    ax.grid(axis="x", color=GRID, linewidth=0.6)
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+    ax.set_xlabel("log odds-ratio for a higher class (per 1 SD; per jump for the step terms)")
+    ax.set_title("Linear terms: ontram hybrid vs the classical CLM", loc="left", fontsize=11, color=TEXT, pad=34)
+    ax.text(0, 1.015, "Alcohol itself is a network in the hybrid and linear in the CLM, so it is not shown. The hybrid's\n"
+            "network takes part of each jump, so its step terms are smaller; the total effects agree (alcohol_effect.png).",
+            transform=ax.transAxes, color=TEXT_2, fontsize=8)
+    ax.legend(frameon=False, loc="upper right", labelcolor=TEXT_2, fontsize=9)
+    fig.tight_layout()
+    fig.savefig(out_dir / "hybrid_coefs.png", dpi=150)
+    plt.close(fig)
+    print("wrote", out_dir / "alcohol_effect.png", "and", out_dir / "hybrid_coefs.png")
+
+
 # ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser()
@@ -309,13 +467,17 @@ def main():
     ap.add_argument("--seeds", type=int, default=5, help="deep-ensemble size per fold")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--report", action="store_true")
-    ap.add_argument("--interpret", action="store_true")
+    ap.add_argument("--interpret", nargs="?", const="all", choices=["base", "alcohol", "all"])
     args = ap.parse_args()
 
     if args.report:
         return report()
     if args.interpret:
-        return interpret(args.seeds)
+        if args.interpret in ("base", "all"):
+            interpret(args.seeds)
+        if args.interpret in ("alcohol", "all"):
+            interpret_alcohol(args.seeds)
+        return
 
     train, test = load_data()
     X, y, X_test = train[FEATURES], train[TARGET].to_numpy(), test[FEATURES]

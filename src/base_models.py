@@ -19,6 +19,8 @@ Models (paper name in brackets):
     lgbm_clf   LightGBM multiclass
     ebm        Explainable Boosting Machine regression (glass box)
     cat_reg    CatBoost regression (oblivious trees; explained with SHAP in src/explain_shap.py)
+    clm_steps  clm + 0/1 indicators alcohol >= 10, 11, 12 (the step effect a linear model cannot fit)
+    ebm_band   ebm + `alcohol band` = floor(alcohol) as an extra feature
 
 Usage:  python src/base_models.py                      # every model not yet cached in oof/
         python src/base_models.py --models clm rfsp --force
@@ -34,7 +36,7 @@ from scipy.optimize import minimize
 from scipy.stats import norm
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import FEATURES, ROOT, SEED, TARGET, folds, load_data, qwk  # noqa: E402
+from common import FEATURES, ROOT, SEED, TARGET, alcohol_steps, folds, load_data, qwk, with_alcohol_band  # noqa: E402
 
 OOF_DIR = ROOT / "oof"
 LOG_FEATURES = ["residual sugar", "chlorides", "free sulfur dioxide", "total sulfur dioxide", "sulphates"]
@@ -66,18 +68,28 @@ def log_features(X):
 # ---------------------------------------------------------------- models
 # Each fit_predict(X_tr, y_tr, X_list, labels) returns a list of (score, proba_or_None), one per X in X_list.
 
-def fit_clm(X_tr, y_tr, X_list, labels):
+def clm_design(sc, X, steps):
+    """Standardised log features; with steps, plus the 0/1 alcohol step indicators (not standardised, so each
+    coefficient is the jump in log-odds at that alcohol level)."""
+    Z = sc.transform(log_features(X))
+    return np.hstack([Z, alcohol_steps(X)]) if steps else Z
+
+
+def fit_clm_model(X_tr, y_tr, labels, steps=False, maxiter=2000):
     from sklearn.preprocessing import StandardScaler
     from statsmodels.miscmodels.ordinal_model import OrderedModel
 
     sc = StandardScaler().fit(log_features(X_tr))
     codes = np.searchsorted(labels, y_tr)
-    res = OrderedModel(codes, sc.transform(log_features(X_tr)), distr="logit").fit(method="bfgs", maxiter=2000, disp=False)
-    out = []
-    for X in X_list:
-        p = res.predict(sc.transform(log_features(X)))
-        out.append((expected_class(p, labels), p))
-    return out
+    res = OrderedModel(codes, clm_design(sc, X_tr, steps), distr="logit").fit(method="bfgs", maxiter=maxiter, disp=False)
+    return sc, res
+
+
+def make_fit_clm(steps):
+    def fit(X_tr, y_tr, X_list, labels):
+        sc, res = fit_clm_model(X_tr, y_tr, labels, steps)
+        return [(expected_class(p := res.predict(clm_design(sc, X, steps)), labels), p) for X in X_list]
+    return fit
 
 
 def rf_params(**kw):
@@ -192,10 +204,18 @@ def fit_cat_reg(X_tr, y_tr, X_list, labels):
     return [(m.predict(X), None) for X in X_list]
 
 
-def fit_ebm(X_tr, y_tr, X_list, labels):
+def make_ebm():
     from interpret.glassbox import ExplainableBoostingRegressor
-    m = ExplainableBoostingRegressor(interactions=10, random_state=SEED, n_jobs=N_JOBS).fit(X_tr, y_tr)
-    return [(m.predict(X), None) for X in X_list]
+    return ExplainableBoostingRegressor(interactions=10, random_state=SEED, n_jobs=N_JOBS)
+
+
+def make_fit_ebm(band):
+    prep = with_alcohol_band if band else (lambda X: X)
+
+    def fit(X_tr, y_tr, X_list, labels):
+        m = make_ebm().fit(prep(X_tr), y_tr)
+        return [(m.predict(prep(X)), None) for X in X_list]
+    return fit
 
 
 # ---------------------------------------------------------------- CV driver
@@ -223,7 +243,8 @@ def run_cv(name, fit, X, y, X_test, labels, n_splits=5):
 
 
 def main():
-    all_models = ["clm", "rf_clf", "naive_of", "of_qwk", "rfsp", "lgbm_sp", "lgbm_reg", "lgbm_clf", "ebm", "cat_reg"]
+    all_models = ["clm", "rf_clf", "naive_of", "of_qwk", "rfsp", "lgbm_sp", "lgbm_reg", "lgbm_clf", "ebm", "cat_reg",
+                  "clm_steps", "ebm_band"]
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", nargs="+", default=all_models, choices=all_models)
     ap.add_argument("--force", action="store_true", help="recompute models already cached in oof/")
@@ -233,8 +254,9 @@ def main():
     X, y, X_test = train[FEATURES], train[TARGET].to_numpy(), test[FEATURES]
     labels = np.sort(np.unique(y))
 
-    fits = dict(clm=fit_clm, rf_clf=fit_rf_clf, naive_of=fit_naive_of, rfsp=make_fit_sp(rf_binary),
-                lgbm_sp=make_fit_sp(lgbm_binary), lgbm_reg=fit_lgbm_reg, lgbm_clf=fit_lgbm_clf, ebm=fit_ebm, cat_reg=fit_cat_reg)
+    fits = dict(clm=make_fit_clm(False), rf_clf=fit_rf_clf, naive_of=fit_naive_of, rfsp=make_fit_sp(rf_binary),
+                lgbm_sp=make_fit_sp(lgbm_binary), lgbm_reg=fit_lgbm_reg, lgbm_clf=fit_lgbm_clf,
+                ebm=make_fit_ebm(False), cat_reg=fit_cat_reg, clm_steps=make_fit_clm(True), ebm_band=make_fit_ebm(True))
     for name in args.models:
         if (OOF_DIR / f"{name}.npz").exists() and not args.force:
             print(f"{name:10s} cached, skipping")

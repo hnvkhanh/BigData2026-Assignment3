@@ -1,0 +1,22 @@
+term,kind,mean_abs,share_pct
+alcohol,main,0.28436,57.43952
+total sulfur dioxide,main,0.03869,7.81631
+free sulfur dioxide,main,0.03080,6.22204
+sulphates,main,0.02507,5.06437
+fixed acidity,main,0.01587,3.20516
+citric acid,main,0.01561,3.15386
+chlorides,main,0.01431,2.89104
+volatile acidity,main,0.01252,2.52966
+density,main,0.01080,2.18115
+pH,main,0.00919,1.85726
+pH & alcohol,pair,0.00594,1.20075
+residual sugar,main,0.00448,0.90589
+volatile acidity & sulphates,pair,0.00409,0.82649
+fixed acidity & pH,pair,0.00359,0.72585
+citric acid & sulphates,pair,0.00357,0.72211
+fixed acidity & total sulfur dioxide,pair,0.00290,0.58634
+fixed acidity & alcohol,pair,0.00286,0.57815
+citric acid & pH,pair,0.00285,0.57544
+total sulfur dioxide & alcohol,pair,0.00281,0.56725
+fixed acidity & volatile acidity,pair,0.00255,0.51491
+pH & sulphates,pair,0.00216,0.43647
