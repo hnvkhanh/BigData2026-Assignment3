@@ -31,8 +31,11 @@ cd data && unzip -o *.zip && rm *.zip
 ```
 src/common.py       load_data, qwk, threshold fitting (regression -> classes), stratified folds, write_submission
 src/train.py        single-model 5-fold CV baseline: --model {lgbm, ebm, ridge}
-src/base_models.py  9 base learners -> oof/<name>.npz (OOF + test predictions)
-src/ensemble.py     combiners over oof/, scored by nested CV -> results/ensemble_cv.csv, submissions/ens_*.csv
+src/base_models.py  10 base learners -> oof/<name>.npz (OOF + test predictions)
+src/ensemble.py     combiners over oof/, scored by nested CV -> results/ensemble_cv[_tag].csv, submissions/ens_*.csv
+src/ontram.py       ONTRAM ordinal neural networks (Kook et al. 2022): CV, --report (NLL/RPS), --interpret
+src/explain_shap.py TreeSHAP for CatBoost / LightGBM regression -> figures/shap_<model>/, results/shap_importance_<model>.csv
+figures/            SHAP plots, ontram GAM shape functions
 data/               competition files (gitignored)
 oof/                cached base-model predictions (gitignored)
 submissions/        generated CSVs (gitignored)
@@ -42,7 +45,11 @@ submissions/        generated CSVs (gitignored)
 
 ```bash
 .venv/Scripts/python src/base_models.py           # ~2 min on 28 cores; cached models are skipped (--force to redo)
-.venv/Scripts/python src/ensemble.py --write nnls hill tutz
+.venv/Scripts/python src/ensemble.py --write nnls hill tutz   # existing submissions are not overwritten (--overwrite, --tag)
+.venv/Scripts/python src/explain_shap.py --model cat         # or --model lgbm
+.venv/Scripts/python src/ontram.py                          # 5 ONTRAM models -> oof/ (~5 min on CPU)
+.venv/Scripts/python src/ontram.py --report                 # NLL / RPS / QWK of all probabilistic models
+.venv/Scripts/python src/ontram.py --interpret              # SI-LS vs CLM coefficients, GAM shape plots
 ```
 
 Base learners: the paper's methods plus boosted variants.
@@ -57,6 +64,8 @@ Base learners: the paper's methods plus boosted variants.
 | `lgbm_sp` |  | RFSp construction with LightGBM binary classifiers |
 | `lgbm_reg`, `lgbm_clf` |  | LightGBM regression / multiclass (heavily regularised) |
 | `ebm` |  | Explainable Boosting Machine regression |
+| `cat_reg` |  | CatBoost regression (depth 5, l2 20, 600 trees), explained with SHAP |
+| `ontram_si_ls`, `ontram_gam`, `ontram_si_cs`, `ontram_ci`, `mcc` | ONTRAM (Kook et al.) | ordinal neural transformation models, from linear proportional odds to complex intercept; `ontram_gam` gives one log-odds-ratio curve per feature |
 
 Combiners: `tutz` is the joint ensemble of Tutz (2021) from the paper: a performance-weighted mean of class
 probabilities, then expected class and thresholds. The others are `avg` (z-score mean), `nnls` (non-negative
@@ -88,6 +97,9 @@ Methods it builds on that are implemented here:
   *Journal of Classification, 39*(2), 241–263. https://doi.org/10.1007/s00357-021-09406-4 (`rfsp`, `tutz`)
 - Frank, E., & Hall, M. (2001). A simple approach to ordinal classification. In *Machine Learning: ECML 2001*,
   LNCS 2167, 145–156. https://doi.org/10.1007/3-540-44795-4_13 (binary decomposition behind `rfsp`, `lgbm_sp`)
+- Kook, L., Herzog, L., Hothorn, T., Dürr, O., & Sick, B. (2022). Deep and interpretable regression models for
+  ordinal outcomes. *Pattern Recognition, 122*, 108263. https://doi.org/10.1016/j.patcog.2021.108263
+  (`src/ontram.py`; code from the authors: https://github.com/LucasKookUZH/ontram-paper)
 - Caruana, R., Niculescu-Mizil, A., Crew, G., & Ksikes, A. (2004). Ensemble selection from libraries of models.
   In *Proceedings of the 21st International Conference on Machine Learning (ICML)*.
   https://doi.org/10.1145/1015330.1015432 (`hill`)

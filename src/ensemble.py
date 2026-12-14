@@ -14,7 +14,7 @@ Combiners:
     hill         greedy forward selection with replacement (Caruana et al., 2004) on standardised scores
     stack_lr     multinomial logistic regression on all class probabilities and scores, then expected class
 
-Usage:  python src/ensemble.py [--models clm rfsp ...] [--write tutz nnls ...]
+Usage:  python src/ensemble.py [--models clm rfsp ...] [--write tutz nnls ...] [--tag name] [--overwrite]
 """
 import argparse
 import sys
@@ -27,7 +27,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import StratifiedKFold
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import ID, ROOT, TARGET, apply_thresholds, fit_thresholds, load_data, qwk, qwk_fast, write_submission  # noqa: E402
+from common import ID, ROOT, SUBMISSIONS, TARGET, apply_thresholds, fit_thresholds, load_data, qwk, qwk_fast, write_submission  # noqa: E402
 
 OOF_DIR = ROOT / "oof"
 RESULTS = ROOT / "results"
@@ -141,7 +141,11 @@ def main():
     ap.add_argument("--models", nargs="+", default=None, help="subset of oof/ models (default: all)")
     ap.add_argument("--write", nargs="*", default=None,
                     help="combiners to write submissions for (default: the best two by nested CV)")
+    ap.add_argument("--tag", default="", help="suffix for the results CSV and submission names, e.g. 'with_cat'")
+    ap.add_argument("--overwrite", action="store_true",
+                    help="allow replacing an existing submission file (they may already be on Kaggle)")
     args = ap.parse_args()
+    suffix = f"_{args.tag}" if args.tag else ""
 
     train, test = load_data()
     y = train[TARGET].to_numpy()
@@ -177,15 +181,19 @@ def main():
 
     res = pd.DataFrame(rows).sort_values("qwk_mean", ascending=False).reset_index(drop=True)
     RESULTS.mkdir(exist_ok=True)
-    res.to_csv(RESULTS / "ensemble_cv.csv", index=False)
+    res.to_csv(RESULTS / f"ensemble_cv{suffix}.csv", index=False)
     print("\n" + res.to_string(index=False, float_format="%.4f"))
 
     to_write = args.write if args.write is not None else [m for m in res.method if m in combiners][:2]
     all_rows = np.arange(len(y))
     for name in to_write:
+        out_name = "ens_" + name.replace(":", "_") + suffix
+        if (SUBMISSIONS / f"{out_name}.csv").exists() and not args.overwrite:
+            print(f"\n{name}: submissions/{out_name}.csv exists, not overwriting (use --tag or --overwrite)")
+            continue
         predict, thr, weights = fit(models, all_rows, y, labels, combiners[name])
         pred = apply_thresholds(predict("test", None), thr, labels)
-        path = write_submission(test[ID], pred, "ens_" + name.replace(":", "_"))
+        path = write_submission(test[ID], pred, out_name)
         dist = pd.Series(pred).value_counts().sort_index().to_dict()
         print(f"\n{name}: wrote {path.name}  test class counts {dist}")
         if weights:

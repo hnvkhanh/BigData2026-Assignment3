@@ -8,7 +8,7 @@ of it. Add new experiments at the bottom of section 4 and new rows to the submis
 
 | | |
 |---|---|
-| Best nested-CV QWK | 0.4215: LightGBM regression (`single:lgbm_reg`), tied with `single:lgbm_sp` |
+| Best nested-CV QWK | 0.4215: LightGBM regression (`single:lgbm_reg`), tied with `single:lgbm_sp`. CatBoost scores 0.4200 (E08). |
 | Best public LB | 0.4446: `ens_nnls.csv` (linear stacking ensemble) |
 | Planned final picks | `ens_single_lgbm_reg.csv` (primary, explainable with TreeSHAP) + `ens_nnls.csv` (hedge) |
 | Noise level | about +/-0.009 QWK between CV folds, and probably +/-0.01-0.015 on the public LB. Gaps under 0.005 are noise. |
@@ -35,7 +35,13 @@ of it. Add new experiments at the bottom of section 4 and new rows to the submis
 | S3 | 2026-11-30 | `ens_single_lgbm_reg.csv` | LightGBM regression, regularised (E06) | **0.4215** +/- 0.009 | 0.4409 | primary final candidate |
 
 Generated but not submitted: `ens_single_lgbm_sp.csv` (0.4215), `ens_hill.csv` (0.4208), `ens_tutz.csv`
-(0.4173), and the E01 baselines `lgbm.csv` and `ridge.csv`.
+(0.4173), and the E01 baselines `lgbm.csv` and `ridge.csv`. E08 added `ens_single_cat_reg.csv` (0.4200),
+`ens_avg_with_cat.csv` (0.4210) and `ens_nnls_with_cat.csv` (0.4186). The last one predicts only 29 wines as
+class 8, so its cut points look unstable; do not submit it.
+
+> The E08 run briefly overwrote the submitted `ens_nnls.csv`. It was regenerated from the same 9 models
+> (deterministic; the class counts and weights match S2 exactly). `ensemble.py` now refuses to overwrite an
+> existing submission unless `--overwrite` is given. Use `--tag` for runs on a different model set.
 
 ## 4. Experiments
 
@@ -154,6 +160,129 @@ Generated but not submitted: `ens_single_lgbm_sp.csv` (0.4215), `ens_hill.csv` (
   split. The 0.0037 gap between nnls and lgbm_reg is noise, so it is not a reason to change the plan. Do not
   tune against the public LB.
 
+### E08: CatBoost + SHAP (2026-11-30)
+- **Goal:** test CatBoost as another boosted model, and produce SHAP explanations for the report.
+- **Setup:** scratch sweep of `CatBoostRegressor` (OOF, optimistic), then the best setting added to
+  `base_models.py` as `cat_reg`. The ensembles were rerun over 10 models (`ensemble.py --tag with_cat`, which
+  writes `results/ensemble_cv_with_cat.csv`). `src/explain_shap.py` fits the model on all of train and
+  explains the test set with `shap.TreeExplainer`.
+- **Sweep** (OOF, optimistic; regularised LightGBM scored 0.4228 on the same metric):
+
+  | depth | l2_leaf_reg | lr | iterations | QWK |
+  |---|---|---|---|---|
+  | 6 | 3 | 0.03 | 1000 | 0.4079 (close to CatBoost defaults) |
+  | 4 | 10 | 0.03 | 1000 | 0.4158 |
+  | 4 | 10 | 0.02 | 1500 | 0.4194 |
+  | 3 | 10 | 0.03 | 1500 | 0.4184 |
+  | 5 | 20 | 0.03 | 1000 | 0.4201 |
+  | 6 | 30 | 0.02 | 1200 (+ min_data_in_leaf 100, Bernoulli 0.7) | 0.4168 |
+  | **5** | **20** | **0.03** | **600** | **0.4229** |
+  | 5 | 20 | 0.015 | 1500 | 0.4217 |
+  | 5 | 50 | 0.03 | 1000 | 0.4218 |
+  | 4 | 20 | 0.01 | 2500 | 0.4205 |
+- **Results** (nested CV): `single:cat_reg` scored **0.4200 +/- 0.011**, below lgbm_reg (0.4215) and about
+  equal to naive_of (0.4202). Adding it to the blends: avg 0.4210 (up from 0.4188), hill 0.4195 (down from
+  0.4208), nnls 0.4186 (down from 0.4207), stack_lr 0.4160. NNLS gave it weight 0.063. None of these changes
+  is outside the noise.
+- **SHAP** (CatBoost; LightGBM gives nearly the same numbers): the explanations are exact. base + sum(SHAP)
+  matches the prediction to 1e-15, and CatBoost's native `ShapValues` equal `shap.TreeExplainer` to 0.
+  Mean |SHAP| in quality points:
+
+  | feature | CatBoost | LightGBM |
+  |---|---|---|
+  | alcohol | 0.288 (68%) | 0.285 (67%) |
+  | total sulfur dioxide | 0.028 | 0.028 |
+  | sulphates | 0.022 | 0.022 |
+  | free sulfur dioxide | 0.018 | 0.021 |
+  | fixed acidity | 0.014 | 0.013 |
+  | citric acid / chlorides / volatile acidity / pH / density | 0.008-0.011 each | 0.009-0.013 each |
+  | residual sugar | 0.002 | 0.002 |
+
+  Figures are in `figures/shap_cat/` and `figures/shap_lgbm/` (importance, beeswarm, dependence and local
+  plots). The tables are in `results/shap_importance_{cat,lgbm}.csv`.
+- **Alcohol has a step effect.** Its SHAP contribution is flat within each whole-number band and jumps at
+  10, 11 and 12 % (from about -0.26 to +0.05 to +0.45 to +0.75). The raw data shows the same pattern: mean
+  quality is 5.37 for alcohol in [9.8, 10) and 5.76 in [10, 10.2), then 5.77 in [10.8, 11) and 6.14 in
+  [11, 11.2). This is probably an artifact of the synthetic generator. It also helps explain why the linear
+  CLM is the weakest model.
+- **Other effects:** total SO2 above about 40 lowers quality slightly. Sulphates around 0.7-0.9 raise it
+  slightly. Volatile acidity is close to irrelevant, unlike in the original UCI data.
+- **Takeaway:** CatBoost matches LightGBM but does not beat it, and adds nothing to the ensembles. Its main
+  value is a second, independent tree model that gives the same SHAP story, which makes the explanation
+  more credible. Keep `lgbm_reg` as the primary submission.
+
+### E09: ONTRAM (ordinal neural network transformation models) (2026-11-30)
+- **Paper:** Kook, Herzog, Hothorn, Duerr & Sick (2022), "Deep and interpretable regression models for ordinal
+  outcomes", *Pattern Recognition* 122, 108263. Their tabular test case is the original red-wine data.
+- **Goal:** test the paper's interpretable-to-flexible family of ordinal neural networks on our data. The
+  focus is the **ontram GAM**, which is interpretable by design, non-linear, and gives one log-odds-ratio
+  curve per feature.
+- **Setup:** `src/ontram.py` (PyTorch, CPU). P(Y <= k | x) = sigmoid(theta_k - shift(x)), trained on the
+  ordinal NLL (paper eq. 8), with monotone cut points via theta_k = theta_1 + sum exp(gamma_i) (eq. 9).
+  The five models from the paper's Table 2 are:
+
+  | name | paper | transformation function |
+  |---|---|---|
+  | `ontram_si_ls` | SI-LS_x | theta_k - x'beta (proportional odds, same model as the CLM) |
+  | `ontram_gam` | SI-CS*_x | theta_k - sum_j beta_j(x_j), one 1->16->16->1 network per feature |
+  | `ontram_si_cs` | SI-CS_x | theta_k - beta(x), a 2x64 network |
+  | `ontram_ci` | CI_x | theta_k(x), complex intercept from a 2x64 network |
+  | `mcc` | MCC | 2x64 network, softmax cross-entropy |
+
+  Inputs get log1p on the skewed features and are then standardised. Training uses AdamW with batch 512 and
+  early stopping on a 10% split of the fitting rows (patience 25). Each model is a deep ensemble of 5
+  networks with averaged probabilities, as in the paper. The 5-fold CV took 23-95 s per model.
+- **Probabilistic scores** (OOF; `results/proba_scores.csv`; lower is better for NLL and RPS, which are the
+  paper's metrics):
+
+  | model | NLL | RPS | QWK (OOF, optimistic) |
+  |---|---|---|---|
+  | lgbm_clf | **1.0606** | **0.0726** | 0.4230 |
+  | rf_clf | 1.0624 | 0.0729 | 0.4225 |
+  | lgbm_sp | 1.0626 | 0.0726 | 0.4237 |
+  | ontram_ci | 1.0687 | 0.0735 | 0.4033 |
+  | rfsp | 1.0693 | 0.0730 | 0.4227 |
+  | mcc | 1.0715 | 0.0736 | 0.4053 |
+  | ontram_gam | 1.0826 | 0.0734 | 0.4141 |
+  | ontram_si_cs | 1.0877 | 0.0739 | 0.4029 |
+  | clm | 1.0892 | 0.0741 | 0.4071 |
+  | ontram_si_ls | 1.0895 | 0.0741 | 0.4051 |
+- **Nested-CV QWK** (`ensemble.py --tag with_ontram`, `results/ensemble_cv_with_ontram.csv`): ontram_gam
+  **0.4121**, ontram_si_ls 0.4028, ontram_ci 0.4011, mcc 0.3997, ontram_si_cs 0.3974. For comparison, CLM
+  scored 0.4040, EBM 0.4139 and lgbm_reg 0.4215. With 15 models, the best blends were stack_lr 0.4210, hill
+  0.4204 and nnls 0.4200, so the ONTRAM models add nothing to the ensembles.
+- **The paper's claims, checked on our data:**
+  - *SI-LS matches the classical proportional odds model.* Confirmed: NLL 1.0895 vs 1.0892, and the
+    coefficients agree to 2-3 decimals (`results/ontram_si_ls_coefs.csv`). Examples: alcohol 0.873 vs 0.873,
+    total SO2 -0.157 vs -0.157.
+  - *CI matches MCC.* Confirmed, and CI is slightly better: NLL 1.0687 vs 1.0715. CI also converges fast (best
+    validation epoch about 7 in a trace).
+  - *More flexibility gives better NLL.* Partly. The flexible intercept (CI) beats every model that keeps
+    proportional odds by about 0.015-0.02 NLL. **The proportional-odds assumption looks violated:** the
+    effect of x differs between class boundaries.
+- **QWK vs NLL:** ontram_ci has the best NLL of the neural models but one of the worst QWKs. The paper
+  discusses this: models fitted for proper scoring rules (NLL/RPS) and models judged on a classification
+  metric (QWK) are answering different questions. For QWK, the additive GAM structure helps more than raw
+  flexibility.
+- **Interpretation (ontram GAM fitted on all of train, 5 networks):** `figures/ontram/gam_shapes.png`
+  (the paper's Fig. 9 for this data) and `results/ontram_gam_effect_range.csv`. The y-axis is a log
+  odds-ratio for a higher class, so it is directly interpretable.
+  - **Alcohol** dominates (curve range 3.2 log-odds). It is flat below 10%, then jumps by about 1.0 at 10%
+    (odds of a higher class about x2.7), then rises roughly linearly. The networks smooth the steps at 11%
+    and 12% that the trees and SHAP showed (E08). This probably explains part of the GAM's QWK gap to the
+    trees.
+  - **Total SO2** has a negative effect (range 0.67), mostly between 10 and 50. **Free SO2** is negative below
+    about 10 and flat above. **Fixed acidity** is mildly positive.
+  - Volatile acidity, residual sugar, citric acid, chlorides and pH are flat (range under 0.2).
+  - The SI-LS odds ratios per 1 SD tell the same story with one number each: alcohol x2.39, total SO2
+    x0.86, free SO2 x1.12. Every other feature is within x0.97-1.07.
+- **Takeaway:** ONTRAM does not compete with the trees on QWK. The best version (GAM, 0.4121) is about level
+  with EBM, about 0.009 above the linear CLM, and about 0.009 below lgbm_reg. Its value is
+  interpretability: odds ratios and log-odds-ratio curves are model parameters, not post-hoc estimates.
+  The NLL comparison also gives evidence against proportional odds. The ontram GAM is a good interpretable
+  model to present in the report next to `lgbm_reg` + SHAP. Its submission is
+  `ens_single_ontram_gam_with_ontram.csv` (not submitted).
+
 ## 5. Key findings so far
 
 1. **The noise ceiling is low.** Every reasonable model or ensemble scores 0.417-0.4215 in nested CV.
@@ -163,13 +292,28 @@ Generated but not submitted: `ens_single_lgbm_sp.csv` (0.4215), `ens_hill.csv` (
    need `min_samples_leaf` of about 20-40.
 4. **The paper's conclusions hold here.** The CLM is the weakest model on wine, OSOA does not beat naive OF,
    and the Tutz joint ensemble is pulled down by its CLM member.
-5. **The data differs from the original.** Alcohol is the only strong signal (Spearman 0.39). In the UCI data
-   volatile acidity correlates strongly with quality; here its correlation is about 0.
+5. **The data differs from the original.** Alcohol is the only strong signal (Spearman 0.39, about 68% of
+   SHAP importance). In the UCI data volatile acidity correlates strongly with quality; here its
+   correlation is about 0.
+6. **Alcohol acts as a step function at whole-number values** (E08). This is visible in both the SHAP plots
+   and the raw means.
+7. **The boosted models (LightGBM, CatBoost) agree.** Their scores are about equal and their SHAP importances
+   are nearly identical, which makes the explanation robust to the choice of model.
+8. **The interpretable-by-design models agree with SHAP** (E09). The ontram GAM curves, the SI-LS odds ratios
+   and the tree SHAP all rank alcohol >> total SO2 > free SO2 / sulphates / fixed acidity.
+9. **Proportional odds is too restrictive here** (E09). A complex intercept improves NLL by about 0.02 over
+   every proportional-odds model, but it does not help QWK.
 
 ## 6. Next experiments / TODO
 
-- [ ] **Explainability (half the grade):** global SHAP (beeswarm and dependence) and local SHAP (waterfall for a
-      few wines) for `lgbm_reg`, plus EBM shape functions as an interpretable-by-design comparison.
+- [x] SHAP explanations (global, dependence, local) for `lgbm_reg` and `cat_reg` (E08, `src/explain_shap.py`).
+- [ ] EBM shape functions as an interpretable-by-design comparison with the SHAP plots.
+- [ ] Add `floor(alcohol)` (or alcohol bands) as a feature for the CLM / EBM / linear models, since they
+      cannot fit the step effect from the raw value (E08). The ontram GAM also smooths the 11% and 12% steps
+      (E09), so it should be tested there too.
+- [ ] ontram hybrid: a GAM term for alcohol with linear terms for the rest (the paper's interpretability /
+      flexibility trade-off). Also consider a less restrictive intercept (see the proportional-odds
+      evidence in E09).
 - [ ] **Original UCI red-wine data** (1,599 rows) added to training. First check that the course allows outside
       data. This is the most likely lever to move scores by more than noise.
 - [ ] Seed-bag `lgbm_reg` (3-5 seeds) to reduce variance.

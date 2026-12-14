@@ -1,0 +1,12 @@
+,mean_abs_shap,mean_shap,share_pct
+alcohol,0.28798,0.00558,68.38685
+total sulfur dioxide,0.02832,0.00124,6.72577
+sulphates,0.02218,0.00053,5.26740
+free sulfur dioxide,0.01801,-0.00104,4.27741
+fixed acidity,0.01390,-0.00052,3.30103
+citric acid,0.01101,-0.00006,2.61354
+chlorides,0.01068,-0.00033,2.53654
+volatile acidity,0.01010,-0.00061,2.39926
+pH,0.00860,0.00082,2.04271
+density,0.00782,-0.00051,1.85772
+residual sugar,0.00249,-0.00003,0.59178

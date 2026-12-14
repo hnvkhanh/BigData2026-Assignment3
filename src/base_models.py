@@ -18,6 +18,7 @@ Models (paper name in brackets):
     lgbm_reg   LightGBM regression on the integer label
     lgbm_clf   LightGBM multiclass
     ebm        Explainable Boosting Machine regression (glass box)
+    cat_reg    CatBoost regression (oblivious trees; explained with SHAP in src/explain_shap.py)
 
 Usage:  python src/base_models.py                      # every model not yet cached in oof/
         python src/base_models.py --models clm rfsp --force
@@ -176,6 +177,21 @@ def fit_lgbm_clf(X_tr, y_tr, X_list, labels):
     return [(expected_class(p := m.predict_proba(X), labels), p) for X in X_list]
 
 
+# Chosen by a sweep (WRITEUP E08): defaults (depth 6, l2 3, 1000 trees) overfit the noisy labels.
+CAT_PARAMS = dict(depth=5, l2_leaf_reg=20, learning_rate=0.03, iterations=600, random_seed=SEED, verbose=0,
+                  thread_count=-1, allow_writing_files=False)
+
+
+def make_cat_reg():
+    from catboost import CatBoostRegressor
+    return CatBoostRegressor(**CAT_PARAMS)
+
+
+def fit_cat_reg(X_tr, y_tr, X_list, labels):
+    m = make_cat_reg().fit(X_tr, y_tr)
+    return [(m.predict(X), None) for X in X_list]
+
+
 def fit_ebm(X_tr, y_tr, X_list, labels):
     from interpret.glassbox import ExplainableBoostingRegressor
     m = ExplainableBoostingRegressor(interactions=10, random_state=SEED, n_jobs=N_JOBS).fit(X_tr, y_tr)
@@ -207,7 +223,7 @@ def run_cv(name, fit, X, y, X_test, labels, n_splits=5):
 
 
 def main():
-    all_models = ["clm", "rf_clf", "naive_of", "of_qwk", "rfsp", "lgbm_sp", "lgbm_reg", "lgbm_clf", "ebm"]
+    all_models = ["clm", "rf_clf", "naive_of", "of_qwk", "rfsp", "lgbm_sp", "lgbm_reg", "lgbm_clf", "ebm", "cat_reg"]
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", nargs="+", default=all_models, choices=all_models)
     ap.add_argument("--force", action="store_true", help="recompute models already cached in oof/")
@@ -218,7 +234,7 @@ def main():
     labels = np.sort(np.unique(y))
 
     fits = dict(clm=fit_clm, rf_clf=fit_rf_clf, naive_of=fit_naive_of, rfsp=make_fit_sp(rf_binary),
-                lgbm_sp=make_fit_sp(lgbm_binary), lgbm_reg=fit_lgbm_reg, lgbm_clf=fit_lgbm_clf, ebm=fit_ebm)
+                lgbm_sp=make_fit_sp(lgbm_binary), lgbm_reg=fit_lgbm_reg, lgbm_clf=fit_lgbm_clf, ebm=fit_ebm, cat_reg=fit_cat_reg)
     for name in args.models:
         if (OOF_DIR / f"{name}.npz").exists() and not args.force:
             print(f"{name:10s} cached, skipping")
