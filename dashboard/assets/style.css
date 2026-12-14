@@ -1,0 +1,284 @@
+/* Wine-quality EDA dashboard. Colour tokens follow the chart palette in charts.py; the theme switch sets
+   data-theme on <html>. The --Dash-* variables restyle Dash 4's own controls (dropdowns, sliders, radios). */
+
+:root,
+:root[data-theme="light"] {
+  --surface: #ffffff;
+  --page: #f9f9f9;
+  --ink: #191919;
+  --ink-2: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10);
+  --accent: #257de0;
+  color-scheme: light;
+}
+
+:root[data-theme="light"] {
+  --Dash-Fill-Interactive-Strong: #257de0;
+}
+
+:root[data-theme="dark"] {
+  --surface: #191919;
+  --page: #0b0b0b;
+  --ink: #efefef;
+  --ink-2: #9c9c9c;
+  --grid: #303030;
+  --axis: #474747;
+  --border: rgba(255, 255, 255, 0.10);
+  --accent: #338ced;
+  color-scheme: dark;
+
+  --Dash-Fill-Interactive-Strong: #338ced;
+  --Dash-Fill-Interactive-Weak: rgba(255, 255, 255, 0.04);
+  --Dash-Fill-Inverse-Strong: #191919;
+  --Dash-Fill-Primary-Hover: rgba(255, 255, 255, 0.06);
+  --Dash-Fill-Primary-Active: rgba(255, 255, 255, 0.10);
+  --Dash-Fill-Disabled: rgba(255, 255, 255, 0.10);
+  --Dash-Stroke-Strong: rgba(255, 255, 255, 0.40);
+  --Dash-Stroke-Weak: rgba(255, 255, 255, 0.10);
+  --Dash-Text-Primary: #efefef;
+  --Dash-Text-Strong: #efefef;
+  --Dash-Text-Weak: #9c9c9c;
+  --Dash-Text-Disabled: #6b6b6b;
+  --Dash-Shading-Strong: rgba(0, 0, 0, 0.6);
+  --Dash-Shading-Weak: rgba(0, 0, 0, 0.4);
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+}
+
+.app {
+  box-sizing: border-box;
+  max-width: 1480px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 24px 32px 48px;
+  background: var(--page);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* ---- header and stat tiles */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px 32px;
+}
+
+.header h1 {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.header > div:first-child {
+  max-width: 900px;
+}
+
+.sub {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.tile {
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.tile-label {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.tile-value {
+  margin-top: 4px;
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.tile-note {
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+/* ---- filter row: one row above the charts it scopes */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 32px;
+  padding: 20px 0 16px;
+}
+
+.control {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.control-label {
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.dash-radioitems label,
+.dash-options-list-option-text {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+/* ---- chart cards */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(560px, 100%), 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.controls + .grid,
+.kpi-row + .grid {
+  margin-top: 0;
+}
+
+.card {
+  min-width: 0;
+  padding: 16px 16px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.card.wide {
+  grid-column: 1 / -1;
+}
+
+.card h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.card .sub {
+  margin-bottom: 8px;
+}
+
+/* ---- table views */
+details.tv-wrap {
+  margin-top: 4px;
+}
+
+details.tv-wrap summary {
+  padding: 4px 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tv-scroll {
+  max-height: 340px;
+  overflow: auto;
+}
+
+table.tv {
+  width: 100%;
+  margin-top: 6px;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+table.tv th {
+  position: sticky;
+  top: 0;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--axis);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-weight: 600;
+  text-align: left;
+}
+
+table.tv td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--grid);
+  text-align: left;
+}
+
+table.tv .num {
+  text-align: right;
+}
+
+/* DataTable: keep its inline cell colours, but drop the default hover/active wash */
+.dash-spreadsheet-container .dash-spreadsheet-inner td.focused {
+  background-color: var(--surface) !important;
+}
+
+.dash-spreadsheet-container .dash-spreadsheet-inner th .column-header--sort {
+  color: var(--ink-2);
+}
+
+/* ---- findings tab (markdown) */
+.findings-wrap {
+  margin-top: 20px;
+}
+
+.findings-wrap .card {
+  max-width: 980px;
+  padding: 8px 28px 20px;
+}
+
+.findings {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.findings h2 {
+  margin: 24px 0 4px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.findings h3 {
+  margin: 18px 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.findings ul,
+.findings ol {
+  margin: 4px 0;
+  padding-left: 22px;
+}
+
+.findings li {
+  margin: 3px 0;
+}
+
+.findings code {
+  font-size: 13px;
+}
+
+h2.section {
+  margin: 32px 0 4px;
+  font-size: 17px;
+  font-weight: 600;
+}

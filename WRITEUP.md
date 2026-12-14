@@ -428,6 +428,304 @@ class 8, so its cut points look unstable; do not submit it.
   once alcohol is given its step structure, even that can be a linear model. The CLM + steps is the simplest
   model in the study, is about as good as any interpretable model, and is 0.005 below LightGBM.
 
+### E13: what the score depends on (2026-12-14)
+- **Goal:** explain why every model lands at about 0.42, and find which features the QWK score itself (not the
+  predictions) depends on.
+- **Setup:** `src/score_drivers.py` refits LightGBM regression (the `lgbm_reg` settings) on feature subsets with
+  the base folds and scores each with the nested CV of `ensemble.py`. Writes `results/score_drivers.csv`,
+  `score_forward.csv`, `score_variants.csv` and `score_ceiling.json`. The results are shown in the dashboard's
+  "Models: why the score" tab.
+- **Results** (nested CV):
+
+  | variant | QWK |
+  |---|---|
+  | alcohol only (raw value) | 0.4165 |
+  | alcohol band only, floor(alcohol) | 0.4187 |
+  | alcohol band + the other 10 features | 0.4217 |
+  | all 11 features (`lgbm_reg`, seed 42) | 0.4215 |
+  | the same model, 5 other seeds | 0.4194 +/- 0.0018 |
+  | the 10 features without alcohol | 0.1506 |
+
+  - Shuffling alcohol at prediction time costs 0.425 QWK, which takes the model to about 0. No other feature costs
+    more than 0.0041 when shuffled (total SO2 0.0041, pH 0.0027) or 0.0045 when left out of training (pH 0.0045,
+    sulphates 0.0037, free SO2 0.0034).
+  - Greedy forward selection: alcohol gives 0.4165, and each later step moves the score by at most 0.0033.
+  - If labels were drawn from `lgbm_clf`'s own predicted probabilities, its predictions would score
+    0.406 +/- 0.008; the real score is 0.417.
+  - Error analysis of `lgbm_reg` (nested predictions): scores span 5.28-6.54 (1st-99th percentile). True class 3
+    averages a higher score (5.70) than class 5 (5.50), and class 8 a lower one than class 7 (5.89 vs 6.04). Only
+    5 wines are predicted as 3 or 4, none correctly; class 8 recall is 5%. Classes 3, 4 and 8 are 5% of the wines
+    but 25% of the QWK penalty.
+- **Takeaway:** the score is almost entirely the whole-number alcohol band. Everything else adds about 0.003,
+  similar to the seed-to-seed spread, and the remaining errors are about what the model's own probabilities
+  predict for pure noise. The seed-42 score of 0.4215 is 1.2 seed SDs above that model's average, so the gap to
+  the CLM + steps (0.4168) is about 0.0025 rather than 0.0047.
+
+### E14: two-stage model, the other 10 features first, then alcohol (2026-12-14)
+- **Goal:** make the non-alcohol features contribute more. Stage 1 compresses the 10 features without alcohol into
+  one `other score`; stage 2 predicts quality from [alcohol, other score].
+- **Setup:** `src/two_stage.py`. Stage 1 is run as an inner 5-fold CV inside each base fold, so stage 2 is trained on
+  out-of-fold stage-1 scores (no leakage). Variants: `two_stage` (stage 1 predicts quality, stage 2 LightGBM),
+  `two_stage_resid` (stage 1 predicts quality minus the wine's alcohol-band mean), `two_stage_linear` (stage 2 =
+  linear regression on the 3 alcohol steps + other score), and `lgbm_additive` (one LightGBM with interaction
+  constraints: a tree splits on alcohol or on the other 10, never both, so prediction = f(alcohol) + g(other 10),
+  fitted jointly). Every variant is run with 6 LightGBM seeds (42, 0-4) and compared with `lgbm_reg` on the same
+  seeds and nested-CV folds. "Other share" = mean |contribution of the 10 features together| / (that + mean
+  |alcohol contribution|), from TreeSHAP or the linear terms. Results: `results/two_stage.csv`,
+  `two_stage_summary.csv`, `figures/two_stage/`, and seed-42 predictions in `oof/two_stage*.npz`,
+  `oof/lgbm_additive.npz`.
+- **Results** (nested CV, mean over 6 seeds):
+
+  | variant | QWK | vs lgbm_reg (paired) | other share | QWK lost, others shuffled |
+  |---|---|---|---|---|
+  | alcohol only | 0.4167 | -0.0030 | 0% | 0 |
+  | two_stage | 0.4163 | -0.0034 (0/6 seeds better) | 10.1% | 0.0013 |
+  | two_stage_resid | 0.4166 | -0.0031 (1/6) | 10.7% | 0.0009 |
+  | two_stage_linear | 0.4165 | -0.0033 (0/6) | 6.6% | 0.0018 |
+  | **lgbm_additive** | **0.4197 +/- 0.0003** | 0.0000 | 13.4% | 0.0028 |
+  | lgbm_reg | 0.4197 +/- 0.0020 | | 14.7% | 0.0045 |
+
+- **The two-stage models fall back to the alcohol-only score.** The other features end up contributing *less*
+  than in `lgbm_reg`, not more.
+- **Why:** without alcohol, stage 1 learns to predict alcohol from its proxies. Its score correlates 0.275 with
+  alcohol (0.086 for the other-feature part of `lgbm_reg`), the alcohol band explains 10% of its variance (1.3%),
+  and it is about twice as wide (SD 0.136 vs 0.063 quality points). Stage 2 already has alcohol, so it discounts
+  the score: the linear stage 2 keeps 0.19 of it. Within each alcohol band, quality barely changes across the
+  stage-1 deciles (`figures/two_stage/other_score_by_band.png`).
+- **Removing the proxy does not help either.** With the residual target, the score no longer tracks alcohol
+  (correlation 0.03), but the QWK stays at 0.4166. In one-off checks (not in the script), fitting alcohol first and
+  then the other features on what is left, with no stage 2, scored 0.4143-0.4166 over 3 seeds. In a LightGBM with
+  no interactions at all (one feature per tree), the score was 0.4170 over 6 seeds. The other features' +0.003
+  shows up only when alcohol and the other features are fitted jointly, and needs interactions among the other
+  features (but none with alcohol).
+- **Takeaway:** forcing the other features to go first does not make them more useful. There is little in them to
+  extract, and a sequential fit loses that little. `lgbm_additive` gives the separation the two-stage idea was after
+  (an alcohol effect plus an other-feature effect, with no interaction between them) at the same QWK as `lgbm_reg`,
+  and its score varies about 6x less across seeds. It is a good candidate for an explainable final model.
+
+### E15: three research questions: importance, the alcohol curve, acidity x residual sugar (2026-12-14)
+- **Setup:** `src/research_questions.py` (about 1 minute). Results: `results/rq_*.csv`, `figures/research/q1-q3*.png`.
+  Model-based tests use `lgbm_reg` (LGBM_BASE, 800 trees) and the nested CV of E13/E14.
+
+**Q1. Which chemical measurements contribute most to predicted quality?**
+- Seven measures, side by side (`rq_importance.csv`): Spearman with quality, mutual information, TreeSHAP share,
+  EBM term share, permutation and drop-column QWK loss (E13), and the CLM coefficient per SD (E12).
+- **Alcohol, by a wide margin, on every measure.** It holds 67% of the TreeSHAP importance and 57% of the EBM's.
+  Shuffling it costs 0.425 QWK; shuffling any other feature costs at most 0.004.
+- **The runners-up: total SO2, then sulphates and free SO2.** By mean rank across the seven measures, total SO2
+  is 2nd (CLM: lower quality with more SO2, CI excludes 0), sulphates 3rd and free SO2 4th. Fixed acidity is 5th.
+  Residual sugar and volatile acidity come last.
+- **Past alcohol, the order is not robust.** On the 10 other features, the median Kendall tau between two
+  measures is 0.29.
+  - The three model-based shares agree with each other: SHAP vs EBM 0.87, EBM vs CLM 0.82.
+  - The score-based measures do not agree with them. Drop-column loss correlates at -0.24 to 0.29 with the rest.
+    This fits E13: each of these features moves QWK by less than the seed noise (0.002).
+  - Defensible claim: "alcohol, then the SO2 pair and sulphates". Not a full ranking.
+
+**Q2. Does alcohol raise predicted quality only up to a certain concentration?**
+- **Yes. The rise stops at about 12.5% and partly reverses above 13%.**
+  - Mean quality per 0.5% bin: 5.38 (9-10%), 5.75 (10-11%), 6.17 (11-12%), 6.51 / 6.44 (12-12.5 / 12.5-13%).
+    Above 13% it drops to 6.04, 5.78 and 6.00 (n = 28, 9, 6).
+  - Wines at 13% or more score 0.50 lower than wines at 12.0-12.9%: n = 43, Welch p = 0.002, Mann-Whitney
+    p = 0.0003. Against 12.5-12.9% alone, the gap is -0.46 (p = 0.005).
+- **Hinge regressions place the turning point at about 12%.**
+  - Below the knot, the slope is +0.38 per % in every fit.
+  - With the knot at 12%, the slope after it is -0.00 (p = 0.98): a plateau.
+  - With the knot at 12.5% or 13%, the slope after it turns negative (-0.61 and -1.18 per %).
+- **The model learned the same shape.** The `lgbm_reg` partial dependence steps 5.39 → 5.72 → 6.13 → 6.45 at
+  10, 11 and 12%. It is flat at 6.46 to 12.6%, then drops to 6.32 and stays there to 14%. The mean TreeSHAP for
+  alcohol is +0.79 at 12-12.5% and +0.64 to +0.66 above 13%.
+  - The model drops less than the raw data (-0.14 vs -0.50) because min_child_samples = 100 smooths the
+    43-wine tail.
+- **Caveat:** only 0.3% of the training wines lie above 13%. The decline is significant, but its size is
+  uncertain (95% CI of the >= 13% mean: 5.70-6.25). Since the data are synthetic, it may be an artifact of the
+  generator rather than wine chemistry.
+
+**Q3. Does acidity combined with residual sugar matter more than either feature on its own?**
+- **No, on all three tests. Acid measures tested:** fixed acidity, volatile acidity, citric acid, pH.
+- **(a) SHAP interaction values** (`lgbm_reg`, 4,000 rows, all 55 pairs):
+  - The four acid x sugar pairs rank #47, #49, #51 and #55 (the weakest pair of all). Together they hold 0.38%
+    of the explanation.
+  - The strongest interactions all involve alcohol: pH x alcohol #1, citric acid x alcohol #2, then
+    free x total SO2. Pairs with alcohol make up 10.2% of the 23.4% interaction total. EBM's top pair is also
+    pH x alcohol (E10).
+- **(b) Variance explained after removing the alcohol-band means** (5 x 5 quintile grids, `rq_acid_sugar_anova.csv`):
+  - Sugar alone: 0.014%. The acid measure alone: 0.03-0.05%. Both additively: 0.04-0.06%.
+  - The full grid (interaction) adds 0.02-0.08 points on 16 extra parameters, which is what noise produces.
+  - Interaction F tests: p = 0.71-1.00, none significant even before the Bonferroni correction.
+  - Neither feature matters on its own, and the combination does not either.
+- **(c) Interaction-constrained LightGBM** (nested QWK, 6 seeds, paired against the fully additive model at 0.4170):
+
+  | variant | QWK | vs additive |
+  |---|---|---|
+  | additive (no interactions) | 0.4170 | |
+  | + acid x sugar pairs only | 0.4164 | -0.0006 +/- 0.0007 |
+  | + every feature x alcohol pair | 0.4191 | +0.0021 +/- 0.0023 |
+  | all interactions (`lgbm_reg`) | 0.4197 | +0.0027 +/- 0.0018 |
+  | `lgbm_reg` + sugar / fixed-acidity ratio | 0.4209 | +0.0039 +/- 0.0013 |
+  | `lgbm_reg` + the same ratio, shuffled (control) | 0.4207 | +0.0037 +/- 0.0011 |
+
+  - Allowing acid x sugar interactions slightly hurts.
+  - The sugar/acid ratio's +0.0011 over `lgbm_reg` is matched by the shuffled control (+0.0010). Any extra
+    column changes LightGBM's column sampling, so the ratio carries no information.
+  - The small gain from interactions comes from pairs with alcohol, not from acid x sugar.
+- **Why the question had a plausible "yes":** in real wine, perceived sweetness depends on the sugar-to-acid
+  balance. These data do not support it: residual sugar is the weakest feature on most measures, and it carries
+  no signal either alone or combined with any acid measure.
+
+### E16: feature effects class by class (2026-12-14)
+- **Goal:** 82% of the wines are quality 5 or 6, so pooled statistics mostly describe the 5-vs-6 difference.
+  Look at each class, and at each boundary between adjacent classes, separately.
+- **Setup:** `src/class_analysis.py` (about 10 s). Results: `results/class_*.csv`, `figures/classes/`.
+  - Per-class mean z-scores.
+  - For each adjacent pair (3|4 ... 7|8), on the wines of those two classes only:
+    - the univariate AUC of every feature (Hanley-McNeil CIs);
+    - a dedicated LightGBM classifier, 5-fold CV AUC, with all features, alcohol only, and without alcohol;
+    - the AUC of the global `lgbm_reg` OOF score.
+  - One-vs-rest classifiers for every class.
+  - Mean signed TreeSHAP of `lgbm_reg` among the wines of each class.
+- **Alcohol is not monotone in quality.** Mean alcohol z-score by class:
+
+  | quality | 3 | 4 | 5 | 6 | 7 | 8 |
+  |---|---|---|---|---|---|---|
+  | n | 87 | 459 | 6307 | 6059 | 1884 | 204 |
+  | mean alcohol (%) | 10.33 | 10.17 | 9.81 | 10.26 | 11.14 | 10.80 |
+  | alcohol z | +0.16 | -0.01 | -0.42 | +0.08 | +1.05 | +0.68 |
+
+  - Class 5 has the least alcohol, not class 3.
+  - Class 8 has less alcohol than class 7.
+  - Class 4's alcohol distribution cannot be told apart from class 6 (KS p = 0.25) or from the pooled 5-7 wines
+    (p = 0.27).
+  - Class 3 differs from the pooled 5-7 wines only weakly (p = 0.035).
+  - The rare classes look like ordinary wines, not like more extreme versions of their neighbours.
+- **No other feature takes over at the edges.**
+  - Besides alcohol, no feature reaches |z| > 0.23 in any class. The largest are total SO2 at -0.22 / -0.23 in
+    classes 7 / 8 and citric acid at +0.20 in class 3 (n = 87, CI about +/-0.2).
+  - Univariate AUCs of the other 10 features stay within 0.44-0.56 at every boundary. The significant ones are
+    at 4|5, 5|6 and 6|7, and all are 0.52-0.55 or 0.44-0.48.
+- **Boundary by boundary** (5-fold CV AUC):
+
+  | boundary | pair model, all | alcohol only | without alcohol | global `lgbm_reg` score |
+  |---|---|---|---|---|
+  | 3\|4 | 0.47 | 0.52 | 0.47 | 0.45 |
+  | 4\|5 | 0.63 | 0.62 | 0.56 | **0.35** |
+  | 5\|6 | 0.67 | 0.65 | 0.58 | 0.67 |
+  | 6\|7 | 0.77 | 0.75 | 0.58 | 0.76 |
+  | 7\|8 | 0.60 | 0.56 | 0.55 | **0.38** |
+
+  - 3 and 4 cannot be separated at all.
+  - At 5|6 and 6|7, the global model already matches a model trained only for that boundary.
+  - At 4|5 and 7|8, the global model ranks the *better* class lower (AUC < 0.5). A dedicated pair model reaches
+    0.63 / 0.60 by using alcohol *reversed*: class 4 has more alcohol than 5, class 8 less than 7.
+  - A single monotone score cannot point the right way at all five boundaries at once.
+  - Pair-model SHAP: alcohol holds 64-67% at 5|6 and 6|7, but only 43% at 4|5, 29% at 7|8 and 17% at 3|4.
+    At the edges, the importance spreads thinly over features that carry no stable signal.
+- **One-vs-rest AUC** (can a class be recognised at all?): 3 → 0.46, 4 → 0.52, 5 → 0.72, 6 → 0.58, 7 → 0.82,
+  8 → 0.67. Classes 3 and 4 are at chance level. Class 8 scores 0.67 only because it shares class 7's higher
+  alcohol, so it gets confused with 7.
+- **What `lgbm_reg` does per class** (`figures/classes/class_shap.png`):
+  - Mean prediction by true class 3-8: 5.65, 5.62, 5.49, 5.69, 6.06, 5.94. This is non-monotone, like alcohol.
+  - Alcohol moves the prediction by -0.15 (class 5) to +0.37 (class 7). The other 10 features together move it
+    by at most 0.04 in any class.
+  - The model is not ignoring the rare classes. Their features carry no information that would push their
+    predictions out of the middle.
+- **Takeaway:** splitting by class confirms that the problem is not hidden structure behind the 5-6 majority. At
+  the edges of the scale, the labels are close to unpredictable from these features, and partly inverted.
+  Explanation: whatever the generator of this synthetic data did, it kept the alcohol → quality link for 5/6/7,
+  but not for the rare classes.
+
+### E17: correcting the class imbalance (2026-12-14)
+- **Setup:** `src/imbalance.py` (about 70 s). Results: `results/imbalance*.csv`, `figures/imbalance/tradeoff.png`.
+  - Methods: class weights (sqrt-inverse and fully balanced); SMOTE to full balance (own implementation,
+    training folds only); a class-balanced multiclass LightGBM; a Frank & Hall ordinal decomposition (one binary
+    model per cut, P(y > k), with and without 50/50 reweighting); argmax decisions; and cut points fitted for
+    balanced accuracy instead of QWK.
+  - Protocol: same base folds and nested CV as E13, 3 LightGBM seeds.
+- **Results** (mean of 3 seeds; QWK = mean over outer folds, other metrics pooled over the held-out rows):
+
+  | variant | QWK | vs reg | balanced acc. | recall 3-4 | precision 3-4 | recall 8 | precision 8 |
+  |---|---|---|---|---|---|---|---|
+  | reg (`lgbm_reg`, baseline) | **0.4186** | | 0.279 | 0% | (4 predicted) | 4.4% | 4.7% |
+  | clf (multiclass, expected class) | 0.4185 | -0.0001 | 0.274 | 0% | | 3.1% | 2.3% |
+  | ordinal_fh (Frank & Hall) | 0.4165 | -0.0021 | 0.282 | 0% | | 0.2% | 1.3% |
+  | reg, cuts for balanced accuracy | 0.4122 | -0.0064 | 0.282 | 0% | | 0% | |
+  | reg_w_sqrt | 0.3966 | -0.022 | 0.274 | 0.1% | 0.9% | 2.8% | 4.3% |
+  | ordinal_fh_balanced | 0.3864 | -0.032 | 0.270 | 0.1% | 1.2% | 0.3% | 1.8% |
+  | clf_argmax | 0.3760 | -0.043 | 0.248 | 0% | | 0% | |
+  | clf_balanced | 0.3654 | -0.053 | 0.266 | 0.1% | 1.2% | 0.3% | 0.9% |
+  | reg_w_balanced | 0.3336 | -0.085 | 0.253 | 0.6% | 4.4% | 1.3% | 0.9% |
+  | reg_smote | 0.3330 | -0.086 | 0.255 | 0.6% | 5.2% | 0.3% | 1.8% |
+  | clf_balanced_argmax | 0.2433 | -0.175 | 0.280 | 15.1% | **3.7%** | 15.0% | **2.9%** |
+
+  Base rates: 3.6% of the wines are quality 3-4, and 1.4% are quality 8.
+- **Every rebalancing method lowers QWK**, on every seed, by 0.02 to 0.18.
+  - None raises balanced accuracy above the baseline's 0.279 by more than 0.003.
+  - Only the balanced classifier with argmax predicts the rare classes in any numbers. It labels 2,241 wines as
+    3-4 to catch 83 of 546, a precision of 3.7% against a 3.6% base rate: it picks rare wines at random.
+  - For class 8 its precision is 2.9% against a 1.4% base rate. That is about 2x chance, matching the
+    one-vs-rest AUC of 0.67 from E16.
+- **Why:** E16 shows that the rare classes are not separable from the middle classes.
+  - Reweighting cannot create a separation that the features do not contain.
+  - It only shrinks the effective sample size: a class-3 wine weighs about 72x a class-5 wine under balanced
+    weights. The model then fits noise in 87 wines and pulls the 5/6/7 predictions toward the middle, which costs
+    recall on 6 (31% → 17%).
+  - SMOTE interpolates between rare wines that already look like average wines, so it adds more of the same.
+- **The imbalance is already handled by the cut points.** `fit_thresholds` chooses where to cut the score so that
+  QWK is maximised. It is the QWK-optimal answer to the imbalance: predicting 3, 4 or 8 almost never is correct
+  when those predictions would be right at chance rate, because QWK punishes a wrong far-off prediction
+  quadratically.
+- **Takeaway:** keep the unweighted model with QWK-fitted cut points. For the report, the class imbalance is
+  worth showing (E16 explains it), but it is not something to "fix". The rare labels are not recoverable from
+  these 11 features.
+
+### E18: ordinal loss functions: CORAL, distance-aware NLL, EMD (2026-12-14)
+- **Question:** `lgbm_reg` is trained on squared error, with QWK only in the cut points. Would an ordinal loss do
+  better?
+- **Setup:** `src/ordinal_losses.py` (about 2 minutes). Results: `results/ordinal_losses*.csv`,
+  `figures/ordinal_losses/comparison.png`.
+  - Model: the same MLP for every loss (ontram.py's 2 x 64 network and preprocessing, including the alcohol step
+    indicators). Only the loss changes. 10 seeds x 5 folds per loss, nested-CV cut points as everywhere else.
+  - Losses:
+    - MSE.
+    - Cross-entropy (CE).
+    - CORAL: rank-consistent cumulative binary tasks with a shared score.
+    - Distance-aware NLL: cross-entropy against soft ordinal labels q_j ∝ exp(-(j - c)^2 / t) (SORD), t = 0.5
+      and 1.
+    - Squared EMD between the predicted and true CDFs.
+    - EMD + 0.5 CE.
+  - Each loss is scored two ways: with QWK-fitted cut points, and with its own decision (round, argmax, or the
+    CORAL count).
+- **Results** (nested-CV QWK):
+
+  | loss | single network (10 seeds) | vs MSE | seeds > MSE | 10-seed ensemble | own decision, no cut points |
+  |---|---|---|---|---|---|
+  | MSE | 0.4110 | | | 0.4150 | 0.318 |
+  | cross-entropy | 0.4133 | +0.0023 | 7/10 | 0.4145 | 0.368 |
+  | CORAL | 0.4128 | +0.0017 | 8/10 | 0.4150 | 0.332 |
+  | SORD, t = 0.5 | 0.4136 | +0.0026 | 9/10 | 0.4159 | 0.366 |
+  | **SORD, t = 1** | **0.4145** | +0.0034 | 10/10 | 0.4174 | 0.361 |
+  | **EMD** | **0.4144** | +0.0034 | 10/10 | **0.4181** | 0.368 |
+  | EMD + 0.5 CE | 0.4140 | +0.0030 | 10/10 | 0.4179 | 0.370 |
+  | *`lgbm_reg` (reference)* | *0.4197 (6 seeds)* | | | | |
+
+- **Within the MLP, the distance-aware losses help.**
+  - SORD (t = 1) and EMD beat MSE on all 10 seeds, by +0.003. In the 10-seed ensemble the gain is similar
+    (+0.0024 / +0.0031), but on only 4 of 5 outer folds.
+  - CORAL is no better than plain CE. Its rank consistency changes nothing once cut points are fitted.
+- **None of them reaches LightGBM.** The best MLP ensemble (EMD, 0.4181) is still 0.0016 below `lgbm_reg`.
+  The network's handicap is not the loss but the model: the trees fit the alcohol steps and the small
+  interactions more easily.
+- **In LightGBM, the loss makes no difference.** SORD (t = 1) as a custom multiclass objective scores
+  0.4186 +/- 0.0003, against 0.4181 +/- 0.0008 for the same objective with one-hot targets (cross-entropy).
+  `lgbm_reg` (squared error) scores 0.4186 on the same 3 seeds (E17).
+- **The cut points matter more than any loss.** Without them, every loss loses 0.04-0.10 QWK. No loss predicts
+  the rare classes on its own (0-0.3 extreme predictions out of 15,000).
+  - Squared error already penalises distance quadratically, like QWK. Once QWK-fitted cut points sit on top, an
+    ordinal loss has little left to add.
+- **Takeaway:** keep `lgbm_reg`. For a neural model (e.g. a future ONTRAM-style network), use EMD or SORD
+  (t = 1) instead of MSE or plain NLL. For the explainability write-up, the loss choice does not change which
+  features matter.
+
 ## 5. Key findings so far
 
 1. **The noise ceiling is low.** Every reasonable model or ensemble scores 0.417-0.4215 in nested CV.
@@ -455,6 +753,31 @@ class 8, so its cut points look unstable; do not submit it.
 11. **Only alcohol needs to be non-linear** (E12). One shape network for alcohol plus linear terms beats a full
     GAM. With the 3 step terms even alcohol can be linear: CLM + steps scores 0.4168, +0.013 over the plain CLM
     on 5/5 folds, and comes within 0.005 of LightGBM.
+12. **The score is the alcohol band** (E13). floor(alcohol) alone scores 0.4187; the other 10 features add about
+    0.003, the same size as the seed-to-seed spread of LightGBM (+/-0.0018). Shuffling any one of them costs at most
+    0.0041. Classes 3, 4 and 8 cannot be separated from the middle classes and cause 25% of the QWK penalty.
+13. **Stacking the other features first does not help** (E14). A model without alcohol mostly learns proxies for
+    alcohol, which are redundant once alcohol is added; the two-stage models score 0.4163-0.4166, the alcohol-only
+    level. A jointly fitted additive LightGBM (alcohol trees + other-feature trees, no interaction between them)
+    matches `lgbm_reg` (0.4197) with 6x lower seed variance.
+14. **Research questions** (E15):
+    - Importance: alcohol first, then total SO2, sulphates and free SO2. The order past alcohol is not stable
+      across methods (median Kendall tau 0.29).
+    - Alcohol: it raises quality only up to about 12.5%. Wines above 13% (n = 43) score 0.5 lower, and the model
+      reproduces a smaller drop.
+    - Acidity x residual sugar: no interaction. The pairs rank #47-#55 of 55, the F tests give p >= 0.71, and the
+      constrained models gain nothing. The real interactions are with alcohol, led by pH x alcohol.
+15. **The rare classes look like ordinary wines** (E16). Mean alcohol by class is non-monotone (class 5 lowest,
+    class 8 below class 7, class 4 indistinguishable from class 6). One-vs-rest AUC is 0.46 for class 3 and 0.52
+    for class 4. At the 4|5 and 7|8 boundaries, the global model ranks the better class *lower* (AUC 0.35 / 0.38).
+    Within 5-7, the global model already matches boundary-specific models.
+16. **Rebalancing does not help** (E17). Class weights, SMOTE, balanced classifiers and a Frank & Hall ordinal
+    decomposition all lower QWK (by 0.02 to 0.18), and none improves balanced accuracy. When rare classes are
+    predicted at all, precision is at the base rate. The QWK-fitted cut points already handle the imbalance.
+17. **Ordinal losses help a network, not the trees** (E18). In the same MLP, EMD and distance-aware NLL (SORD)
+    beat MSE on 10/10 seeds (+0.003), and CORAL is no better than cross-entropy. The best MLP ensemble (0.4181)
+    stays below `lgbm_reg` (0.4197). In LightGBM, SORD equals cross-entropy and squared error (0.4186). Squared
+    error + QWK-fitted cut points is already QWK-aware.
 
 ## 6. Next experiments / TODO
 

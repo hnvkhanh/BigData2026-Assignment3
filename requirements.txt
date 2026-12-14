@@ -10,4 +10,6 @@ torch==2.15.0        # CPU build is enough: pip install torch==2.15.0 --index-ur
 interpret==0.7.8      # Explainable Boosting Machine (glass-box model)
 shap==0.54.1          # post-hoc explanations
 matplotlib==3.11.2
+dash==4.5.2           # EDA dashboard (dashboard/app.py)
+plotly==7.2.0
 ipykernel==7.4.0

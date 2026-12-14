@@ -1,0 +1,56 @@
+a,b,mean_abs,rank,acid_x_sugar,share_of_total_pct
+pH,alcohol,0.013024,1,False,2.432233
+citric acid,alcohol,0.009072,2,False,1.694294
+free sulfur dioxide,total sulfur dioxide,0.007155,3,False,1.336265
+total sulfur dioxide,alcohol,0.006653,4,False,1.242414
+fixed acidity,alcohol,0.006404,5,False,1.196050
+density,alcohol,0.005418,6,False,1.011785
+chlorides,alcohol,0.005415,7,False,1.011252
+volatile acidity,sulphates,0.005379,8,False,1.004580
+citric acid,pH,0.004161,9,False,0.777098
+citric acid,sulphates,0.002912,10,False,0.543901
+fixed acidity,citric acid,0.002587,11,False,0.483192
+volatile acidity,alcohol,0.002538,12,False,0.474010
+fixed acidity,pH,0.002532,13,False,0.472956
+total sulfur dioxide,sulphates,0.002350,14,False,0.438908
+sulphates,alcohol,0.002220,15,False,0.414583
+free sulfur dioxide,alcohol,0.002168,16,False,0.404846
+fixed acidity,sulphates,0.002010,17,False,0.375426
+fixed acidity,total sulfur dioxide,0.001967,18,False,0.367335
+chlorides,density,0.001914,19,False,0.357388
+density,sulphates,0.001876,20,False,0.350268
+free sulfur dioxide,sulphates,0.001840,21,False,0.343558
+density,pH,0.001820,22,False,0.339855
+citric acid,total sulfur dioxide,0.001723,23,False,0.321844
+fixed acidity,density,0.001711,24,False,0.319517
+volatile acidity,chlorides,0.001681,25,False,0.313962
+residual sugar,alcohol,0.001610,26,False,0.300693
+citric acid,free sulfur dioxide,0.001574,27,False,0.294015
+volatile acidity,citric acid,0.001538,28,False,0.287198
+chlorides,sulphates,0.001489,29,False,0.278105
+pH,sulphates,0.001463,30,False,0.273146
+chlorides,total sulfur dioxide,0.001251,31,False,0.233540
+fixed acidity,free sulfur dioxide,0.001220,32,False,0.227925
+residual sugar,chlorides,0.001211,33,False,0.226139
+citric acid,chlorides,0.001188,34,False,0.221874
+chlorides,pH,0.001104,35,False,0.206139
+fixed acidity,volatile acidity,0.001097,36,False,0.204825
+fixed acidity,chlorides,0.001090,37,False,0.203632
+volatile acidity,total sulfur dioxide,0.001087,38,False,0.203076
+volatile acidity,free sulfur dioxide,0.001032,39,False,0.192693
+volatile acidity,pH,0.001016,40,False,0.189651
+free sulfur dioxide,pH,0.000975,41,False,0.182002
+citric acid,density,0.000955,42,False,0.178439
+total sulfur dioxide,density,0.000919,43,False,0.171603
+chlorides,free sulfur dioxide,0.000915,44,False,0.170916
+free sulfur dioxide,density,0.000859,45,False,0.160499
+total sulfur dioxide,pH,0.000703,46,False,0.131327
+volatile acidity,residual sugar,0.000623,47,True,0.116264
+residual sugar,total sulfur dioxide,0.000605,48,False,0.112962
+residual sugar,pH,0.000575,49,True,0.107352
+volatile acidity,density,0.000518,50,False,0.096648
+citric acid,residual sugar,0.000470,51,True,0.087866
+residual sugar,sulphates,0.000458,52,False,0.085589
+residual sugar,density,0.000454,53,False,0.084771
+residual sugar,free sulfur dioxide,0.000415,54,False,0.077463
+fixed acidity,residual sugar,0.000385,55,True,0.071945

@@ -37,11 +37,34 @@ src/ensemble.py     combiners over oof/, scored by nested CV -> results/ensemble
 src/ontram.py       ONTRAM ordinal neural networks (Kook et al. 2022): CV, --report (NLL/RPS), --interpret
 src/explain_shap.py TreeSHAP for CatBoost / LightGBM regression -> figures/shap_<model>/, results/shap_importance_<model>.csv
 src/explain_ebm.py  EBM shape functions vs LightGBM SHAP -> figures/ebm[_band]/, results/ebm[_band]_{terms,vs_shap}.csv
+src/score_drivers.py which features the QWK score depends on (LightGBM refits, nested CV) -> results/score_*.csv/json
+src/two_stage.py    E14: other 10 features first, then alcohol (stacked) vs an additive LightGBM -> results/two_stage*.csv
+src/research_questions.py  E15: importance agreement, alcohol plateau, acidity x sugar interaction -> results/rq_*.csv
+src/class_analysis.py      E16: per-class profiles, adjacent-class boundary models, one-vs-rest -> results/class_*.csv
+src/imbalance.py           E17: class weights, SMOTE, balanced / ordinal classifiers vs lgbm_reg -> results/imbalance*.csv
+src/ordinal_losses.py      E18: CORAL, distance-aware NLL (SORD), EMD vs MSE / CE in one MLP -> results/ordinal_losses*.csv
+dashboard/          Dash dashboard: app.py (layout, callbacks), eda.py + models.py (numbers), charts.py (figures),
+                    findings.py (written interpretation), assets/
 figures/            SHAP plots, EBM shape functions, ontram GAM / hybrid / alcohol-effect plots
 data/               competition files (gitignored)
 oof/                cached base-model predictions (gitignored)
 submissions/        generated CSVs (gitignored)
 ```
+
+## EDA dashboard
+
+```bash
+.venv/Scripts/python src/score_drivers.py         # once, ~2 min: the model analysis the "Models" tab reads
+.venv/Scripts/python dashboard/app.py             # http://127.0.0.1:8050 (--port, --debug)
+```
+
+Nine tabs: written findings (the interpretation, with every number computed live), overview (class balance,
+correlation with quality, summary statistics), a single-feature explorer (train vs test distribution, mean quality
+and class mix across the range), correlations (matrix and a 2-D mean-quality grid), the alcohol step effect, data
+quality / train-vs-test drift, a **By class** explorer (feature distributions and means by quality class), models
+(leaderboard, what the score depends on, and error analysis of out-of-fold predictions), and experiments (research
+questions, class imbalance, and ordinal loss functions). Every chart has a table view, and there is a light / dark
+switch. A tab can be opened from the URL, e.g. `/?tab=models&theme=dark`.
 
 ## Ensemble (following Buczak, Horn & Pauly, 2025)
 

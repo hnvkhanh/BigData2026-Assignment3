@@ -1,0 +1,7 @@
+loss,seed,qwk_cuts
+lgbm_ce,42,0.41793
+lgbm_ce,0,0.41743
+lgbm_ce,1,0.41899
+lgbm_sord_1,42,0.41893
+lgbm_sord_1,0,0.41824
+lgbm_sord_1,1,0.41858
