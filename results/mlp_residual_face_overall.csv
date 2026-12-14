@@ -1,0 +1,10 @@
+measure,value
+"mean pairwise Spearman of importance, same fold (seed to seed)",0.568485
+"mean pairwise Spearman of importance, different folds",0.602290
+"mean pairwise Spearman of importance, null networks",0.700606
+"total mean |contribution|, real g (mean of 15)",0.317550
+"total mean |contribution|, null g (mean of 5)",0.280947
+"SD of g output, real (mean of 15)",0.078366
+"SD of g output, null (mean of 5)",0.065262
+"FACE fidelity, max |sum - output| over all networks",0.000001
+features with a consistent direction (>= 14 of 15 networks),4.000000

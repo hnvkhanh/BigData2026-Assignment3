@@ -1,0 +1,7 @@
+model,qwk_mean,qwk_sd_over_folds,vs_lgbm_reg,vs_lgbm_reg_sd,folds_better_than_lgbm,lambdas,lambda_all_oof
+"f + lambda*g, g on the other ten (additive), lambda nested",0.417435,0.008144,-0.004115,0.003606,0.000000,0.1 0.4 0.6 0.8 0.8,0.000000
+"f + lambda*g, g on all 11 (interactions), lambda nested",0.417796,0.010330,-0.003754,0.002198,0.000000,0.7 0.7 0.6 0.8 0.8,0.100000
+"f + g (lambda = 1), g on the other ten (additive)",0.415841,0.008456,-0.005709,0.002494,0.000000,,
+"f + g (lambda = 1), g on all 11 (interactions)",0.415135,0.008621,-0.006415,0.002606,0.000000,,
+alcohol baseline only (lambda = 0),0.416535,0.008418,-0.005015,0.002127,,,
+lgbm_reg (reference),0.421550,0.009159,0.000000,,,,

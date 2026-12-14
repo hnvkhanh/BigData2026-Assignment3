@@ -38,7 +38,9 @@ of it. Add new experiments at the bottom of section 4 and new rows to the submis
 
 Generated but not submitted: `ens_single_lgbm_sp.csv` (0.4215), `ens_hill.csv` (0.4208), `ens_tutz.csv`
 (0.4173), and the E01 baselines `lgbm.csv` and `ridge.csv`. E08 added `ens_single_cat_reg.csv` (0.4200),
-`ens_avg_with_cat.csv` (0.4210) and `ens_nnls_with_cat.csv` (0.4186). The last one predicts only 29 wines as
+`ens_avg_with_cat.csv` (0.4210) and `ens_nnls_with_cat.csv` (0.4186). E33 added `ens_split_nnls.csv` (0.4164;
+it predicts no class 8). E32 added `residual_lgbm.csv`, which in effect is the alcohol-only model (lambda 0.1 on
+all OOF rows; it changes no class). The last one predicts only 29 wines as
 class 8, so its cut points look unstable; do not submit it.
 
 > The E08 run briefly overwrote the submitted `ens_nnls.csv`. It was regenerated from the same 9 models
@@ -1064,6 +1066,169 @@ class 8, so its cut points look unstable; do not submit it.
 - **Takeaway:** quality in this data is decided mainly by the alcohol band. Without alcohol, the network tries to
   rebuild it from sulfur dioxide, and the score falls to 0.12.
 
+### E29: making the MLP use the other ten features alongside alcohol (2026-12-14)
+- **Goal:** the E27 MLP puts 59% of its FACE attribution on alcohol. Can constraints push weight onto the other ten
+  features without losing QWK?
+- **Setup:** `src/mlp_alcohol_constraints.py` (E27 TF 2.10 environment). Four changes to the E27 `wide` network, with
+  strengths fixed before any result was seen:
+  - `alcohol_dropout`: alcohol and its 3 step inputs are set to their mean for a random 50% of each batch.
+  - `attribution_penalty`: loss = MSE + 0.5 x the share of |gradient x input| that falls on alcohol (an
+    attribution prior).
+  - `residual`: a small MLP f(alcohol + steps), then the 64-64 MLP g on the other ten fitted to y - f.
+  - `capped_branch`: two additive branches trained jointly, with the alcohol branch clipped to +/-0.5 quality
+    points.
+
+  The protocol is as in E27: base folds seed 42, 3 seeds averaged, nested-CV QWK with outer seed 2026, paired with
+  E27 and `lgbm_reg`. Attributions are gradient x input on 3,000 training wines; for a plain ReLU stack this is
+  exactly FACE, which the script checks.
+- **Results** (`results/mlp_alcohol_constraints_{summary,importance}.csv`):
+
+  | variant (mean of 3 seeds) | QWK | vs E27 | vs `lgbm_reg` | alcohol share of attribution |
+  |---|---:|---:|---:|---:|
+  | E27 wide MLP (baseline) | 0.4146 | | -0.0070 | 59% |
+  | `alcohol_dropout` | 0.4130 | -0.0016 | -0.0085 | 50% |
+  | `residual` | 0.4131 | -0.0015 | -0.0084 | (see caveat) |
+  | `capped_branch` | 0.4021 | -0.0125 | -0.0195 | 9% |
+  | `attribution_penalty` | 0.3608 | -0.0538 | -0.0607 | 22% |
+
+  - Whatever moves attribution off alcohol costs QWK. The penalty and the cap cut alcohol's share to 22% and 9%,
+    and lose 0.05 and 0.01. The weight goes mostly to total and free SO2, the best alcohol proxies (E28).
+  - `capped_branch` is unstable across seeds: 0.340, 0.360 and 0.413.
+  - The two changes that keep QWK (dropout, residual) are within noise of E27, and no variant separates class 6
+    from class 5 below 10% alcohol better (AUC 0.50-0.52, as before).
+- **Caveat:** for `residual`, gradient x input is not measured from the mean, because f is fitted on raw quality
+  and has a large bias. Alcohol's 3.43 (92%) is that offset, not an effect size; E30 explains this design properly.
+- **Takeaway:** the network does not neglect the other features: they carry little signal. Forcing it to use them
+  trades accuracy for proxies of alcohol.
+
+### E30: alcohol baseline + lambda x chemistry correction (2026-12-14)
+- **Goal:** the E29 `residual` model is f(alcohol) + g(other ten). Does a shrunken correction, f + lambda x g, do
+  better than the full one?
+- **Setup:** `src/mlp_residual_lambda.py` (E27 environment). f and g are as in E29 `residual`. Their OOF scores are
+  kept apart, so every lambda in 0, 0.1, ..., 1.5 is scored on the same networks. Lambda and the cut points are
+  chosen on 4/5 of the OOF rows in each outer fold (seed 2026) and scored on the other 1/5.
+- **Results** (`results/mlp_residual_lambda_{summary,curve,folds}.csv`, `figures/mlp_face/residual_lambda.png`):
+
+  | model | QWK | vs `lgbm_reg` |
+  |---|---:|---:|
+  | f + lambda x g, lambda nested (chosen: 0.2, 0.8, 0.7, 0.7, 0.7) | **0.4193** | -0.0022 +/- 0.0019 (better on 1/5) |
+  | alcohol baseline only (lambda = 0) | 0.4170 | -0.0045 |
+  | full correction (lambda = 1, E29 `residual`) | 0.4131 | -0.0084 |
+  | `lgbm_reg` | 0.4215 | |
+
+  - The curve is flat from 0 to 0.9 (0.4170-0.4196) and drops by about 0.005 at lambda >= 1. The full correction
+    overfits, while a shrunken one adds at most +0.002 over alcohol alone, which is within noise.
+  - Lambda on all OOF rows is 0.8. With it, the correction moves a prediction by 0.043 on average (95th
+    percentile 0.109; baseline SD 0.347) and changes the class of 0.96% of wines: 53 become right, 33 become
+    wrong.
+  - Every prediction splits exactly into baseline + correction. Example: a class-6 wine at 9.5% alcohol gets
+    baseline 5.39 (class 5) and correction +0.37, giving 5.76 (class 6). It is the wine with the largest positive
+    correction below 10% alcohol.
+- **Takeaway:** a damped chemistry correction is the best MLP so far (0.4193, near the 0.4197-0.4215 LightGBM
+  level). It has an exact two-part explanation, but the part beyond alcohol is small and changes 1% of classes.
+
+### E31: is the E30 chemistry correction explainable feature by feature? (2026-12-14)
+- **Goal:** check whether FACE's per-feature story for g is stable, or noise.
+- **Setup:** `src/mlp_residual_face_stability.py` (E27 environment). The 15 out-of-fold g networks (5 folds x 3
+  seeds, refitted as in E30) are each explained with FACE on 1,000 of their own held-out wines. Stability is
+  measured as the Spearman correlation of importance vectors and the sign of each feature's slope. **Null:** in each
+  fold, one g is trained on residuals permuted across wines and explained the same way.
+- **Results** (`results/mlp_residual_face_{overall,stability,null}.csv`,
+  `figures/mlp_face/residual_face_stability.png`; FACE fidelity 1e-6):
+  - **The importances are not stable.** The rank correlation between networks is 0.57 from seed to seed and 0.60
+    between folds. The null networks agree with each other *more* (0.70).
+  - **The magnitudes are close to the null.** The real g's total mean |contribution| is 0.318 against 0.281 for the
+    null (output SD 0.078 vs 0.065). Per feature, real / null is 1.03-1.26. The shares are flat (7-12% each), and
+    every feature except residual sugar and chlorides reaches rank 1 or 2 in some network.
+  - **Only directions survive.** Four features keep their sign in at least 14 of 15 networks:
+
+    | feature | direction | slope (quality points per SD of the feature) | networks with this sign |
+    |---|---|---:|---:|
+    | fixed acidity | raises quality | +0.032 | 15/15 |
+    | free SO2 | raises quality | +0.012 | 14/15 |
+    | citric acid | lowers quality | -0.015 | 15/15 |
+    | total SO2 | lowers quality | -0.025 | 15/15 |
+
+    The other six features switch sign between networks.
+- **Takeaway:** the correction can be explained only as "four small, consistent directions". Its feature
+  ranking is no more reliable than one from a network trained on shuffled residuals. Report directions, not ranks.
+
+### E32: residual LightGBM, alcohol baseline + lambda x LightGBM correction (2026-12-14)
+- **Goal:** E30 with trees. Does a damped LightGBM correction on top of an alcohol-only LightGBM beat `lgbm_reg`?
+  Does allowing interactions with alcohol help?
+- **Setup:** `src/residual_lgbm.py`. f is LightGBM regression on alcohol only (`LGBM_BASE`, 800 trees). g is fitted
+  to y - f in two variants: `noalc` (the other ten features, strictly additive) and `all` (all 11, so it can use
+  alcohol x chemistry interactions). Lambda is nested exactly as in E30.
+- **Results** (`results/residual_lgbm_{summary,curve,folds}.csv`, `figures/residual_lgbm/`):
+
+  | model | QWK | vs `lgbm_reg` | folds better |
+  |---|---:|---:|---:|
+  | g on all 11, lambda nested (0.6-0.8) | 0.4178 | -0.0038 +/- 0.0022 | 0/5 |
+  | g on the other ten, lambda nested (0.1-0.8) | 0.4174 | -0.0041 +/- 0.0036 | 0/5 |
+  | alcohol baseline only | 0.4165 | -0.0050 | |
+  | f + g (lambda = 1), other ten / all 11 | 0.4158 / 0.4151 | -0.0057 / -0.0064 | 0/5 |
+  | `lgbm_reg` | 0.4215 | | |
+
+  - Both curves are flat: 0.415-0.419 for lambda in 0-1, falling after 1.1. The nested lambda jumps between folds.
+  - On all OOF rows the chosen lambda is 0.0 (`noalc`) and 0.1 (`all`). With those, the correction's SD is 0.007
+    and it changes no class. `submissions/residual_lgbm.csv` is in effect the alcohol-only model; do not submit it.
+  - Allowing interactions (`all`) gains only 0.0004 over the additive version.
+- **Takeaway:** fitting the chemistry to the alcohol residual does not reach `lgbm_reg`, and neither do the E14
+  stacked models. A jointly fitted model is better than any sequential baseline + correction, and the gain from the
+  other ten features stays within noise.
+
+### E33: an ensemble of four LightGBM models split into alcohol-only and no-alcohol (2026-12-14)
+- **Goal:** blend a LightGBM regressor and a LightGBM classifier, each fitted twice: once on alcohol alone and once
+  on the other ten features. Score the blend and explain it with SHAP.
+- **Setup:** `src/split_ensemble.py`. Four members with the `lgbm_reg` / `lgbm_clf` settings (`LGBM_BASE`; 800 / 600
+  trees): `split_reg_alc`, `split_reg_noalc`, `split_clf_alc`, `split_clf_noalc` (the classifier's score is its expected
+  class). The same base folds (seed 42) are used, the `ensemble.py` combiners are scored with the same nested CV
+  (outer seed 2026), and each method is compared fold by fold with `lgbm_reg`. Every member sees either alcohol or
+  the other ten features, never both, so any blend is additive: f(alcohol) + g(other ten), with no interactions.
+- **Results** (nested CV, `results/split_ensemble_cv.csv`):
+
+  | method | QWK | vs `lgbm_reg` | folds better |
+  |---|---:|---:|---:|
+  | `lgbm_reg` (all 11 features, reference) | **0.4215** | | |
+  | NNLS over the 4 split models + `lgbm_reg` + `lgbm_clf` | 0.4190 | -0.0026 +/- 0.0026 | 1/5 |
+  | NNLS over the 2 alcohol-only models | 0.4183 | -0.0032 +/- 0.0017 | 0/5 |
+  | classifier, alcohol only | 0.4168 | -0.0047 | 0/5 |
+  | regression, alcohol only | 0.4165 | -0.0050 | 0/5 |
+  | **NNLS over the 4 split models** | 0.4164 | -0.0052 +/- 0.0021 | 0/5 |
+  | hill climbing over the 4 | 0.4112 | -0.0104 | 0/5 |
+  | plain average of the 4 z-scores | 0.3526 | -0.0689 | 0/5 |
+  | regression / classifier, no alcohol | 0.1506 / 0.1471 | | |
+
+  - The two alcohol-only models correlate at 1.00, as do the two no-alcohol models (0.97). The alcohol and
+    no-alcohol halves correlate at only 0.29-0.30, so the blend does get diverse members, but the no-alcohol half
+    carries almost no signal of its own.
+  - NNLS weights on all OOF rows (`results/split_ensemble_weights.csv`): alcohol-only classifier 0.333, no-alcohol
+    regressor 0.031, and 0 for the other two. Per point of each member's own score, that is 0.97 for the alcohol
+    classifier and 0.23 for the no-alcohol regressor.
+  - The plain average gives the no-alcohol half the same weight as alcohol, which costs 0.07 QWK.
+  - `submissions/ens_split_nnls.csv` predicts only classes 5-7 (5,366 / 2,378 / 2,256): the cut points never reach
+    class 8. Not submitted.
+- **SHAP** (`results/split_ensemble_shap_importance.csv`, `figures/split_ensemble/`; 1,000 test wines). The blend's
+  SHAP value for each feature is the weighted sum of the members' SHAP values (each divided by that member's OOF
+  SD). It adds up to the blend score to 5e-15.
+  - Alcohol-only members: exact. A one-feature model's whole deviation from the background mean goes to alcohol.
+  - No-alcohol regressor: path-dependent TreeSHAP (error 3e-14). The interventional mode casts the data to float32,
+    and because LightGBM's split thresholds sit exactly on data values, that moved predictions by up to 0.014.
+  - No-alcohol classifier: permutation SHAP on the expected-class function (100 background wines, error 8e-6).
+    TreeSHAP's multiclass probability mode was not additive here (error 0.2). It has weight 0, so it does not reach
+    the blend.
+  - Blend importance: alcohol 81% (mean |SHAP| 0.281), total SO2 5.2%, fixed acidity 2.8%, free SO2 2.6%,
+    sulphates 2.4%. `lgbm_reg` gives alcohol 67% (E08). The alcohol part moves a prediction by 0.281 on average and
+    the other ten features together by 0.023.
+  - The alcohol curve is the E08 staircase: about -0.27 below 10%, +0.08 in [10, 11), +0.48 in [11, 12) and +0.75
+    above 12%.
+  - On their own, both no-alcohol members rank total SO2 first (0.08), then fixed acidity and free SO2 (0.04), as
+    in E28. Total SO2 is the best stand-in for alcohol among the ten.
+- **Takeaway:** splitting the features does not help. The blend reduces to the alcohol-only classifier plus a small
+  correction from the other features, and scores 0.4164, below `lgbm_reg` on 5/5 folds. That is the cost of having no
+  alcohol x chemistry interactions. In return, the explanation is very clean: alcohol's step curve plus a small
+  additive correction. It is no better than the alcohol-only models, which is consistent with E13 and E14.
+
 ## 5. Key findings so far
 
 1. **The noise ceiling is low.** Every reasonable model or ensemble scores 0.417-0.4215 in nested CV.
@@ -1145,6 +1310,20 @@ class 8, so its cut points look unstable; do not submit it.
 27. **Without alcohol a neural network scores 0.12** (E28), below LightGBM without alcohol (0.15). FACE shows it
     rebuilding alcohol from total sulfur dioxide (26% of attribution, 3.4 times its E27 weight); its score still
     has a rank correlation of 0.24 with alcohol, which it never sees.
+28. **Constraining the MLP away from alcohol costs QWK** (E29). Alcohol dropout and a residual design keep the score
+    (within 0.002 of E27). An attribution penalty and a capped alcohol branch cut alcohol's share to 22% and 9%,
+    but lose 0.054 and 0.013 QWK, and the weight moves to the SO2 proxies.
+29. **A damped chemistry correction is the best MLP** (E30). f(alcohol) + lambda x g(other ten), with lambda chosen
+    by nested CV (about 0.7), scores 0.4193, 0.002 below `lgbm_reg`. The correction changes the class of 1% of wines,
+    and the full correction (lambda = 1) overfits (0.4131).
+30. **The correction's feature ranking is noise** (E31). Across 15 networks it is less stable than for networks
+    trained on shuffled residuals, and attributions are only 1.03-1.26x the null. Only four directions are
+    consistent: fixed acidity and free SO2 up, citric acid and total SO2 down.
+31. **A residual LightGBM does not beat the joint model** (E32). Alcohol-only LightGBM + a damped correction scores
+    0.4174-0.4178, below `lgbm_reg` on 5/5 folds. Allowing interactions in the correction adds 0.0004.
+32. **Splitting LightGBM into alcohol-only and no-alcohol models does not help** (E33). The NNLS blend of the four
+    models (regressor and classifier, each fitted twice) scores 0.4164, below `lgbm_reg` on 5/5 folds. It keeps the
+    alcohol-only classifier and a small no-alcohol correction. Its exact SHAP gives alcohol 81% of the importance.
 
 ## 6. Next experiments / TODO
 

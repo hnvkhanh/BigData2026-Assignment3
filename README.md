@@ -83,10 +83,18 @@ submissions/        generated CSVs (gitignored)
 .venv/Scripts/python src/specialist_56.py        # E24: specialist refines only first-stage 5/6 predictions
 .venv/Scripts/python src/class5_vs_rest.py       # E25: classify quality 5 vs all other qualities
 .venv/Scripts/python src/single_tree_regressor.py # E26: single regression tree with nested-CV LightGBM comparison
+.venv/Scripts/python src/residual_lgbm.py         # E32: alcohol LightGBM + lambda x residual LightGBM
+.venv/Scripts/python src/split_ensemble.py        # E33: alcohol-only / no-alcohol LightGBM blend + SHAP, ~4 min
 uv run --no-project --python 3.10 --with "tensorflow==2.10.*" --with "numpy<1.24" --with "pandas<2.1" \
     --with "scikit-learn<1.4" --with "scipy<1.12" --with "matplotlib<3.9" python src/mlp_face.py  # E27, ~3 min
 uv run --no-project --python 3.10 --with "tensorflow==2.10.*" --with "numpy<1.24" --with "pandas<2.1" \
     --with "scikit-learn<1.4" --with "scipy<1.12" --with "matplotlib<3.9" python src/mlp_no_alcohol.py  # E28, ~2 min
+uv run --no-project --python 3.10 --with "tensorflow==2.10.*" --with "numpy<1.24" --with "pandas<2.1" \
+    --with "scikit-learn<1.4" --with "scipy<1.12" --with "matplotlib<3.9" python src/mlp_alcohol_constraints.py  # E29
+uv run --no-project --python 3.10 --with "tensorflow==2.10.*" --with "numpy<1.24" --with "pandas<2.1" \
+    --with "scikit-learn<1.4" --with "scipy<1.12" --with "matplotlib<3.9" python src/mlp_residual_lambda.py  # E30
+uv run --no-project --python 3.10 --with "tensorflow==2.10.*" --with "numpy<1.24" --with "pandas<2.1" \
+    --with "scikit-learn<1.4" --with "scipy<1.12" --with "matplotlib<3.9" python src/mlp_residual_face_stability.py  # E31
 .venv/Scripts/python dashboard/app.py             # http://127.0.0.1:8050 (--port, --debug)
 ```
 

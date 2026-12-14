@@ -1,0 +1,7 @@
+model,qwk_mean,qwk_sd_over_folds,vs_lgbm_reg,vs_lgbm_reg_sd,folds_better_than_lgbm,lambdas,lam,sd_baseline,sd_correction,mean_abs_correction,p95_abs_correction,share_class_changed,changed_and_now_right,changed_and_now_wrong
+"f + lambda*g, lambda chosen in each outer fold",0.419339,0.008853,-0.002209,0.001885,1.000000,0.2 0.8 0.7 0.7 0.7,,,,,,,,
+alcohol branch only (lambda = 0),0.417015,0.008678,-0.004533,0.002356,,,,,,,,,,
+"full correction (lambda = 1, E29 residual)",0.413103,0.007508,-0.008446,0.003346,,,,,,,,,,
+lgbm_reg (reference),0.421548,0.009157,0.000000,,,,,,,,,,,
+lambda chosen on all OOF rows (used for the explanations),,,,,,0.8,,,,,,,,
+explanation statistics (all of train),,,,,,,0.800000,0.346668,0.055428,0.042532,0.109321,0.009600,53.000000,33.000000
