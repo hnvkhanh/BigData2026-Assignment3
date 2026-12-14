@@ -1,0 +1,56 @@
+variant,feature,mean_abs,share_pct
+alcohol_dropout,fixed acidity,0.044057,6.787309
+alcohol_dropout,volatile acidity,0.022058,3.398243
+alcohol_dropout,citric acid,0.030898,4.760053
+alcohol_dropout,residual sugar,0.017035,2.624325
+alcohol_dropout,chlorides,0.017956,2.766194
+alcohol_dropout,free sulfur dioxide,0.056525,8.708161
+alcohol_dropout,total sulfur dioxide,0.064789,9.981260
+alcohol_dropout,density,0.020466,3.152995
+alcohol_dropout,pH,0.025585,3.941535
+alcohol_dropout,sulphates,0.027745,4.274395
+alcohol_dropout,alcohol,0.321994,49.605528
+attribution_penalty,fixed acidity,0.064323,6.219966
+attribution_penalty,volatile acidity,0.097344,9.413090
+attribution_penalty,citric acid,0.117194,11.332564
+attribution_penalty,residual sugar,0.029277,2.831027
+attribution_penalty,chlorides,0.034171,3.304355
+attribution_penalty,free sulfur dioxide,0.154179,14.909039
+attribution_penalty,total sulfur dioxide,0.181671,17.567453
+attribution_penalty,density,0.038792,3.751149
+attribution_penalty,pH,0.046226,4.470033
+attribution_penalty,sulphates,0.046928,4.537925
+attribution_penalty,alcohol,0.224029,21.663402
+residual,fixed acidity,0.036918,0.990279
+residual,volatile acidity,0.032303,0.866475
+residual,citric acid,0.030889,0.828548
+residual,residual sugar,0.021554,0.578154
+residual,chlorides,0.021755,0.583551
+residual,free sulfur dioxide,0.037586,1.008190
+residual,total sulfur dioxide,0.027688,0.742688
+residual,density,0.029687,0.796321
+residual,pH,0.027413,0.735322
+residual,sulphates,0.027802,0.745753
+residual,alcohol,3.434482,92.124723
+capped_branch,fixed acidity,0.031791,10.409925
+capped_branch,volatile acidity,0.030526,9.995929
+capped_branch,citric acid,0.030433,9.965453
+capped_branch,residual sugar,0.015020,4.918233
+capped_branch,chlorides,0.011759,3.850419
+capped_branch,free sulfur dioxide,0.045777,14.989714
+capped_branch,total sulfur dioxide,0.047163,15.443786
+capped_branch,density,0.019461,6.372653
+capped_branch,pH,0.018234,5.970734
+capped_branch,sulphates,0.027035,8.852602
+capped_branch,alcohol,0.028189,9.230550
+E27 wide MLP (baseline),alcohol,0.342176,59.251132
+E27 wide MLP (baseline),free sulfur dioxide,0.035789,6.197292
+E27 wide MLP (baseline),total sulfur dioxide,0.033150,5.740175
+E27 wide MLP (baseline),fixed acidity,0.030737,5.322388
+E27 wide MLP (baseline),citric acid,0.029628,5.130374
+E27 wide MLP (baseline),pH,0.026773,4.635931
+E27 wide MLP (baseline),sulphates,0.020557,3.559696
+E27 wide MLP (baseline),density,0.015864,2.746954
+E27 wide MLP (baseline),residual sugar,0.015838,2.742444
+E27 wide MLP (baseline),volatile acidity,0.015173,2.627399
+E27 wide MLP (baseline),chlorides,0.011817,2.046214
