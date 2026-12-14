@@ -1,0 +1,8 @@
+model,qwk_mean,qwk_sd_over_folds,vs_lgbm_reg,rmse,spearman_with_alcohol,spearman_with_quality,dead_fits_refitted,mean_epochs
+"MLP without alcohol, seed 1",0.118572,0.012776,-0.302976,0.804319,0.225556,0.129992,,
+"MLP without alcohol, seed 2",0.125416,0.010481,-0.296132,0.805467,0.226087,0.124101,,
+"MLP without alcohol, seed 3",0.111049,0.008839,-0.310500,0.805688,0.221156,0.127310,,
+"MLP without alcohol, mean of 3 seeds",0.121133,0.010877,-0.300416,0.802924,0.241414,0.137632,0.000000,37.066667
+LightGBM without alcohol (E13),0.150562,0.012499,,,,,,
+MLP with alcohol (E27 wide),0.414582,0.010055,-0.006966,,,,,
+"lgbm_reg, all 11 features",0.421548,0.009157,0.000000,,0.835878,0.406135,,

@@ -8,7 +8,7 @@ A tab and theme can be opened from the URL: http://127.0.0.1:8050/?tab=models&th
 
 Tabs: written findings, overview, a single-feature explorer, correlations, the alcohol step effect, data quality /
 train-vs-test drift, each feature by quality class (with the E16 class analysis), the models (leaderboard, what the
-score depends on, error analysis), and the experiments E15-E27 (research questions, class imbalance, ordinal losses,
+score depends on, error analysis), and the experiments E15-E28 (research questions, class imbalance, ordinal losses,
 alcohol-routed hierarchies, alcohol interactions, UCI vs competition data, router cut points, a class-5/6
 specialist, class 5 vs rest, a single decision tree, and a Keras MLP explained with FACE). Every chart has a "Table view" with the numbers behind it.
 The model and experiment tabs read results/ written by src/score_drivers.py and the experiment scripts listed in
@@ -603,7 +603,7 @@ def experiments_layout():
 
     for part, build in (("interactions", e21_section), ("uci", e22_section), ("thresholds", e23_section),
                         ("specialist", e24_section), ("class5", e25_section), ("tree", e26_section),
-                        ("face", e27_section)):
+                        ("face", e27_section), ("noalc", e28_section)):
         kids += build() if X.available(part) else [html.Div(missing(part), className="grid")]
     return html.Div(kids)
 
@@ -656,6 +656,46 @@ def e27_section():
             card("Where each true class ends up (wide MLP)",
                  "Nested-CV predictions, mean of 3 seeds. Like every model here it never gets classes 3 and 4 and "
                  "predicts 46% of class 6 as 5.", "g-e27-cm", "t-e27-cm"),
+        ]),
+    ]
+
+
+def e28_section():
+    s = X.read("mlp_no_alcohol_summary.csv").set_index("model")
+    bag = s.loc["MLP without alcohol, mean of 3 seeds"]
+    lgb0 = s.loc["LightGBM without alcohol (E13)", "qwk_mean"]
+    e27 = s.loc["MLP with alcohol (E27 wide)", "qwk_mean"]
+    imp = X.read("mlp_no_alcohol_importance.csv").set_index("feature")
+    top = imp.index[0]
+    ratio = imp.loc[top, "face_mean_abs"] / imp.loc[top, "face_mean_abs_with_alcohol_e27"]
+    return [
+        html.H2("E28: the same MLP without alcohol (src/mlp_no_alcohol.py)", className="section"),
+        html.P("The E27 wide network (64-64 ReLU) trained on the ten other features only, with no alcohol and no "
+               "alcohol steps. Same folds and nested-CV scoring; FACE shows what the network uses instead.",
+               className="sub"),
+        html.Div(className="kpi-row", children=[
+            tile("MLP without alcohol", f"{bag['qwk_mean']:.4f}", f"{e27:.4f} with alcohol (E27)"),
+            tile("LightGBM without alcohol", f"{lgb0:.4f}", "E13, same outer folds"),
+            tile("Score vs alcohol (Spearman)", f"{bag['spearman_with_alcohol']:.2f}",
+                 "alcohol is never an input: a proxy rebuilt from other features"),
+            tile("Score vs quality (Spearman)", f"{bag['spearman_with_quality']:.2f}",
+                 f"lgbm_reg {s.loc['lgbm_reg, all 11 features', 'spearman_with_quality']:.2f}"),
+            tile(f"Top feature: {top}", f"{imp.loc[top, 'face_share_pct']:.0f}%",
+                 f"of FACE attribution, {ratio:.1f}x its weight in the E27 network"),
+        ]),
+        html.Div(className="grid", children=[
+            card(f"Without alcohol the network turns to {top}",
+                 "FACE mean |contribution| per feature (quality points), for the network without alcohol and for "
+                 "the E27 network that sees alcohol. Every feature gains weight, sulfur dioxide most.",
+                 "g-e28-imp", "t-e28-imp"),
+            card("QWK falls to under a third of the full model's",
+                 "Nested-CV QWK per seed; the dashed line is LightGBM without alcohol (E13). The tile shows the "
+                 "network whose score is the average of the 3 seeds' outputs; the tick here is the mean of the "
+                 "per-seed QWKs. The table adds the E27 network and lgbm_reg on all features.",
+                 "g-e28-qwk", "t-e28-qwk"),
+            card("Where each true class ends up",
+                 "Nested-CV predictions, mean of 3 seeds. The predictions are close to unordered: class 5 is "
+                 "predicted 6 more often than 5.", "g-e28-cm", "t-e28-cm"),
         ]),
     ]
 
@@ -1475,6 +1515,42 @@ if X.available("face"):
                     "collapsed_fits_refitted": "dead fits refitted"}),
                     {"QWK": ".4f", "SD over folds": ".4f", "vs lgbm_reg": "+.4f", "rmse": ".4f", "epochs": ".0f",
                      "folds better": ".0f", "dead fits refitted": ".0f"}),
+                charts.confusion({"confusion": counts, "by_class": pd.DataFrame({"quality": labels})}, t),
+                table_view(cm, {c: "," for c in cm.columns[1:]}))
+
+
+if X.available("noalc"):
+    @app.callback(Output("g-e28-imp", "figure"), Output("t-e28-imp", "children"),
+                  Output("g-e28-qwk", "figure"), Output("t-e28-qwk", "children"),
+                  Output("g-e28-cm", "figure"), Output("t-e28-cm", "children"), Input("theme", "value"))
+    def update_e28(theme):
+        t = charts.THEMES[theme]
+        imp = X.read("mlp_no_alcohol_importance.csv")
+        s = X.read("mlp_no_alcohol_summary.csv")
+        runs = s[s["model"].str.contains("seed \\d", regex=True)].copy()
+        runs["name"] = "MLP without alcohol"
+        runs["seed"] = runs["model"].str.extract(r"seed (\d)", expand=False).astype(int)
+        lgb0 = s.loc[s["model"] == "LightGBM without alcohol (E13)", "qwk_mean"].iloc[0]
+        counts, labels = X.noalc_confusion()
+        cm = pd.DataFrame(counts, columns=[f"pred {c}" for c in labels])
+        cm.insert(0, "true class", labels)
+        return (charts.paired_dots(imp, "feature", "face_mean_abs", "face_mean_abs_with_alcohol_e27",
+                                   ("without alcohol", "with alcohol (E27)"), t, "FACE mean |contribution|"),
+                table_view(imp[["feature", "face_mean_abs", "face_share_pct", "face_mean_abs_with_alcohol_e27",
+                                "spearman_with_alcohol", "spearman_with_quality"]].rename(columns={
+                    "face_mean_abs": "FACE |c|", "face_share_pct": "share %",
+                    "face_mean_abs_with_alcohol_e27": "FACE |c| in E27", "spearman_with_alcohol": "ρ alcohol",
+                    "spearman_with_quality": "ρ quality"}),
+                    {"FACE |c|": ".3f", "share %": ".1f", "FACE |c| in E27": ".3f", "ρ alcohol": "+.3f",
+                     "ρ quality": "+.3f"}),
+                charts.seed_strip(runs, "name", "qwk_mean", t, "Nested-CV QWK (one dot per seed)", ref=lgb0,
+                                  ref_label=f"LightGBM without alcohol {lgb0:.4f}"),
+                table_view(s.drop(columns=["dead_fits_refitted"]).rename(columns={
+                    "qwk_mean": "QWK", "qwk_sd_over_folds": "SD over folds", "vs_lgbm_reg": "vs lgbm_reg",
+                    "spearman_with_alcohol": "ρ alcohol", "spearman_with_quality": "ρ quality",
+                    "mean_epochs": "epochs"}),
+                    {"QWK": ".4f", "SD over folds": ".4f", "vs lgbm_reg": "+.4f", "rmse": ".4f", "ρ alcohol": ".3f",
+                     "ρ quality": ".3f", "epochs": ".0f"}),
                 charts.confusion({"confusion": counts, "by_class": pd.DataFrame({"quality": labels})}, t),
                 table_view(cm, {c: "," for c in cm.columns[1:]}))
 

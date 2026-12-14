@@ -62,6 +62,7 @@ src/hierarchical_sulfur.py E20: separate class 5 first, then route A/B with alco
 src/hierarchical_thresholds.py E23: shared regression score with global vs router-specific thresholds -> results/hierarchical_thresholds*.csv
 src/specialist_56.py       E24: refine six-class predictions with a class-5/6 specialist -> results/specialist_56*.csv
 src/mlp_face.py            E27: Keras MLP + FACE exact attributions (separate TF 2.10 env) -> results/mlp_face_*.csv
+src/mlp_no_alcohol.py      E28: the E27 MLP without alcohol, FACE importance (TF 2.10 env) -> results/mlp_no_alcohol_*.csv
 src/vendor/mlpxai/         FACE explainer, vendored unchanged from github.com/CarlesBou/mlpxai (CC0)
 dashboard/          Dash dashboard: app.py (layout, callbacks), eda.py + models.py (numbers), charts.py (figures),
                     findings.py (written interpretation), assets/
@@ -84,6 +85,8 @@ submissions/        generated CSVs (gitignored)
 .venv/Scripts/python src/single_tree_regressor.py # E26: single regression tree with nested-CV LightGBM comparison
 uv run --no-project --python 3.10 --with "tensorflow==2.10.*" --with "numpy<1.24" --with "pandas<2.1" \
     --with "scikit-learn<1.4" --with "scipy<1.12" --with "matplotlib<3.9" python src/mlp_face.py  # E27, ~3 min
+uv run --no-project --python 3.10 --with "tensorflow==2.10.*" --with "numpy<1.24" --with "pandas<2.1" \
+    --with "scikit-learn<1.4" --with "scipy<1.12" --with "matplotlib<3.9" python src/mlp_no_alcohol.py  # E28, ~2 min
 .venv/Scripts/python dashboard/app.py             # http://127.0.0.1:8050 (--port, --debug)
 ```
 
@@ -92,9 +95,9 @@ correlation with quality, summary statistics), a single-feature explorer (train 
 and class mix across the range), correlations (matrix and a 2-D mean-quality grid), the alcohol step effect, data
 quality / train-vs-test drift, a **By class** explorer (feature distributions and a raw-average heatmap by quality
 class), models (leaderboard, what the score depends on, and error analysis of out-of-fold predictions), and
-experiments E15-E26 (research questions, class imbalance, ordinal loss functions, alcohol-routed hierarchies, alcohol
+experiments E15-E28 (research questions, class imbalance, ordinal loss functions, alcohol-routed hierarchies, alcohol
 interactions, UCI vs competition data, router-specific cut points, a class-5/6 specialist, class 5 vs rest, and the
-single decision tree with its figure, leaf rules, confusion matrix and public-LB score, and FACE on an MLP). Every chart has a table view, and there is a light / dark switch. A tab can be opened from the URL, e.g. `/?tab=models&theme=dark`.
+single decision tree with its figure, leaf rules, confusion matrix and public-LB score, FACE on an MLP, and the same MLP without alcohol). Every chart has a table view, and there is a light / dark switch. A tab can be opened from the URL, e.g. `/?tab=models&theme=dark`.
 
 ## Ensemble (following Buczak, Horn & Pauly, 2025)
 

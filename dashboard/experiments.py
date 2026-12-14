@@ -1,4 +1,4 @@
-"""Results of the class and modelling experiments (E15-E27) for the dashboard. No plotting here.
+"""Results of the class and modelling experiments (E15-E28) for the dashboard. No plotting here.
 
     E15  src/research_questions.py  results/rq_*.csv               importance agreement, alcohol plateau, acid x sugar
     E16  src/class_analysis.py      results/class_*.csv            per-class profiles, boundaries, one-vs-rest
@@ -13,6 +13,7 @@
     E25  src/class5_vs_rest.py      results/class5_vs_rest*.csv    binary class 5 vs the rest
     E26  src/single_tree_regressor.py results/single_tree_regressor_*.csv one interpretable regression tree
     E27  src/mlp_face.py            results/mlp_face_*.csv         Keras MLP explained with FACE (exact attributions)
+    E28  src/mlp_no_alcohol.py      results/mlp_no_alcohol_*.csv   the E27 MLP without alcohol, FACE importance
 """
 from functools import lru_cache
 
@@ -44,13 +45,16 @@ FILES = {
              "single_tree_regressor_leaves.csv"],
     "face": ["mlp_face_summary.csv", "mlp_face_importance.csv", "mlp_face_alcohol.csv", "mlp_face_local.csv",
              "mlp_face_confusion_counts.csv"],
+    "noalc": ["mlp_no_alcohol_summary.csv", "mlp_no_alcohol_importance.csv",
+              "mlp_no_alcohol_confusion_counts.csv"],
 }
 SCRIPTS = {"classes": "src/class_analysis.py", "rq": "src/research_questions.py", "imbalance": "src/imbalance.py",
            "losses": "src/ordinal_losses.py", "hierarchical": "src/hierarchical.py",
            "hierarchical_sulfur": "src/hierarchical_sulfur.py", "interactions": "src/alcohol_interactions.py",
            "uci": "src/compare_original_data.py", "thresholds": "src/hierarchical_thresholds.py",
            "specialist": "src/specialist_56.py", "class5": "src/class5_vs_rest.py",
-           "tree": "src/single_tree_regressor.py", "face": "src/mlp_face.py (TF 2.10 env, see its docstring)"}
+           "tree": "src/single_tree_regressor.py", "face": "src/mlp_face.py (TF 2.10 env, see its docstring)",
+           "noalc": "src/mlp_no_alcohol.py (TF 2.10 env, see its docstring)"}
 FACE_VARIANTS = {"repo": "Repository network (30-20-5)", "wide": "Wide network (64-64 + alcohol steps)"}
 TREE_FIGURE = ROOT / "figures" / "single_tree_regressor.png"
 # Public leaderboard scores (WRITEUP.md submission log) for the E26 comparison.
@@ -144,4 +148,10 @@ def face_seed_runs():
 
 def face_confusion():
     c = read("mlp_face_confusion_counts.csv", index_col=0)
+    return c.to_numpy().astype(int), [int(q) for q in c.index]
+
+
+def noalc_confusion():
+    """E28 confusion counts as an int array plus the class labels."""
+    c = read("mlp_no_alcohol_confusion_counts.csv", index_col=0)
     return c.to_numpy().astype(int), [int(q) for q in c.index]

@@ -1029,6 +1029,41 @@ class 8, so its cut points look unstable; do not submit it.
   gives approximate explanations of the best model. Both tell the same story: quality is decided by the alcohol
   band, and the other features barely move a prediction.
 
+### E28: the E27 MLP without alcohol (2026-12-14)
+- **Goal:** how much a neural network can learn from the other ten features, and whether it rebuilds alcohol from
+  them. E13 asked the same question of LightGBM (0.1506 without alcohol).
+- **Setup:** `src/mlp_no_alcohol.py`, in the E27 TensorFlow 2.10 environment. It uses the E27 `wide` network
+  (2 x 64 ReLU, dropout 0.1, MSE) on the 10 non-alcohol features, with no step inputs. Protocol as in E27: base
+  folds seed 42, 3 seeds averaged, nested-CV QWK (outer seed 2026), dead fits refitted (none were needed). FACE runs
+  on a network fitted to all of train, over 3,000 training wines.
+- **Results** (nested CV, same outer folds):
+
+  | model | QWK | SD over folds | Spearman with quality | Spearman with alcohol |
+  |---|---:|---:|---:|---:|
+  | MLP without alcohol, mean of 3 seeds | 0.1211 | 0.0109 | 0.138 | 0.241 |
+  | single seeds | 0.1186 / 0.1254 / 0.1110 | | | |
+  | LightGBM without alcohol (E13) | 0.1506 | 0.0125 | | |
+  | MLP with alcohol (E27 wide) | 0.4146 | 0.0101 | | |
+  | `lgbm_reg`, all 11 features | 0.4215 | 0.0092 | 0.406 | 0.836 |
+
+  - Removing alcohol costs the MLP 0.29 QWK (LightGBM: 0.27). The ten other features carry a weak signal, and
+    LightGBM extracts a bit more of it than the network.
+  - The predictions are close to unordered. Class 5 is predicted 6 more often than 5 (2,764 vs 2,074), and only 335
+    of 1,918 class-7 wines are predicted 7 (`results/mlp_no_alcohol_confusion_counts.csv`).
+  - The network never sees alcohol, but its score still has a rank correlation of 0.24 with alcohol. Part of what it
+    learns is a proxy for alcohol, built from features that correlate with it.
+- **What FACE shows** (`results/mlp_no_alcohol_importance.csv`, `figures/mlp_face/no_alcohol_importance.png`;
+  fidelity error 9.5e-7):
+  - Total sulfur dioxide takes 26% of the attribution and free sulfur dioxide 16%, then fixed acidity 10%, density
+    8%, and citric acid and sulphates 8% each.
+  - Total sulfur dioxide's mean |contribution| is 0.114, 3.4 times its value in the E27 network that sees alcohol
+    (0.033). It is the feature most correlated with alcohol (Spearman -0.16) and has the strongest correlation with
+    quality of the ten (-0.09). The network leans on it as the best substitute for alcohol, but it is a weak one.
+- **Caveats:** the averaged model scoring below seed 2 alone (0.1211 vs 0.1254) is within the fold SD of about 0.01.
+  `oof/mlp_no_alcohol.npz` is picked up by `ensemble.py` like any other OOF file; it adds nothing to an ensemble.
+- **Takeaway:** quality in this data is decided mainly by the alcohol band. Without alcohol, the network tries to
+  rebuild it from sulfur dioxide, and the score falls to 0.12.
+
 ## 5. Key findings so far
 
 1. **The noise ceiling is low.** Every reasonable model or ensemble scores 0.417-0.4215 in nested CV.
@@ -1107,6 +1142,9 @@ class 8, so its cut points look unstable; do not submit it.
     below `lgbm_reg`); FACE decomposes each prediction exactly and shows alcohol's contribution stepping at 10, 11
     and 12%, with the other ten features moving any prediction by about 0.03. The repository's 30-20-5 network
     scores only 0.3842 and dies on some seeds.
+27. **Without alcohol a neural network scores 0.12** (E28), below LightGBM without alcohol (0.15). FACE shows it
+    rebuilding alcohol from total sulfur dioxide (26% of attribution, 3.4 times its E27 weight); its score still
+    has a rank correlation of 0.24 with alcohol, which it never sees.
 
 ## 6. Next experiments / TODO
 

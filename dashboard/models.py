@@ -33,6 +33,7 @@ NAMES = {
     "tutz": "Ensemble: Tutz joint", "stack_lr": "Ensemble: logistic stacking",
     "tutz_argmax": "Ensemble: Tutz, most probable class",
     "mlp_face": "Keras MLP 30-20-5 (E27, FACE)", "mlp_face_wide": "Keras MLP 64-64 + steps (E27, FACE)",
+    "mlp_no_alcohol": "Keras MLP 64-64, no alcohol (E28)",
 }
 GLASS_BOX = {"clm", "clm_steps", "ebm", "ebm_band", "ontram_si_ls", "ontram_gam", "ontram_gam_steps", "ontram_hybrid",
              "ontram_hybrid_steps"}
