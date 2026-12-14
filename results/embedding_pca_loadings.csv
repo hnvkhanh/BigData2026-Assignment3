@@ -1,0 +1,12 @@
+,PC1,PC2,PC3,corr_PC1_quality
+fixed acidity,0.4754,0.0054,-0.1161,0.0318
+volatile acidity,-0.4465,-0.0343,-0.1343,
+citric acid,0.5540,0.0469,0.0559,
+residual sugar,0.0862,-0.0078,0.2693,
+chlorides,0.0953,0.0809,-0.2387,
+free sulfur dioxide,-0.0629,0.6652,0.2344,
+total sulfur dioxide,-0.0393,0.6886,0.1161,
+density,0.1839,0.1002,-0.5010,
+pH,-0.3952,-0.0322,0.0335,
+sulphates,0.2334,-0.0195,0.2812,
+alcohol,0.0346,-0.2488,0.6605,
