@@ -1448,6 +1448,44 @@ predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 add
   only when it may drop above 12.65%. Both searches land on the same five rules as S5, which shows that the
   submitted rule was not a lucky pick of settings.
 
+### E40: does total SO2 (or pH) have a staircase like alcohol? (2026-12-14)
+- **Goal:** the alcohol-only models mix up 5 and 6 (2,815 true 6s sit below 9.98 % alcohol, where 5s are 63 % of
+  wines). After alcohol, the largest 5-vs-6 mean gaps are total SO2 (-0.18 SD) and pH (+0.10 SD). Check whether
+  either has a step shape, whether a straight line is enough for total SO2, and whether it helps once alcohol is known.
+- **Setup:** `src/tsd_linear.py`. Decile means of alcohol, total SO2 and pH. One-feature fits on total SO2 (linear,
+  log, hinge at 45 mg/L, linear + hinge, decreasing isotonic), pH and alcohol, and the E38 isotonic alcohol score plus
+  linear total SO2 in one linear regression. A weighted blend, w x alcohol isotonic + (1 - w) x total SO2 line,
+  with w in [0, 1] fitted by least squares on 5-fold OOF predictions inside each training set (a mean ensemble would
+  fix w = 0.5, which gives total SO2 far too much weight). E38 protocol: 15 outer folds, cut points on 4-fold inner OOF scores.
+- **Results** (`results/tsd_linear_{bins,folds,summary,within_alcohol}.csv`, `figures/tsd_linear.png`):
+
+  | model | QWK (15 folds) | out-of-fold R^2 |
+  |---|---:|---:|
+  | total SO2 linear | 0.099 | 0.0107 |
+  | total SO2 log / hinge 45 / linear + hinge | 0.102 / 0.103 / 0.102 | 0.008 / 0.010 / 0.011 |
+  | total SO2 isotonic | 0.101 | 0.0110 |
+  | pH linear | 0.002 | -0.0002 |
+  | alcohol linear | 0.4162 | 0.161 |
+  | E38 alcohol isotonic | 0.4189 | 0.179 |
+  | alcohol isotonic + linear total SO2 | 0.4181 (-0.0009 +/- 0.003, better on 4/15) | 0.1795 |
+  | blend, learned w (w = 0.982) | 0.4187 (-0.0003, better on 4/15) | 0.1792 |
+
+  - **Alcohol** is the only staircase: decile means 5.37-5.39 up to 9.8 %, then 5.61, 5.73, 5.88, 6.16, 6.32.
+  - **Total SO2** is flat at about 5.70 up to 45 mg/L, then slides to 5.43 in the top decile (66-278 mg/L).
+    A straight line (-0.035 quality per 10 mg/L) fits as well as the hinge or isotonic fits.
+  - **pH** has no shape: decile means 5.59-5.69 with no trend.
+  - Most of the total SO2 slope is alcohol: the two correlate (Spearman -0.16), and next to the alcohol score the
+    SO2 coefficient shrinks from -0.0035 to -0.0007. Inside alcohol quintiles, its Spearman with quality is -0.00 to
+    -0.07.
+  - The learned blend weight is w = 0.976-0.989 across the 15 outer training sets: total SO2 gets about 2 % of the
+    weight. That is the same small correction as the regression (-0.0035 x 0.018 = -0.00006 per mg/L, against
+    -0.0007), and it is just as useless.
+  - A first try with cut points fitted in-sample showed +0.009 QWK for adding total SO2. With nested cut points the
+    gain is gone.
+- **Takeaway:** a straight line is the right model for total SO2, but it explains about 1 % of the variance and adds
+  nothing once alcohol is known. No second feature separates 5 from 6. The 5-vs-6 confusion is overlap in the data,
+  not a model that is missing a shape.
+
 ## 5. Key findings so far
 
 1. **The noise ceiling is low.** Every reasonable model or ensemble scores 0.417-0.4215 in nested CV.
@@ -1558,6 +1596,11 @@ predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 add
     (0.4172 over 15 folds). Isotonic regression gains only when it may drop above 12.65% (nested 0.4208, +0.0037 on
     12/15 folds, about +0.002 after allowing for luck). The tree and isotonic settings chosen on all of train both
     reproduce S5 exactly.
+37. **Total SO2 is linear but weak, and pH is flat** (E40). Only alcohol has a staircase. Total SO2 is flat to
+    45 mg/L and then slopes down; a straight line fits it as well as isotonic regression (out-of-fold R^2 0.011, against
+    0.179 for alcohol), and most of that slope is shared with alcohol. Adding it to the alcohol model changes QWK by
+    -0.0009 as a regression input and -0.0003 as a blend with a learned weight (w = 0.98 on alcohol); both are
+    better on only 4/15 folds. pH has no trend (R^2 0.000).
 
 ## 6. Next experiments / TODO
 

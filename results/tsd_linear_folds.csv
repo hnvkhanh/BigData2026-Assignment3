@@ -1,0 +1,151 @@
+model,seed,fold,qwk,r2
+TSD linear,2026,1,0.090733,0.011223
+TSD linear,2026,2,0.085910,0.006103
+TSD linear,2026,3,0.119758,0.014561
+TSD linear,2026,4,0.115335,0.012874
+TSD linear,2026,5,0.084679,0.008971
+TSD linear,2027,1,0.090685,0.011355
+TSD linear,2027,2,0.118222,0.015500
+TSD linear,2027,3,0.091730,0.005953
+TSD linear,2027,4,0.072868,0.006384
+TSD linear,2027,5,0.118886,0.014118
+TSD linear,2028,1,0.106070,0.011870
+TSD linear,2028,2,0.108027,0.010658
+TSD linear,2028,3,0.081923,0.008928
+TSD linear,2028,4,0.091759,0.007111
+TSD linear,2028,5,0.107918,0.015380
+TSD log,2026,1,0.100620,0.008565
+TSD log,2026,2,0.084103,0.003964
+TSD log,2026,3,0.127512,0.010275
+TSD log,2026,4,0.118085,0.010346
+TSD log,2026,5,0.090952,0.006883
+TSD log,2027,1,0.093411,0.010756
+TSD log,2027,2,0.115477,0.012900
+TSD log,2027,3,0.099096,0.001019
+TSD log,2027,4,0.079184,0.003666
+TSD log,2027,5,0.114188,0.010430
+TSD log,2028,1,0.097819,0.010078
+TSD log,2028,2,0.115150,0.006022
+TSD log,2028,3,0.092223,0.006095
+TSD log,2028,4,0.086524,0.003795
+TSD log,2028,5,0.110668,0.013530
+TSD hinge 45,2026,1,0.101794,0.011363
+TSD hinge 45,2026,2,0.085910,0.006289
+TSD hinge 45,2026,3,0.125326,0.014085
+TSD hinge 45,2026,4,0.107880,0.010794
+TSD hinge 45,2026,5,0.090007,0.008203
+TSD hinge 45,2027,1,0.094733,0.007564
+TSD hinge 45,2027,2,0.116156,0.013233
+TSD hinge 45,2027,3,0.110696,0.010243
+TSD hinge 45,2027,4,0.082495,0.007940
+TSD hinge 45,2027,5,0.112109,0.012045
+TSD hinge 45,2028,1,0.110250,0.010439
+TSD hinge 45,2028,2,0.103550,0.011525
+TSD hinge 45,2028,3,0.083944,0.008376
+TSD hinge 45,2028,4,0.093976,0.009575
+TSD hinge 45,2028,5,0.128142,0.011361
+TSD linear + hinge 45,2026,1,0.092373,0.011881
+TSD linear + hinge 45,2026,2,0.082142,0.006444
+TSD linear + hinge 45,2026,3,0.125536,0.015151
+TSD linear + hinge 45,2026,4,0.108998,0.012596
+TSD linear + hinge 45,2026,5,0.106215,0.009174
+TSD linear + hinge 45,2027,1,0.090613,0.009871
+TSD linear + hinge 45,2027,2,0.118647,0.015304
+TSD linear + hinge 45,2027,3,0.092241,0.006876
+TSD linear + hinge 45,2027,4,0.081322,0.007172
+TSD linear + hinge 45,2027,5,0.106994,0.013906
+TSD linear + hinge 45,2028,1,0.104356,0.011888
+TSD linear + hinge 45,2028,2,0.112439,0.011469
+TSD linear + hinge 45,2028,3,0.097330,0.009222
+TSD linear + hinge 45,2028,4,0.094371,0.008047
+TSD linear + hinge 45,2028,5,0.109923,0.013866
+TSD isotonic,2026,1,0.091976,0.010640
+TSD isotonic,2026,2,0.085339,0.005713
+TSD isotonic,2026,3,0.123643,0.016779
+TSD isotonic,2026,4,0.108608,0.014269
+TSD isotonic,2026,5,0.097117,0.009529
+TSD isotonic,2027,1,0.099823,0.010528
+TSD isotonic,2027,2,0.120786,0.015171
+TSD isotonic,2027,3,0.093489,0.006991
+TSD isotonic,2027,4,0.082402,0.005537
+TSD isotonic,2027,5,0.112109,0.015208
+TSD isotonic,2028,1,0.106278,0.012358
+TSD isotonic,2028,2,0.106253,0.010641
+TSD isotonic,2028,3,0.089233,0.008740
+TSD isotonic,2028,4,0.086113,0.008234
+TSD isotonic,2028,5,0.107744,0.015092
+pH linear,2026,1,0.008017,0.000157
+pH linear,2026,2,0.016441,0.000138
+pH linear,2026,3,0.000000,0.000185
+pH linear,2026,4,-0.009403,-0.000674
+pH linear,2026,5,0.007353,-0.000054
+pH linear,2027,1,0.002160,0.000032
+pH linear,2027,2,-0.001913,-0.000159
+pH linear,2027,3,-0.008086,-0.000714
+pH linear,2027,4,0.000000,0.000016
+pH linear,2027,5,0.007925,0.000138
+pH linear,2028,1,-0.003537,-0.000162
+pH linear,2028,2,0.000403,-0.000514
+pH linear,2028,3,-0.003613,-0.000348
+pH linear,2028,4,0.001426,-0.000236
+pH linear,2028,5,0.005492,-0.000173
+alcohol linear,2026,1,0.425702,0.169327
+alcohol linear,2026,2,0.406896,0.153563
+alcohol linear,2026,3,0.408017,0.159765
+alcohol linear,2026,4,0.425059,0.158674
+alcohol linear,2026,5,0.416185,0.162322
+alcohol linear,2027,1,0.414980,0.166606
+alcohol linear,2027,2,0.405138,0.151537
+alcohol linear,2027,3,0.415660,0.165832
+alcohol linear,2027,4,0.416884,0.157355
+alcohol linear,2027,5,0.426536,0.162814
+alcohol linear,2028,1,0.435868,0.181197
+alcohol linear,2028,2,0.424835,0.162855
+alcohol linear,2028,3,0.409033,0.151860
+alcohol linear,2028,4,0.412513,0.155914
+alcohol linear,2028,5,0.400215,0.151408
+alcohol isotonic,2026,1,0.427181,0.187154
+alcohol isotonic,2026,2,0.408665,0.170237
+alcohol isotonic,2026,3,0.411806,0.172658
+alcohol isotonic,2026,4,0.425820,0.187268
+alcohol isotonic,2026,5,0.423142,0.180415
+alcohol isotonic,2027,1,0.415626,0.180259
+alcohol isotonic,2027,2,0.407466,0.169875
+alcohol isotonic,2027,3,0.421207,0.182914
+alcohol isotonic,2027,4,0.421008,0.177256
+alcohol isotonic,2027,5,0.427007,0.185081
+alcohol isotonic,2028,1,0.443666,0.197802
+alcohol isotonic,2028,2,0.424988,0.185602
+alcohol isotonic,2028,3,0.408391,0.168432
+alcohol isotonic,2028,4,0.417315,0.175015
+alcohol isotonic,2028,5,0.400936,0.168192
+alcohol isotonic + TSD linear,2026,1,0.428297,0.187425
+alcohol isotonic + TSD linear,2026,2,0.408708,0.169318
+alcohol isotonic + TSD linear,2026,3,0.408017,0.173702
+alcohol isotonic + TSD linear,2026,4,0.424973,0.188020
+alcohol isotonic + TSD linear,2026,5,0.423115,0.180756
+alcohol isotonic + TSD linear,2027,1,0.419923,0.180328
+alcohol isotonic + TSD linear,2027,2,0.411053,0.171104
+alcohol isotonic + TSD linear,2027,3,0.415660,0.182191
+alcohol isotonic + TSD linear,2027,4,0.419063,0.176337
+alcohol isotonic + TSD linear,2027,5,0.425939,0.186138
+alcohol isotonic + TSD linear,2028,1,0.440820,0.198275
+alcohol isotonic + TSD linear,2028,2,0.424389,0.185826
+alcohol isotonic + TSD linear,2028,3,0.407883,0.168724
+alcohol isotonic + TSD linear,2028,4,0.412513,0.175104
+alcohol isotonic + TSD linear,2028,5,0.400936,0.169150
+blend: w x alcohol isotonic + (1-w) x TSD linear,2026,1,0.427181,0.187001
+blend: w x alcohol isotonic + (1-w) x TSD linear,2026,2,0.408771,0.170648
+blend: w x alcohol isotonic + (1-w) x TSD linear,2026,3,0.411806,0.172840
+blend: w x alcohol isotonic + (1-w) x TSD linear,2026,4,0.425820,0.187124
+blend: w x alcohol isotonic + (1-w) x TSD linear,2026,5,0.421666,0.180283
+blend: w x alcohol isotonic + (1-w) x TSD linear,2027,1,0.419923,0.180401
+blend: w x alcohol isotonic + (1-w) x TSD linear,2027,2,0.410514,0.170118
+blend: w x alcohol isotonic + (1-w) x TSD linear,2027,3,0.415660,0.182714
+blend: w x alcohol isotonic + (1-w) x TSD linear,2027,4,0.421008,0.177190
+blend: w x alcohol isotonic + (1-w) x TSD linear,2027,5,0.426581,0.185015
+blend: w x alcohol isotonic + (1-w) x TSD linear,2028,1,0.443666,0.197416
+blend: w x alcohol isotonic + (1-w) x TSD linear,2028,2,0.425834,0.185442
+blend: w x alcohol isotonic + (1-w) x TSD linear,2028,3,0.407883,0.168780
+blend: w x alcohol isotonic + (1-w) x TSD linear,2028,4,0.412769,0.175130
+blend: w x alcohol isotonic + (1-w) x TSD linear,2028,5,0.400936,0.168468
