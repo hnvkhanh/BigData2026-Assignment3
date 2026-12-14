@@ -925,3 +925,45 @@ def class5_bars(tab, t):
                      gridcolor=t["grid"])
     fig.update_yaxes(title_text="True quality class", type="category", autorange="reversed", showgrid=False)
     return fig
+
+
+def face_alcohol(dep, t):
+    """E27: FACE contribution of alcohol (incl. the step inputs) against alcohol, one dot per wine."""
+    fig = go.Figure(go.Scattergl(
+        x=dep["alcohol"], y=dep["face_alcohol"], mode="markers", name="One wine",
+        marker=dict(size=5, color=rgba(t["s1"], 0.35)),
+        customdata=np.c_[dep["net_output"], dep["quality"]],
+        hovertemplate=("Alcohol %{x:.2f}%: <b>%{y:+.3f}</b> quality points<br>network output %{customdata[0]:.2f}, "
+                       "true class %{customdata[1]}<extra></extra>")))
+    for cut in (10, 11, 12):
+        ref_line(fig, t, "x", cut, f"{cut}%")
+    style(fig, t, height=380)
+    fig.update_xaxes(title_text="Alcohol (%)", showgrid=True, gridcolor=t["grid"],
+                     range=[dep["alcohol"].min() - 0.2, dep["alcohol"].max() + 0.2])
+    fig.update_yaxes(title_text="Alcohol's FACE contribution", zeroline=True,
+                     zerolinecolor=t["axis"])
+    return fig
+
+
+def face_local(local, features, t):
+    """E27: one panel per explained wine; bars = FACE contributions, sorted by size."""
+    fig = make_subplots(rows=1, cols=len(local), horizontal_spacing=0.17, subplot_titles=[
+        f"Predicted {int(r['predicted_class'])} (true class {int(r['true_class'])})<br>output {r['net_output']:.2f} = "
+        f"{r['intercept']:.2f} {sum(r[f'face: {f}'] for f in features):+.2f}" for _, r in local.iterrows()])
+    # one x scale for every panel, so bar lengths compare across wines
+    vmax = max(abs(r[f"face: {f}"]) for _, r in local.iterrows() for f in features)
+    vmin = min(0.0, min(r[f"face: {f}"] for _, r in local.iterrows() for f in features))
+    for i, (_, r) in enumerate(local.iterrows(), start=1):
+        vals = np.array([r[f"face: {f}"] for f in features])
+        o = np.argsort(np.abs(vals))
+        fig.add_trace(go.Bar(
+            x=vals[o], y=[f"{features[j]} = {r[features[j]]:.3g}" for j in o], orientation="h", showlegend=False,
+            marker=dict(color=[t["pos"] if v >= 0 else t["neg"] for v in vals[o]]),
+            hovertemplate="%{y}: <b>%{x:+.3f}</b> quality points<extra></extra>"), row=1, col=i)
+    style(fig, t, height=440)
+    fig.update_layout(margin=dict(l=160, r=30, t=70))
+    fig.update_annotations(font=dict(size=12, color=t["ink"]))
+    fig.update_xaxes(title_text="FACE contribution", showgrid=True, gridcolor=t["grid"], zeroline=True,
+                     zerolinecolor=t["axis"], range=[vmin - 0.05 * vmax, 1.08 * vmax])
+    fig.update_yaxes(showgrid=False, type="category", tickfont=dict(size=10))
+    return fig

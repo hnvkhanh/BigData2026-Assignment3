@@ -1,0 +1,12 @@
+variant,feature,face_mean_abs,face_mean,face_share_pct,shap_share_pct_lgbm_reg,face_rank,shap_rank
+wide,alcohol,0.342176,0.337627,59.251132,67.202600,1,1
+wide,free sulfur dioxide,0.035789,-0.015237,6.197292,4.833920,2,4
+wide,total sulfur dioxide,0.033150,0.009625,5.740175,6.697980,3,2
+wide,fixed acidity,0.030737,0.007053,5.322388,3.049770,4,5
+wide,citric acid,0.029628,-0.001821,5.130374,2.934110,5,7
+wide,pH,0.026773,-0.006932,4.635931,2.147900,6,9
+wide,sulphates,0.020557,0.000163,3.559696,5.201310,7,3
+wide,density,0.015864,-0.004456,2.746954,2.106390,8,10
+wide,residual sugar,0.015838,-0.000676,2.742444,0.485990,9,11
+wide,volatile acidity,0.015173,-0.000051,2.627399,2.393720,10,8
+wide,chlorides,0.011817,0.000895,2.046214,2.946320,11,6

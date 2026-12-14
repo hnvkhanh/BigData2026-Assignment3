@@ -32,6 +32,7 @@ NAMES = {
     "hill": "Ensemble: greedy selection", "nnls": "Ensemble: NNLS stacking", "avg": "Ensemble: mean",
     "tutz": "Ensemble: Tutz joint", "stack_lr": "Ensemble: logistic stacking",
     "tutz_argmax": "Ensemble: Tutz, most probable class",
+    "mlp_face": "Keras MLP 30-20-5 (E27, FACE)", "mlp_face_wide": "Keras MLP 64-64 + steps (E27, FACE)",
 }
 GLASS_BOX = {"clm", "clm_steps", "ebm", "ebm_band", "ontram_si_ls", "ontram_gam", "ontram_gam_steps", "ontram_hybrid",
              "ontram_hybrid_steps"}

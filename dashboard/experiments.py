@@ -1,4 +1,4 @@
-"""Results of the class and modelling experiments (E15-E26) for the dashboard. No plotting here.
+"""Results of the class and modelling experiments (E15-E27) for the dashboard. No plotting here.
 
     E15  src/research_questions.py  results/rq_*.csv               importance agreement, alcohol plateau, acid x sugar
     E16  src/class_analysis.py      results/class_*.csv            per-class profiles, boundaries, one-vs-rest
@@ -12,6 +12,7 @@
     E24  src/specialist_56.py       results/specialist_56*.csv     class-5/6 specialist after the six-class model
     E25  src/class5_vs_rest.py      results/class5_vs_rest*.csv    binary class 5 vs the rest
     E26  src/single_tree_regressor.py results/single_tree_regressor_*.csv one interpretable regression tree
+    E27  src/mlp_face.py            results/mlp_face_*.csv         Keras MLP explained with FACE (exact attributions)
 """
 from functools import lru_cache
 
@@ -41,13 +42,16 @@ FILES = {
     "tree": ["single_tree_regressor_cv.csv", "single_tree_regressor_summary.csv",
              "single_tree_regressor_confusion_counts.csv", "single_tree_regressor_thresholds.csv",
              "single_tree_regressor_leaves.csv"],
+    "face": ["mlp_face_summary.csv", "mlp_face_importance.csv", "mlp_face_alcohol.csv", "mlp_face_local.csv",
+             "mlp_face_confusion_counts.csv"],
 }
 SCRIPTS = {"classes": "src/class_analysis.py", "rq": "src/research_questions.py", "imbalance": "src/imbalance.py",
            "losses": "src/ordinal_losses.py", "hierarchical": "src/hierarchical.py",
            "hierarchical_sulfur": "src/hierarchical_sulfur.py", "interactions": "src/alcohol_interactions.py",
            "uci": "src/compare_original_data.py", "thresholds": "src/hierarchical_thresholds.py",
            "specialist": "src/specialist_56.py", "class5": "src/class5_vs_rest.py",
-           "tree": "src/single_tree_regressor.py"}
+           "tree": "src/single_tree_regressor.py", "face": "src/mlp_face.py (TF 2.10 env, see its docstring)"}
+FACE_VARIANTS = {"repo": "Repository network (30-20-5)", "wide": "Wide network (64-64 + alcohol steps)"}
 TREE_FIGURE = ROOT / "figures" / "single_tree_regressor.png"
 # Public leaderboard scores (WRITEUP.md submission log) for the E26 comparison.
 TREE_PUBLIC_LB = {"single decision tree": 0.4414, "lgbm_reg": 0.4409, "nnls ensemble": 0.4446}
@@ -126,4 +130,18 @@ def interaction_runs():
 def tree_confusion():
     """E26 confusion counts as an int array plus the class labels."""
     c = read("single_tree_regressor_confusion_counts.csv", index_col=0)
+    return c.to_numpy().astype(int), [int(q) for q in c.index]
+
+
+def face_seed_runs():
+    """E27 per-seed nested-CV QWK, one row per (network, seed)."""
+    s = read("mlp_face_summary.csv")
+    runs = s[s["model"].str.startswith("seed")].copy()
+    runs["seed"] = runs["model"].str.split().str[1].astype(int)
+    runs["name"] = runs["variant"].map(FACE_VARIANTS)
+    return runs.rename(columns={"qwk_mean": "qwk"})[["name", "seed", "qwk"]]
+
+
+def face_confusion():
+    c = read("mlp_face_confusion_counts.csv", index_col=0)
     return c.to_numpy().astype(int), [int(q) for q in c.index]

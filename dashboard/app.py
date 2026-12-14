@@ -8,9 +8,9 @@ A tab and theme can be opened from the URL: http://127.0.0.1:8050/?tab=models&th
 
 Tabs: written findings, overview, a single-feature explorer, correlations, the alcohol step effect, data quality /
 train-vs-test drift, each feature by quality class (with the E16 class analysis), the models (leaderboard, what the
-score depends on, error analysis), and the experiments E15-E26 (research questions, class imbalance, ordinal losses,
+score depends on, error analysis), and the experiments E15-E27 (research questions, class imbalance, ordinal losses,
 alcohol-routed hierarchies, alcohol interactions, UCI vs competition data, router cut points, a class-5/6
-specialist, class 5 vs rest, and a single decision tree). Every chart has a "Table view" with the numbers behind it.
+specialist, class 5 vs rest, a single decision tree, and a Keras MLP explained with FACE). Every chart has a "Table view" with the numbers behind it.
 The model and experiment tabs read results/ written by src/score_drivers.py and the experiment scripts listed in
 dashboard/experiments.py.
 """
@@ -602,9 +602,62 @@ def experiments_layout():
         kids.append(html.Div(missing("hierarchical_sulfur"), className="grid"))
 
     for part, build in (("interactions", e21_section), ("uci", e22_section), ("thresholds", e23_section),
-                        ("specialist", e24_section), ("class5", e25_section), ("tree", e26_section)):
+                        ("specialist", e24_section), ("class5", e25_section), ("tree", e26_section),
+                        ("face", e27_section)):
         kids += build() if X.available(part) else [html.Div(missing(part), className="grid")]
     return html.Div(kids)
+
+
+def e27_section():
+    s = X.read("mlp_face_summary.csv")
+    bag = s[s["model"].str.startswith("mean")].set_index("variant")
+    ref = s[s["variant"] == "reference"].iloc[0]
+    imp = X.read("mlp_face_importance.csv").set_index("feature")
+    local = X.read("mlp_face_local.csv")
+    best = imp["variant"].iloc[0]
+    others = imp.drop("alcohol")
+    max_other = max(abs(sum(r[f"face: {f}"] for f in FEATURES if f != "alcohol")) for _, r in local.iterrows())
+    return [
+        html.H2("E27: a Keras MLP explained exactly with FACE (src/mlp_face.py)", className="section"),
+        html.P("FACE (Carles-Bou & Carmona, Neural Networks 2026; github.com/CarlesBou/mlpxai) explains one prediction "
+               "of a ReLU network at a time. Around any wine the network is exactly linear, so its output splits into "
+               "an intercept plus one contribution per feature, measured in quality points relative to an average "
+               "wine. The parts add up to the output exactly; SHAP and LIME only approximate this.", className="sub"),
+        html.Div(className="kpi-row", children=[
+            tile("Wide MLP (64-64 + steps)", f"{bag.loc['wide', 'qwk_mean']:.4f}",
+                 f"{bag.loc['wide', 'vs_lgbm_reg']:+.4f} vs lgbm_reg ({ref['qwk_mean']:.4f}), same folds"),
+            tile("Repository MLP (30-20-5)", f"{bag.loc['repo', 'qwk_mean']:.4f}",
+                 f"{int(bag.loc['repo', 'collapsed_fits_refitted'])} of 15 fits died and were refitted"),
+            tile("FACE fidelity", "exact", "contributions sum to the output within 1e-6"),
+            tile("Alcohol's share of attribution", f"{imp.loc['alcohol', 'face_share_pct']:.0f}%",
+                 f"TreeSHAP on lgbm_reg {imp.loc['alcohol', 'shap_share_pct_lgbm_reg']:.0f}%"),
+            tile("All other features together", f"≤ {max_other:.2f}",
+                 "quality points, in the explained example wines"),
+        ]),
+        html.Div(className="grid", children=[
+            card("The network learned the alcohol staircase",
+                 f"FACE contribution of alcohol (its own input plus the three step inputs) for 3,000 training wines, "
+                 f"{X.FACE_VARIANTS[best].lower()} fitted on all of train. Flat within each band, jumps at 10, 11 and "
+                 "12%: the same steps as the tree, the EBM and the alcohol-step analysis.",
+                 "g-e27-alc", "t-e27-alc", wide=True),
+            card("Three class-6 wines, three different predictions, all because of alcohol",
+                 "The most typical wine predicted 5, 6 and 7 (all three are truly class 6). Bars = FACE contribution "
+                 "of each feature; blue raises the predicted quality, red lowers it. The title is the exact sum: "
+                 "network output = intercept + contributions.", "g-e27-local", "t-e27-local", wide=True),
+            card(f"FACE and SHAP agree only on alcohol; the other features get {others['face_share_pct'].min():.0f}–"
+                 f"{others['face_share_pct'].max():.0f}% each",
+                 "Share of total mean |attribution|: FACE on the MLP vs TreeSHAP on lgbm_reg. Below alcohol the two "
+                 "orders differ, as every importance measure did in E15.", "g-e27-imp", "t-e27-imp"),
+            card("Accuracy: the explained network is a little behind LightGBM",
+                 "Nested-CV QWK per seed (3 seeds, same folds as the leaderboard); the tiles show the network whose "
+                 "score is the average of the 3 seeds' outputs, which scores higher. The repository's 30-20-5 network "
+                 "has a 5-unit layer that often dies (constant output); dead fits were refitted with a new seed.",
+                 "g-e27-qwk", "t-e27-qwk"),
+            card("Where each true class ends up (wide MLP)",
+                 "Nested-CV predictions, mean of 3 seeds. Like every model here it never gets classes 3 and 4 and "
+                 "predicts 46% of class 6 as 5.", "g-e27-cm", "t-e27-cm"),
+        ]),
+    ]
 
 
 def e21_section():
@@ -1379,6 +1432,51 @@ if X.available("tree"):
                 charts.paired_dots(cv, "name", "tree_outer_qwk", "lgbm_outer_qwk", ("Single tree", "LightGBM"), t,
                                    "Outer-fold QWK", height=300),
                 table_view(folds, {"tree QWK": ".4f", "LightGBM QWK": ".4f", "tree − LGBM": "+.4f"}))
+
+
+if X.available("face"):
+    @app.callback(Output("g-e27-alc", "figure"), Output("t-e27-alc", "children"),
+                  Output("g-e27-local", "figure"), Output("t-e27-local", "children"),
+                  Output("g-e27-imp", "figure"), Output("t-e27-imp", "children"),
+                  Output("g-e27-qwk", "figure"), Output("t-e27-qwk", "children"),
+                  Output("g-e27-cm", "figure"), Output("t-e27-cm", "children"), Input("theme", "value"))
+    def update_e27(theme):
+        t = charts.THEMES[theme]
+        dep = X.read("mlp_face_alcohol.csv")
+        bands = dep.assign(band=np.floor(dep["alcohol"]).clip(upper=13)).groupby("band").agg(
+            wines=("face_alcohol", "size"), mean=("face_alcohol", "mean"), sd=("face_alcohol", "std")).reset_index()
+        local = X.read("mlp_face_local.csv")
+        lt = pd.DataFrame({"feature": FEATURES, **{
+            f"wine predicted {int(r['predicted_class'])}": [f"{r[f]:.3g} → {r[f'face: {f}']:+.3f}" for f in FEATURES]
+            for _, r in local.iterrows()}})
+        imp = X.read("mlp_face_importance.csv")
+        runs = X.face_seed_runs()
+        s = X.read("mlp_face_summary.csv")
+        lgbm = s.loc[s["variant"] == "reference", "qwk_mean"].iloc[0]
+        counts, labels = X.face_confusion()
+        cm = pd.DataFrame(counts, columns=[f"pred {c}" for c in labels])
+        cm.insert(0, "true class", labels)
+        return (charts.face_alcohol(dep, t),
+                table_view(bands.rename(columns={"band": "alcohol band (13 = 13%+)", "mean": "mean contribution",
+                                                 "sd": "SD"}), {"mean contribution": "+.3f", "SD": ".3f"}),
+                charts.face_local(local, FEATURES, t),
+                table_view(lt.rename(columns={c: c + " (value → contribution)" for c in lt.columns[1:]})),
+                charts.paired_dots(imp, "feature", "face_share_pct", "shap_share_pct_lgbm_reg",
+                                   ("FACE, MLP", "TreeSHAP, lgbm_reg"), t, "Share of total mean |attribution| (%)"),
+                table_view(imp[["feature", "face_share_pct", "shap_share_pct_lgbm_reg", "face_rank", "shap_rank"]]
+                           .rename(columns={"face_share_pct": "FACE %", "shap_share_pct_lgbm_reg": "SHAP %",
+                                            "face_rank": "FACE rank", "shap_rank": "SHAP rank"}),
+                           {"FACE %": ".1f", "SHAP %": ".1f"}),
+                charts.seed_strip(runs, "name", "qwk", t, "Nested-CV QWK (one dot per seed)", ref=lgbm,
+                                  ref_label=f"lgbm_reg {lgbm:.4f}"),
+                table_view(s.drop(columns=["vs_lgbm_reg_sd"]).rename(columns={
+                    "qwk_mean": "QWK", "qwk_sd_over_folds": "SD over folds", "vs_lgbm_reg": "vs lgbm_reg",
+                    "folds_better_than_lgbm": "folds better", "mean_epochs": "epochs",
+                    "collapsed_fits_refitted": "dead fits refitted"}),
+                    {"QWK": ".4f", "SD over folds": ".4f", "vs lgbm_reg": "+.4f", "rmse": ".4f", "epochs": ".0f",
+                     "folds better": ".0f", "dead fits refitted": ".0f"}),
+                charts.confusion({"confusion": counts, "by_class": pd.DataFrame({"quality": labels})}, t),
+                table_view(cm, {c: "," for c in cm.columns[1:]}))
 
 
 if __name__ == "__main__":

@@ -424,7 +424,8 @@ class 8, so its cut points look unstable; do not submit it.
   network takes over part of each jump, so their step coefficients are smaller (0.66 / 1.00 / 0.78 for the
   hybrid) and vary more across seeds (sd up to 0.19). Their total alcohol curve is the same as the CLM's. That
   is why the CLM, where the split is unique, is the one to report.
-- **Submission:** `ens_single_ontram_hybrid_steps_alcohol.csv` (not submitted).
+- **Submission:** `ens_single_ontram_hybrid_steps_alcohol.csv`. **Public LB (2026-12-14): 0.4375**, below
+  `lgbm_reg` (0.4409) and `ens_nnls` (0.4446) but within the +/-0.01-0.015 public LB noise of both.
 - **Takeaway:** the paper's trade-off resolves cleanly on this data. Flexibility is only needed for alcohol, and
   once alcohol is given its step structure, even that can be a linear model. The CLM + steps is the simplest
   model in the study, is about as good as any interpretable model, and is 0.005 below LightGBM.
@@ -981,6 +982,53 @@ class 8, so its cut points look unstable; do not submit it.
   The same 0% recall for classes 3 and 4 holds for every QWK-competitive model (E17), so this is a property of the
   data, not of the single tree.
 
+### E27: Keras MLP explained with FACE (2026-12-14)
+- **Goal:** try FACE (Feature Attribution Computed Exactly; Carles-Bou & Carmona, *Neural Networks* 195, 108277,
+  2026; https://github.com/CarlesBou/mlpxai), a local post-hoc explainer for ReLU feed-forward networks. A ReLU
+  network is exactly linear around any input, so FACE writes each prediction as an intercept plus one contribution
+  per feature, and the parts sum to the network output exactly (SHAP and LIME only approximate this).
+- **Setup:** `src/mlp_face.py`. The FACE code is vendored unchanged in `src/vendor/mlpxai/` (CC0). It imports Keras 2
+  internals, so the script runs in a separate TensorFlow 2.10 / Python 3.10 environment (the `uv run` command is in
+  its docstring; about 3 minutes on CPU). Two networks, both MSE regression on standardised inputs, Nadam, early
+  stopping on 10% of the fitting rows:
+  - `repo`: the repository's regression architecture, 11 -> 30 -> 20 -> 5 -> 1 (ReLU).
+  - `wide`: 2 x 64 ReLU with dropout 0.1, plus the alcohol step indicators (>= 10, 11, 12) as inputs, like E18.
+
+  Base folds `common.folds` (seed 42), 3 seeds per fold averaged; scored like the leaderboard (cut points fitted on
+  4/5 of the OOF scores, outer seed 2026), paired with `lgbm_reg` on the same folds. A fit whose predictions have
+  SD < 0.05 is treated as a dead network and refitted with another seed. FACE explains the better variant, fitted
+  on all of train, on 3,000 training wines; the step indicators' contributions are added to alcohol's.
+- **Results** (nested CV):
+
+  | network | QWK | vs `lgbm_reg` | folds better | dead fits refitted |
+  |---|---:|---:|---:|---:|
+  | `repo` (30-20-5), mean of 3 seeds | 0.3842 | -0.0373 +/- 0.0102 | 0/5 | 5 of 15 |
+  | `wide` (64-64 + steps), mean of 3 seeds | **0.4146** | -0.0070 +/- 0.0056 | 1/5 | 0 of 15 |
+  | `lgbm_reg` (reference) | 0.4215 | — | — | — |
+
+  - The repository's architecture is fragile here: its 5-unit ReLU layer dies easily (in a first run without the
+    refit check one seed output a near-constant score in all 5 folds, QWK -0.005), and even healthy fits reach only
+    0.37-0.38. The `wide` network matches the E18 MLP (0.4145 single seed) and the ONTRAM models.
+  - Like every model, it never predicts classes 3-4 correctly and predicts 46% of class 6 as 5
+    (`results/mlp_face_confusion_counts.csv`).
+- **What FACE shows** (`results/mlp_face_*.csv`, `figures/mlp_face/`):
+  - **Exact:** intercept + contributions equals the network output to within 1e-6 on all 3,000 wines.
+  - **The network learned the alcohol staircase.** Alcohol's contribution is flat within each band and jumps at
+    10, 11 and 12%: about 0 -> +0.35 -> +0.85 -> +1.3 quality points (`figures/mlp_face/alcohol_contribution.png`),
+    the same steps as E08/E11, the E26 tree and the EBM shapes.
+  - **Global importance agrees with SHAP only on alcohol:** 59% of the total |attribution| (TreeSHAP on `lgbm_reg`:
+    67%). The other features get 2-6% each and their order differs from SHAP's, as in E15.
+  - **Local explanations show the class-6 problem exactly.** The most typical wines predicted 5, 6 and 7 are all
+    true class 6. Alcohol contributes +0.04 / +0.38 / +0.90 (9.8 / 10.3 / 11.0% alcohol); the other ten features
+    together move each prediction by at most 0.03. A class-6 wine below 10% alcohol is predicted 5 because of its
+    alcohol, nothing else (`figures/mlp_face/local_examples.png`).
+- **Caveats:** contributions are relative to the training mean of every feature (not a real wine), so a feature near
+  its mean gets about 0 even if the network uses it. The decomposition is exact but local: a larger change in a
+  feature can switch ReLU units and change the linear model, and the intercept differs per wine (5.27-5.33 here).
+- **Takeaway:** FACE gives exact, per-wine explanations, but of a network that is 0.007 QWK below LightGBM; TreeSHAP
+  gives approximate explanations of the best model. Both tell the same story: quality is decided by the alcohol
+  band, and the other features barely move a prediction.
+
 ## 5. Key findings so far
 
 1. **The noise ceiling is low.** Every reasonable model or ensemble scores 0.417-0.4215 in nested CV.
@@ -1055,6 +1103,10 @@ class 8, so its cut points look unstable; do not submit it.
 25. **A single interpretable tree trades QWK for interpretability** (E26). It scores 0.4057 QWK versus 0.4178 for
     LightGBM on paired nested-CV folds and wins 1 of 5. Its larger fold SD comes almost entirely from one bad fold
     (0.361 vs 0.409); on the other four folds it is within 0.008 of LightGBM.
+26. **FACE confirms the alcohol staircase exactly on a neural network** (E27). A 64-64 MLP scores 0.4146 (0.007
+    below `lgbm_reg`); FACE decomposes each prediction exactly and shows alcohol's contribution stepping at 10, 11
+    and 12%, with the other ten features moving any prediction by about 0.03. The repository's 30-20-5 network
+    scores only 0.3842 and dies on some seeds.
 
 ## 6. Next experiments / TODO
 
