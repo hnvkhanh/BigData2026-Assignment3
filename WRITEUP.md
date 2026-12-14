@@ -34,6 +34,7 @@ of it. Add new experiments at the bottom of section 4 and new rows to the submis
 | S1 | 2026-11-30 | `ebm.csv` | EBM regression (`train.py`, E01) | 0.415 (OOF, optimistic) | 0.4363 | old threshold fitter |
 | S2 | 2026-11-30 | `ens_nnls.csv` | NNLS stacking over 9 base models (E06) | 0.4207 +/- 0.009 | **0.4446** | weights: lgbm_clf .139, lgbm_reg .135, rf_clf .038, ebm .034 (on z-scored scores) |
 | S3 | 2026-11-30 | `ens_single_lgbm_reg.csv` | LightGBM regression, regularised (E06) | **0.4215** +/- 0.009 | 0.4409 | primary final candidate |
+| S4 | 2026-12-14 | `single_tree.csv` | single depth-3 regression tree, 8 leaves (E26) | 0.4057 +/- 0.023 | 0.4414 | glass-box reference; LB tie with S3 is within noise |
 
 Generated but not submitted: `ens_single_lgbm_sp.csv` (0.4215), `ens_hill.csv` (0.4208), `ens_tutz.csv`
 (0.4173), and the E01 baselines `lgbm.csv` and `ridge.csv`. E08 added `ens_single_cat_reg.csv` (0.4200),
@@ -726,6 +727,260 @@ class 8, so its cut points look unstable; do not submit it.
   (t = 1) instead of MSE or plain NLL. For the explainability write-up, the loss choice does not change which
   features matter.
 
+### E19: alcohol routing with class-specific models (2026-12-14)
+- **Goal:** test whether an alcohol-only first-stage model can route wines into broad groups, after which all
+  features distinguish the classes within each group.
+- **Setup:** `src/hierarchical.py` (about 20 seconds). The mutually exclusive groups are A = {3, 4, 6},
+  B = {7, 8}, C = {5}. The top-level LightGBM classifier sees only alcohol. Group A first predicts class 3 vs
+  {4, 6}, then predicts 4 vs 6; group B predicts 7 vs 8; group C predicts 5. All branch classifiers use the 11
+  features, 600 trees and `min_child_samples=20` for the rare-class branches. Each stage is fitted inside the
+  outer training fold. Five-fold stratified CV (outer seed 2026), 3 LightGBM seeds (42, 0, 1); the reference is a
+  single 600-tree LightGBM classifier on all features with the ordinary argmax decision. Both models use direct
+  class decisions, without QWK-tuned cut points.
+- **Results** (QWK is the mean over the 5 held-out folds per seed; other metrics are pooled over held-out rows,
+  then averaged over 3 seeds):
+
+  | model | QWK (mean ± seed SD) | accuracy | balanced accuracy | macro F1 | recall 3 | recall 4 | recall 5 | recall 6 | recall 7 | recall 8 |
+  |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+  | Alcohol-routed hierarchy | 0.3692 ± 0.0007 | 0.5426 | 0.2446 | 0.2434 | 0.0% | 0.0% | 75.4% | 48.8% | 22.5% | 0.0% |
+  | Single-stage LightGBM, all features | 0.3763 ± 0.0008 | 0.5398 | 0.2476 | 0.2461 | 0.0% | 0.0% | 74.9% | 47.6% | 26.1% | 0.0% |
+
+- **The stages look better on accuracy than they are.** The alcohol router is 56.2% accurate (recall: A 48.8%,
+  B 21.6%, C 75.4%). The class-3-vs-rest branch is 98.7% accurate but has zero recall and precision for class 3:
+  it predicts the majority side every time. The 4-vs-6 branch is 93.0% accurate but never predicts 4; the 7-vs-8
+  branch is 90.2% accurate but never predicts 8. The cascade therefore predicts none of 3, 4 or 8, just like the
+  direct classifier.
+- **Takeaway:** this hierarchy does not solve the rare-class problem. QWK and balanced accuracy are both slightly
+  below the direct classifier, and the router adds another way to lose a correct class. The high branch accuracies
+  are dominated by the common class in each binary task; recall and precision must be checked before interpreting
+  them. Results are in `results/hierarchical*.csv`; the dashboard's Experiments tab shows end-to-end recall and
+  per-stage diagnostics.
+- **Caveat: the branches are degenerate, not just weak.** Every branch predicts its majority class for every wine
+  (class-6 and class-7 branch recall are exactly 100%, identical on all 3 seeds). The binary branches are
+  unweighted and use the default 0.5 probability cutoff, and class 3 is only 1.3% of its branch. So E19 (and E20,
+  which reuses these branches) shows that unweighted branches at a 0.5 cutoff ignore the rare classes; it does not
+  rule out a hierarchy with class-weighted branches or tuned branch thresholds.
+- **Caveat on the ± values:** all 3 seeds reuse the same outer folds (seed 2026); only the LightGBM seed changes.
+  The seed SD (about 0.0007) therefore understates the real uncertainty; the SD over folds is about 0.010. This
+  applies equally to the seed SDs reported for E20, E21, E23 and E24.
+
+### E20: route class 5 first, then separate A from B with total sulfur dioxide (2026-12-14)
+- **Goal:** improve the E19 router by first separating group C, then using an additional feature to route the
+  remaining wines to A or B.
+- **Setup:** `src/hierarchical_sulfur.py` (about 18 seconds). Stage 1 uses alcohol alone to separate C = {5} from
+  A ∪ B = {3, 4, 6, 7, 8}. Stage 2 uses alcohol and total sulfur dioxide to distinguish A = {3, 4, 6} from
+  B = {7, 8}; only wines not routed to C reach this stage. The downstream class-specific models, 5-fold stratified
+  CV (outer seed 2026), 3 LightGBM seeds (42, 0, 1), and all-feature single-stage classifier reference are the same
+  as E19.
+- **Results** (QWK is the mean over the 5 held-out folds per seed; other metrics are pooled over held-out rows,
+  then averaged over 3 seeds):
+
+  | model | QWK (mean ± seed SD) | accuracy | balanced accuracy | macro F1 | recall 3 | recall 4 | recall 5 | recall 6 | recall 7 | recall 8 |
+  |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+  | Alcohol + total SO₂ hierarchy | 0.3641 ± 0.0006 | 0.5419 | 0.2418 | 0.2402 | 0.0% | 0.0% | 75.4% | 49.3% | 20.3% | 0.0% |
+  | Single-stage LightGBM, all features | 0.3763 ± 0.0008 | 0.5398 | 0.2476 | 0.2461 | 0.0% | 0.0% | 74.9% | 47.6% | 26.1% | 0.0% |
+
+- **The second router mostly chooses A.** Stage 1 identifies C with 75.4% recall and 58.7% precision. On true A/B
+  wines, stage 2 is 77.6% accurate, but its recall is 95.9% for A and only 19.5% for B. The cascade still predicts
+  none of classes 3, 4 or 8.
+- **Takeaway:** adding total sulfur dioxide to the A/B router does not help. QWK falls from E19's 0.3692 to 0.3641,
+  and group-B recall is lower (19.5% vs 21.6%). The extra feature does not resolve the overlap enough to offset
+  the cascade's routing errors. Results are in `results/hierarchical_sulfur*.csv`; the Experiments tab shows its
+  end-to-end recall and stage diagnostics.
+
+### E21: focused alcohol interaction tests (2026-12-14)
+- **Goal:** check whether the two strongest E15 interaction pairs, alcohol x pH and alcohol x citric acid, improve
+  prediction when tested individually rather than allowing every alcohol interaction.
+- **Setup:** `src/alcohol_interactions.py`. For each pair, compare an additive LightGBM with the pair allowed and
+  with a shuffled-pair control. The original features remain available as singleton groups in all variants; the
+  shuffled control permutes only the partner's pair-copy, preserving its original main effect and the added column
+  count. Use 6 LightGBM seeds and strictly nested 5-fold CV: thresholds are fitted on inner out-of-fold predictions
+  within each outer training fold, then evaluated on its held-out fold. Results: `results/alcohol_interactions*.csv`.
+- **Results** (QWK is the mean over outer folds and seeds; deltas are paired across the six seed means):
+
+  | pair | additive | pair allowed | shuffled control | pair - additive | pair - control |
+  |---|---:|---:|---:|---:|---:|
+  | alcohol x pH | 0.41934 | 0.41878 | 0.41831 | -0.00056 +/- 0.00166 | +0.00047 +/- 0.00096 |
+  | alcohol x citric acid | 0.41875 | 0.41857 | 0.41793 | -0.00018 +/- 0.00097 | +0.00064 +/- 0.00166 |
+
+- **Takeaway:** neither interaction improves QWK over its matched additive baseline. The pair-allowed model beats
+  the shuffled control in 4/6 seeds for each pair (15/30 and 19/30 outer-fold comparisons, respectively), but it
+  still loses to the additive model in 5/6 seeds for pH and 4/6 for citric acid. The small, inconsistent
+  pair-versus-control differences do not establish a useful predictive interaction; retain the additive model.
+  SHAP interaction rank alone did not translate into a generalizable QWK gain.
+- **Built-in noise check:** the two additive baselines are almost the same model (they differ only in which
+  duplicate partner column is present, both unconstrained singletons), yet they score 0.41934 and 0.41875, a gap of
+  0.0006. That is as large as every interaction effect in the table, so those effects are within run-to-run noise.
+
+### E22: original UCI red wine vs competition data (2026-12-14)
+- **Goal:** check how closely the competition's synthetic data preserves the source dataset's feature and target
+  distributions.
+- **Setup:** downloaded the official UCI archive to `data/uci-wine-quality.zip` and extracted
+  `data/uci_original/winequality-red.csv`. `src/compare_original_data.py` compares quality counts, missing and
+  duplicate rows, exact feature-vector overlap, feature distributions, Spearman feature-quality correlations,
+  and Pearson feature-feature correlations. It writes `results/original_vs_competition_*.csv`. The UCI data is
+  not mixed into model training.
+- **Dataset sizes and exact-row overlap:**
+
+  | dataset | rows | duplicate feature rows | unique feature vectors shared with UCI |
+  |---|---:|---:|---:|
+  | UCI red | 1,599 | 240 | 1,359 |
+  | Competition train | 15,000 | 0 | 0 |
+  | Competition test | 10,000 | 0 | 0 |
+
+  There are no missing feature values. The UCI duplicates are repeated full rows with the same quality label.
+- **The quality balance is remarkably close:**
+
+  | quality | UCI count (share) | competition train count (share) |
+  |---:|---:|---:|
+  | 3 | 10 (0.63%) | 87 (0.58%) |
+  | 4 | 53 (3.31%) | 459 (3.06%) |
+  | 5 | 681 (42.59%) | 6,307 (42.05%) |
+  | 6 | 638 (39.90%) | 6,059 (40.39%) |
+  | 7 | 199 (12.45%) | 1,884 (12.56%) |
+  | 8 | 18 (1.13%) | 204 (1.36%) |
+
+- **The inputs are not simple copies of the UCI rows.** No exact 11-feature vectors overlap. Feature means are
+  generally within 0.28 UCI standard deviations, but the competition feature spreads are narrower: its standard
+  deviation is only 0.30x the UCI value for chlorides, 0.38x for residual sugar, 0.64x for sulphates, and 0.73x
+  for total sulfur dioxide. Part of this comes from the UCI tails (outlying chlorides and residual sugar values):
+  on the interquartile range, which ignores the tails, the ratios are 0.55x for chlorides, 0.71x for residual sugar,
+  0.61x for sulphates and 0.70x for total sulfur dioxide. The competition data is still narrower on every feature
+  except citric acid (IQR ratio 1.00), but less extremely than the SDs suggest. The biggest distribution shifts
+  are in total sulfur dioxide, residual sugar, sulphates, free sulfur dioxide and chlorides. Competition train and
+  test feature distributions, by contrast, are very similar (largest univariate KS statistic 0.017).
+- **Feature-quality relationships are substantially changed.** Spearman correlations (UCI -> competition train):
+  volatile acidity -0.381 -> -0.002; sulphates 0.377 -> 0.061; citric acid 0.213 -> 0.013; alcohol 0.479 -> 0.391.
+  Important feature-feature relationships also weaken: fixed acidity-density Pearson r is 0.668 -> 0.232, and
+  density-alcohol is -0.496 -> -0.090.
+- **Takeaway:** the synthetic competition preserves the overall class proportions and alcohol's leading role, but
+  it changes feature variance and dependencies enough that conclusions from the UCI sample do not directly carry
+  over. The competition's volatile-acidity signal, for example, is effectively absent. Treat the two datasets as
+  different domains; these descriptive comparisons do not establish how the competition generator produced them.
+
+### E23: shared score with router-specific thresholds (2026-12-14)
+- **Goal:** remove E19/E20's branch classifiers and test whether a single continuous quality score plus group-specific
+  cut points can retain the simpler ordinal-model approach.
+- **Setup:** `src/hierarchical_thresholds.py`. Every method uses the same all-feature 800-tree LightGBM regressor.
+  Compare global QWK thresholds with the E19 alcohol-only router and the E20 alcohol / total-SO2 router followed by
+  group-specific thresholds. There are no class-specific branch models. Router groups remain A = {3, 4, 6},
+  B = {7, 8}, C = {5}; routed outputs are thresholded into the classes allowed for that group, with C mapped to 5.
+  For each outer fold, the global or group-specific thresholds are tuned against full-label QWK using inner out-of-fold
+  score and router predictions, then evaluated on the held-out fold. Five outer folds (seed 2026), 5 inner folds,
+  6 LightGBM seeds. Results: `results/hierarchical_thresholds*.csv`.
+- **Results** (QWK is the mean over outer folds; deltas are paired against global thresholds across six seeds):
+
+  | decision rule | QWK (mean +/- seed SD) | change vs global | seeds / folds improved | balanced accuracy | recall 7 | recall 8 |
+  |---|---:|---:|---:|---:|---:|---:|
+  | Global thresholds | 0.41935 +/- 0.00094 | — | — | 0.2731 | 52.7% | 5.1% |
+  | E19 router + group thresholds | 0.37517 +/- 0.00258 | -0.04418 +/- 0.00223 | 0/6, 0/30 | 0.2368 | 14.1% | 3.8% |
+  | E20 router + group thresholds | 0.36916 +/- 0.00183 | -0.05018 +/- 0.00126 | 0/6, 0/30 | 0.2362 | 13.7% | 3.3% |
+
+  Both routed methods also have zero recall for classes 3 and 4. Their higher raw accuracy (about 0.532-0.534 vs
+  0.508 for global thresholds) is misleading: balanced accuracy and QWK are lower. The E19 router recalls B only
+  21.7%; E20 recalls B only 19.5%.
+- **Takeaway:** replacing branch classifiers with thresholds does not fix the main problem. The hard router still
+  sends wines to the wrong allowed-class set, and the group constraints suppress classes 7/8 rather than recovering
+  them. Global thresholds win on all 6 seeds and all 30 outer-fold comparisons. Keep the global score + thresholds.
+  E23's global baseline uses strictly inner-OOF threshold tuning, so compare the methods within E23 rather than
+  directly against earlier scores from a different threshold-fitting protocol.
+
+### E24: class-5/6 specialist after a six-class classifier (2026-12-14)
+- **Goal:** test whether a model focused only on the common 5-vs-6 boundary can correct the global classifier.
+- **Setup:** `src/specialist_56.py`. In each held-out fold, train a six-class LightGBM classifier on all training
+  rows, then train a second LightGBM classifier only on training rows whose quality is 5 or 6. At prediction time,
+  use the specialist only where the global model predicted 5 or 6; leave all other global predictions unchanged.
+  The specialist uses its default binary decision threshold. Compare against the same global classifier on the
+  same five folds (outer seed 2026), over 6 LightGBM seeds. Results: `results/specialist_56*.csv`.
+- **Results** (QWK is the mean over five folds per seed; changes are paired across the six seeds):
+
+  | method | QWK (mean +/- seed SD) | change vs global | seeds / folds improved | accuracy | balanced accuracy |
+  |---|---:|---:|---:|---:|---:|
+  | Global six-class classifier | 0.37604 +/- 0.00057 | — | — | 0.54010 | 0.24782 |
+  | 5/6 specialist override | 0.37736 +/- 0.00041 | +0.00132 +/- 0.00046 | 6/6, 24/30 | 0.54102 | 0.24818 |
+
+- **The gate sends most wines to the specialist.** It routes 93.1% of held-out wines; 85.1% of those are truly
+  class 5 or 6, and it captures 96.1% of the true 5/6 wines. On routed true 5/6 examples, specialist accuracy is
+  64.14%, versus 64.03% for the global model. End-to-end recall changes only slightly: class 5 rises from 74.9%
+  to 75.2%, class 6 moves from 47.6% to 47.5%; classes 3, 4 and 8 remain at zero recall.
+- **Takeaway:** the direction is consistent (6/6 seeds and 24/30 folds), but the +0.00132 QWK gain is small,
+  balanced accuracy barely changes, and the specialist is only marginally more accurate on the routed true 5/6
+  wines. It does not address the rare-class failures; treat this as a modest signal, not a meaningful overall fix.
+  The specialist changes only 0.63% of the predictions it receives, which is why the effect is so small. The six
+  seeds share the same five folds, so "6/6 seeds" is not six independent replications; the 24/30 fold count is the
+  more informative consistency measure.
+
+### E25: class 5 versus all other classes (2026-12-14)
+- **Goal:** measure how well a binary model can identify quality 5 when every other quality is treated as
+  “not 5.”
+- **Setup:** `src/class5_vs_rest.py`. LightGBM uses all 11 features and the E16 one-vs-rest settings
+  (400 trees, five-fold stratified OOF predictions, seed 42). A fixed 0.5 probability threshold predicts class 5.
+  The table reports, for each true quality, the share predicted as 5 versus not 5.
+- **Results:** ROC AUC 0.715; binary accuracy 67.4%; class-5 precision 59.0%, recall 73.7%, F1 0.656.
+
+  | actual quality | predicted not 5 | predicted 5 |
+  |---:|---:|---:|
+  | 3 | 57.5% | 42.5% |
+  | 4 | 50.8% | 49.2% |
+  | 5 | 26.3% | 73.7% |
+  | 6 | 55.2% | 44.8% |
+  | 7 | 88.9% | 11.1% |
+  | 8 | 78.9% | 21.1% |
+
+- **Takeaway:** the classifier finds roughly three quarters of class-5 wines, but nearly half of class 6 and
+  class 4 are also labeled 5. This is a binary detection experiment, not a six-class predictor; the fixed
+  threshold was not tuned.
+
+### E26: a single decision-tree regressor (2026-12-14)
+- **Goal:** replace the boosted LightGBM ensemble with one interpretable tree while retaining regression scores
+  and QWK-optimized class thresholds.
+- **Setup:** `src/single_tree_regressor.py`. Nested five-fold CV (outer seed 2026); each outer training set selects
+  tree depth (2-6) and minimum leaf size (50, 100, 200) using four-fold inner OOF scores and fitted QWK
+  thresholds. The LightGBM regressor uses the same outer/inner splits and threshold procedure as a paired baseline.
+  The final visualization is a full-data tree selected by five-fold OOF tuning.
+- **Results:** the single tree scored **0.4057 +/- 0.0231** mean outer-fold QWK, versus **0.4178 +/- 0.0079**
+  for LightGBM on the same folds; the tree won 1/5 folds. Its pooled OOF accuracy was 52.4% (LightGBM: 51.5%),
+  but QWK favors respecting the ordinal distances. The selected full-data tree has depth 3 and 8 leaves.
+  Its class-wise confusion percentages and fitted thresholds are saved under `results/single_tree_regressor_*.csv`;
+  the plotted tree is `figures/single_tree_regressor.png`.
+- **Public LB (S4, 2026-12-14):** `single_tree.csv` scored **0.4414**, level with `lgbm_reg` (0.4409) and below
+  `ens_nnls` (0.4446). The public LB noise is about +/-0.01-0.015, so this does not overturn the paired CV gap
+  of -0.012; it does show that the 8-leaf tree is not obviously worse on unseen data.
+- **Takeaway:** a compact single tree is easier to inspect but gives up about **0.012 QWK** on average. Its larger
+  fold SD comes almost entirely from one fold: on fold 2 it scores 0.361 vs LightGBM's 0.409. On the other four
+  folds it is within 0.008 of LightGBM and wins fold 5, so with 5 folds and one LightGBM seed the evidence for
+  general instability is weak. It still predicts class 6 as 5 for 46.4% of true class-6 wines.
+- **The tree never predicts classes 3 or 4.** Its 8 leaf means run from 5.37 to 6.58, all above the fitted 4|5
+  cut point (5.29), so the final tree and `single_tree.csv` contain no 3s or 4s. In the nested-CV predictions it
+  gets 0 of 87 class-3 wines right and 3 of 459 class-4 wines (those came from fold trees with slightly different
+  leaves), while calling 23 other wines class 4:
+
+  | true class | wines | pred 3 | pred 4 | pred 5 | pred 6 | pred 7 | pred 8 |
+  |---:|---:|---:|---:|---:|---:|---:|---:|
+  | 3 | 87 | 0 | 0 | 36 | 36 | 15 | 0 |
+  | 4 | 459 | 0 | 3 | 231 | 160 | 64 | 1 |
+
+- **A bigger tree does not fix it.** Ad-hoc check (not in the script): refit the tree with larger depth and smaller
+  leaves, 5-fold OOF (seed 42), cut points fitted on the same OOF scores (optimistic, for comparing rows only):
+
+  | max depth / min leaf | leaves | lowest leaf mean | QWK (OOF) | recall 3 | recall 4 |
+  |---|---:|---:|---:|---:|---:|
+  | **3 / 100 (selected)** | 8 | 5.37 | **0.423** | 0% | 0% |
+  | 6 / 50 | 39 | 5.20 | 0.413 | 0% | 0% |
+  | 8 / 20 | 105 | 4.95 | 0.388 | 0% | 0% |
+  | 10 / 10 | 239 | 4.60 | 0.362 | 0% | 0.2% |
+  | unlimited / 5 | 2,300 | 3.83 | 0.210 | 0% | 1.3% |
+
+  Only when the tree shrinks to leaves of about 5 wines does any leaf mean fall toward 4, and by then it is
+  memorising noise: it recovers 1.3% of class 4, none of class 3, and QWK halves. The depth-3 / 100-wine limit is
+  not the cause. Wines rated 3 or 4 sit among 5s and 6s in every feature range (consistent with E16's one-vs-rest
+  AUC of 0.46 / 0.52), so any leaf containing them averages 5 or higher. The cut-point fit agrees: it squeezes
+  class 4 into a band only 0.01 wide (5.28-5.29), meaning QWK is higher with no 3/4 predictions than with some.
+- **Explainability angle:** the tree shows the limit directly. The lowest-quality region the data supports is
+  alcohol <= 9.97% with sulphates <= 0.73 (7,070 wines, mean quality 5.37), and even that region is mostly class 5.
+  The same 0% recall for classes 3 and 4 holds for every QWK-competitive model (E17), so this is a property of the
+  data, not of the single tree.
+
 ## 5. Key findings so far
 
 1. **The noise ceiling is low.** Every reasonable model or ensemble scores 0.417-0.4215 in nested CV.
@@ -767,6 +1022,8 @@ class 8, so its cut points look unstable; do not submit it.
       reproduces a smaller drop.
     - Acidity x residual sugar: no interaction. The pairs rank #47-#55 of 55, the F tests give p >= 0.71, and the
       constrained models gain nothing. The real interactions are with alcohol, led by pH x alcohol.
+    - Focused follow-up (E21): neither pH x alcohol nor citric acid x alcohol improves QWK over a matched additive
+      model; their small edges over shuffled controls are inconsistent across seeds and folds.
 15. **The rare classes look like ordinary wines** (E16). Mean alcohol by class is non-monotone (class 5 lowest,
     class 8 below class 7, class 4 indistinguishable from class 6). One-vs-rest AUC is 0.46 for class 3 and 0.52
     for class 4. At the 4|5 and 7|8 boundaries, the global model ranks the better class *lower* (AUC 0.35 / 0.38).
@@ -778,6 +1035,26 @@ class 8, so its cut points look unstable; do not submit it.
     beat MSE on 10/10 seeds (+0.003), and CORAL is no better than cross-entropy. The best MLP ensemble (0.4181)
     stays below `lgbm_reg` (0.4197). In LightGBM, SORD equals cross-entropy and squared error (0.4186). Squared
     error + QWK-fitted cut points is already QWK-aware.
+18. **Alcohol routing does not recover the rare classes** (E19). The three-group hierarchy scores 0.3692 QWK,
+    below the direct all-feature classifier (0.3763), and predicts none of classes 3, 4 or 8. The router and the
+    branch models mostly choose each task's majority class.
+19. **Total sulfur dioxide does not fix the alcohol router** (E20). Separating class 5 first, then using alcohol
+    and total SO₂ for A/B routing, scores 0.3641 QWK. Group-B recall is 19.5%; the cascade still never predicts
+    classes 3, 4 or 8.
+20. **Focused alcohol interactions do not improve QWK** (E21). The pH x alcohol and citric acid x alcohol models
+    do not beat their matched additive baselines, despite small and inconsistent gains over shuffled controls.
+21. **The competition is a shifted synthetic dataset** (E22). Its class proportions match UCI red wine closely,
+    but it has narrower feature distributions and much weaker volatile-acidity, sulphates and citric-acid links
+    with quality; no exact UCI feature rows are reused.
+22. **Router-specific thresholds do not help** (E23). A shared regression score with E19/E20 group routing scores
+    0.3752 / 0.3692, far below the same score with global thresholds (0.4193), and wins on no seed or outer fold.
+23. **A class-5/6 specialist gives only a small gain** (E24). It adds +0.00132 QWK to the six-class classifier,
+    but changes 5/6 recall by less than half a percentage point and still never predicts classes 3, 4 or 8.
+24. **Class 5 is detectable but overlaps with other classes** (E25). The binary model has 73.7% class-5 recall
+    and 59.0% precision at a 0.5 cutoff; it incorrectly labels 44.8% of class 6 and 49.2% of class 4 as class 5.
+25. **A single interpretable tree trades QWK for interpretability** (E26). It scores 0.4057 QWK versus 0.4178 for
+    LightGBM on paired nested-CV folds and wins 1 of 5. Its larger fold SD comes almost entirely from one bad fold
+    (0.361 vs 0.409); on the other four folds it is within 0.008 of LightGBM.
 
 ## 6. Next experiments / TODO
 
@@ -786,12 +1063,17 @@ class 8, so its cut points look unstable; do not submit it.
 - [x] Alcohol step indicators / `floor(alcohol)` for the CLM, EBM and ontram GAM (E11). Large gain for the CLM,
       none for EBM.
 - [x] ontram hybrid: a shape network for alcohol with linear terms for the rest (E12).
+- [x] Replace hierarchical branch classifiers with shared-score, group-specific thresholds (E23); no gain over
+      global QWK thresholds.
+- [x] Add a class-5/6 specialist after the global classifier (E24); small gain, no rare-class recovery.
+- [x] Evaluate a binary class-5-vs-rest classifier and report class-wise predictions (E25).
+- [x] Compare a single tuned decision-tree regressor with LightGBM and visualize the final tree (E26).
 - [ ] A less restrictive intercept, e.g. cut points that depend on alcohol band only (non-proportional odds for
       alcohol). E09 found evidence against proportional odds; check whether it is all in alcohol.
 - [ ] Decide whether to submit `ens_single_clm_steps_alcohol.csv` as a glass-box final pick (it predicts no
       class 8; see E11).
-- [ ] **Original UCI red-wine data** (1,599 rows) added to training. First check that the course allows outside
-      data. This is the most likely lever to move scores by more than noise.
+- [x] Compare original UCI red-wine data with competition data (E22); the files are not combined.
+- [ ] Check whether course rules allow adding the original UCI data to training; E22 was comparison only.
 - [ ] Seed-bag `lgbm_reg` (3-5 seeds) to reduce variance.
 - [ ] Repeat the CV with several seeds to tighten the +/-0.009 estimate before picking the final submissions.
 - [ ] Possibly regularise EBM further (more smoothing, fewer interactions) and check whether it closes the gap.

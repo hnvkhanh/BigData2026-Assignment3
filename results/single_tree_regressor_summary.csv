@@ -1,0 +1,2 @@
+tree_nested_qwk_mean,tree_nested_qwk_sd,lgbm_nested_qwk_mean,lgbm_nested_qwk_sd,paired_qwk_delta_mean,tree_folds_won,tree_oof_qwk,lgbm_oof_qwk,tree_oof_accuracy,tree_oof_balanced_accuracy,tree_oof_macro_f1,lgbm_oof_accuracy
+0.405687,0.023104,0.417807,0.007858,-0.012121,1,0.407599,0.417718,0.524400,0.271182,0.257327,0.515333

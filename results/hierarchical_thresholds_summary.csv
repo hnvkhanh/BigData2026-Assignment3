@@ -1,0 +1,4 @@
+method,qwk_mean,qwk_sd_across_seeds,accuracy_mean,balanced_accuracy_mean,recall_3_mean,recall_4_mean,recall_5_mean,recall_6_mean,recall_7_mean,recall_8_mean,vs_global_qwk_mean,vs_global_qwk_sd_across_seeds,seeds_improved_vs_global,folds_improved_vs_global
+global_thresholds,0.419345,0.000936,0.507778,0.273133,0.000000,0.000000,0.749009,0.311713,0.527424,0.050654,0.000000,,,
+E19_router_thresholds,0.375169,0.002579,0.532211,0.236799,0.000000,0.000000,0.754083,0.487567,0.140747,0.038399,-0.044176,0.002227,0.000000,0.000000
+E20_router_thresholds,0.369165,0.001827,0.533878,0.236230,0.000000,0.000000,0.754083,0.493123,0.136677,0.033497,-0.050181,0.001257,0.000000,0.000000

@@ -335,3 +335,12 @@ def class_means(feature):
         rows.append(dict(quality=c, wines=len(v), mean=v.mean(), lo=v.mean() - Z * se, hi=v.mean() + Z * se,
                          median=v.median(), z=(v.mean() - x.mean()) / x.std()))
     return pd.DataFrame(rows), float(x.mean())
+
+
+@lru_cache(maxsize=1)
+def class_feature_means():
+    """Raw feature means by quality class and the corresponding mean differences in feature SD units."""
+    train, _ = frames()
+    means = train.groupby(TARGET)[FEATURES].mean().T.reindex(columns=CLASSES)
+    z = means.subtract(train[FEATURES].mean(), axis=0).divide(train[FEATURES].std(), axis=0)
+    return means, z

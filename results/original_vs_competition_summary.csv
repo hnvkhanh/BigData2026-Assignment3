@@ -1,0 +1,4 @@
+dataset,rows,input_features,missing_feature_values,duplicate_feature_rows,unique_feature_vectors,exact_unique_feature_vectors_shared_with_uci,quality_labels_available
+UCI red,1599,11,0,240,1359,1359,True
+Competition train,15000,11,0,0,15000,0,True
+Competition test,10000,11,0,0,10000,0,False

@@ -8,9 +8,11 @@ A tab and theme can be opened from the URL: http://127.0.0.1:8050/?tab=models&th
 
 Tabs: written findings, overview, a single-feature explorer, correlations, the alcohol step effect, data quality /
 train-vs-test drift, each feature by quality class (with the E16 class analysis), the models (leaderboard, what the
-score depends on, error analysis), and the experiments E15/E17/E18 (research questions, class imbalance, ordinal
-losses). Every chart has a "Table view" with the numbers behind it. The model and experiment tabs read results/
-written by src/score_drivers.py, research_questions.py, class_analysis.py, imbalance.py and ordinal_losses.py.
+score depends on, error analysis), and the experiments E15-E26 (research questions, class imbalance, ordinal losses,
+alcohol-routed hierarchies, alcohol interactions, UCI vs competition data, router cut points, a class-5/6
+specialist, class 5 vs rest, and a single decision tree). Every chart has a "Table view" with the numbers behind it.
+The model and experiment tabs read results/ written by src/score_drivers.py and the experiment scripts listed in
+dashboard/experiments.py.
 """
 import argparse
 from urllib.parse import parse_qs
@@ -333,6 +335,10 @@ def classes_layout():
                                             inline=True)),
         ]),
         html.Div(className="grid", children=[
+            card("Average feature value by quality class",
+                 "Cell labels are raw feature means. Color shows how many standard deviations each class mean is "
+                 "above (blue) or below (red) that feature's overall mean, making features on different scales "
+                 "comparable.", "g-class-average", "t-class-average", wide=True),
             card("", "Share of each class's own wines in each bin, so the rare classes (87 wines in class 3) and "
                  "the common ones (6,307 in class 5) are on one scale. Classes 3 and 4 are merged (546 wines). "
                  "One blue ramp runs from 3–4 (lightest in light mode) to 8.", "g-cdens", "t-cdens", wide=True,
@@ -489,7 +495,311 @@ def experiments_layout():
         ]
     else:
         kids.append(html.Div(missing("losses"), className="grid"))
+
+    if X.available("hierarchical"):
+        hs = X.read("hierarchical_summary.csv").set_index("model")
+        hierarchical = hs.loc["hierarchical"]
+        single = hs.loc["single_clf"]
+        stage_names = {
+            "router_accuracy": "Alcohol-only router: overall accuracy",
+            "router_recall_A": "Alcohol-only router: group A recall",
+            "router_recall_B": "Alcohol-only router: group B recall",
+            "router_recall_C": "Alcohol-only router: group C recall",
+            "a_3_vs_4_6_accuracy": "Group A: 3 vs 4 or 6 accuracy",
+            "a_3_recall": "Group A: class 3 recall",
+            "a_3_precision": "Group A: class 3 precision",
+            "a_4_vs_6_accuracy": "Group A: 4 vs 6 accuracy",
+            "a_4_recall": "Group A: class 4 recall",
+            "a_6_recall": "Group A: class 6 recall",
+            "b_7_vs_8_accuracy": "Group B: 7 vs 8 accuracy",
+            "b_7_recall": "Group B: class 7 recall",
+            "b_8_recall": "Group B: class 8 recall",
+        }
+        stages = X.read("hierarchical_stages.csv").replace({"stage": stage_names})
+        kids += [
+            html.H2("E19: alcohol routing with class-specific models (src/hierarchical.py)", className="section"),
+            html.Div(className="kpi-row", children=[
+                tile("Hierarchical QWK", f"{hierarchical['qwk_mean']:.4f}",
+                     f"± {hierarchical['qwk_std']:.4f} across 3 seeds"),
+                tile("Single-stage QWK", f"{single['qwk_mean']:.4f}",
+                     "all features, LightGBM argmax, same folds"),
+                tile("Hierarchical balanced accuracy", f"{hierarchical['balanced_accuracy_mean']:.3f}",
+                     f"single-stage {single['balanced_accuracy_mean']:.3f}"),
+                tile("Recall, class 3", f"{hierarchical['recall_3_mean']:.1%}",
+                     f"single-stage {single['recall_3_mean']:.1%}"),
+                tile("Recall, class 8", f"{hierarchical['recall_8_mean']:.1%}",
+                     f"single-stage {single['recall_8_mean']:.1%}"),
+            ]),
+            html.Div(className="grid", children=[
+                card("End-to-end recall by true class",
+                     "Out-of-fold recall averaged across 3 seeds. Every wine passes through the alcohol-only router "
+                     "and then the selected feature-based branch; the comparison model predicts all six classes "
+                     "directly from all features.", "g-hier-recall", "t-hier-recall", wide=True),
+                card("Stage diagnostics",
+                     "Branch accuracy, per-class recall, and class-3 precision are measured on held-out wines "
+                     "belonging to each branch. End-to-end recall can be lower because a wrong top-level route "
+                     "prevents a branch from correcting it.",
+                     body=table_view(stages.rename(columns={
+                         "stage": "stage", "mean_value": "mean metric value",
+                         "sd_across_seeds": "SD across seeds"
+                     }), {"mean metric value": ".3f", "SD across seeds": ".3f"})),
+            ]),
+        ]
+    else:
+        kids.append(html.Div(missing("hierarchical"), className="grid"))
+
+    if X.available("hierarchical_sulfur"):
+        hs = X.read("hierarchical_sulfur_summary.csv").set_index("model")
+        cascade = hs.loc["hierarchical_sulfur"]
+        single = hs.loc["single_clf"]
+        stage_names = {
+            "c_vs_ab_accuracy": "Alcohol-only: C vs A/B accuracy",
+            "c_recall": "Alcohol-only: group C recall",
+            "c_precision": "Alcohol-only: group C precision",
+            "ab_router_accuracy": "Alcohol + total SO2: A vs B accuracy",
+            "ab_router_recall_A": "Alcohol + total SO2: group A recall",
+            "ab_router_recall_B": "Alcohol + total SO2: group B recall",
+            "a_3_vs_4_6_accuracy": "Group A: 3 vs 4 or 6 accuracy",
+            "a_3_recall": "Group A: class 3 recall",
+            "a_3_precision": "Group A: class 3 precision",
+            "a_4_vs_6_accuracy": "Group A: 4 vs 6 accuracy",
+            "a_4_recall": "Group A: class 4 recall",
+            "a_6_recall": "Group A: class 6 recall",
+            "b_7_vs_8_accuracy": "Group B: 7 vs 8 accuracy",
+            "b_7_recall": "Group B: class 7 recall",
+            "b_8_recall": "Group B: class 8 recall",
+        }
+        stages = X.read("hierarchical_sulfur_stages.csv").replace({"stage": stage_names})
+        kids += [
+            html.H2("E20: separate class 5, then route A vs B using total SO2 "
+                    "(src/hierarchical_sulfur.py)", className="section"),
+            html.Div(className="kpi-row", children=[
+                tile("Two-stage router QWK", f"{cascade['qwk_mean']:.4f}",
+                     f"± {cascade['qwk_std']:.4f} across 3 seeds"),
+                tile("Single-stage QWK", f"{single['qwk_mean']:.4f}",
+                     "all features, LightGBM argmax, same folds"),
+                tile("Group C recall at stage 1", f"{stages.loc[stages.stage == 'Alcohol-only: group C recall', 'mean_value'].iloc[0]:.1%}",
+                     "alcohol-only C vs A/B decision"),
+                tile("Group B recall at stage 2", f"{stages.loc[stages.stage == 'Alcohol + total SO2: group B recall', 'mean_value'].iloc[0]:.1%}",
+                     "on true A/B wines, before branch models"),
+                tile("End-to-end recall, class 8", f"{cascade['recall_8_mean']:.1%}",
+                     f"single-stage {single['recall_8_mean']:.1%}"),
+            ]),
+            html.Div(className="grid", children=[
+                card("End-to-end recall by true class",
+                     "Out-of-fold recall averaged across 3 seeds. Alcohol first separates C from A/B; wines not "
+                     "routed to C are then classified as A or B using alcohol and total sulfur dioxide. The final "
+                     "branch classifiers match E19.", "g-hier-sulfur-recall", "t-hier-sulfur-recall", wide=True),
+                card("Stage diagnostics",
+                     "Stage 2 scores only true A/B wines; branch metrics score held-out wines belonging to that "
+                     "branch. End-to-end recall also reflects errors made by earlier routing stages.",
+                     body=table_view(stages.rename(columns={
+                         "mean_value": "mean metric value", "sd_across_seeds": "SD across seeds"
+                     }), {"mean metric value": ".3f", "SD across seeds": ".3f"})),
+            ]),
+        ]
+    else:
+        kids.append(html.Div(missing("hierarchical_sulfur"), className="grid"))
+
+    for part, build in (("interactions", e21_section), ("uci", e22_section), ("thresholds", e23_section),
+                        ("specialist", e24_section), ("class5", e25_section), ("tree", e26_section)):
+        kids += build() if X.available(part) else [html.Div(missing(part), className="grid")]
     return html.Div(kids)
+
+
+def e21_section():
+    s = X.read("alcohol_interactions_summary.csv")
+    inter = s[s["variant"] == "interaction"].set_index("pair")
+    r = X.read("alcohol_interactions.csv")
+    additive = r[r["variant"] == "additive"].groupby("pair")["qwk"].mean()
+    noise = additive.max() - additive.min()
+    n_seeds = r["seed"].nunique()
+    tiles = [tile(f"alcohol × {X.PAIR_NAMES[p]} vs additive", f"{inter.loc[p, 'vs_additive_mean']:+.4f}",
+                  f"better on {int(inter.loc[p, 'seeds_improved_vs_additive'])}/{n_seeds} seeds; "
+                  f"vs shuffled control {inter.loc[p, 'interaction_minus_shuffled_mean']:+.4f}")
+             for p in inter.index]
+    tiles.append(tile("Gap between the two additive baselines", f"{noise:.4f}",
+                      "nearly the same model run twice: the noise floor"))
+    return [
+        html.H2("E21: focused alcohol interaction tests (src/alcohol_interactions.py)", className="section"),
+        html.Div(tiles, className="kpi-row"),
+        html.Div(className="grid", children=[
+            card("Neither alcohol interaction beats the additive model",
+                 f"Nested-CV QWK change against the matching fully additive LightGBM ({n_seeds} seeds). 'Shuffled "
+                 "control' allows the same interaction with the partner's pair-copy permuted, so it keeps the extra "
+                 f"column but not the chemistry. Every effect is smaller than the {noise:.4f} gap between the two "
+                 "additive baselines.", "g-e21", "t-e21", wide=True),
+        ]),
+    ]
+
+
+def e22_section():
+    summ = X.read("original_vs_competition_summary.csv").set_index("dataset")
+    q = X.read("original_vs_competition_quality.csv")
+    f = X.read("original_vs_competition_features.csv")
+    rho = X.read("original_vs_competition_quality_correlations.csv").set_index("feature")
+    fc = X.read("original_vs_competition_feature_correlations.csv")
+    share_gap = (q["competition_train_share"] - q["uci_red_share"]).abs().max()
+    va = rho.loc["volatile acidity"]
+    quality_table = q.assign(
+        uci=[f"{c:,} ({s:.2%})" for c, s in zip(q["uci_red_count"], q["uci_red_share"])],
+        comp=[f"{c:,} ({s:.2%})" for c, s in zip(q["competition_train_count"], q["competition_train_share"])],
+    )[["quality", "uci", "comp"]].rename(columns={"uci": "UCI red", "comp": "competition train"})
+    pairs = fc.head(8).assign(pair=lambda d: d["feature_a"] + " – " + d["feature_b"])[
+        ["pair", "uci_pearson", "competition_pearson", "competition_minus_uci"]].rename(columns={
+            "uci_pearson": "UCI r", "competition_pearson": "competition r", "competition_minus_uci": "change"})
+    return [
+        html.H2("E22: original UCI red wine vs competition data (src/compare_original_data.py)",
+                className="section"),
+        html.Div(className="kpi-row", children=[
+            tile("Rows", f"{summ.loc['Competition train', 'rows']:,} vs {summ.loc['UCI red', 'rows']:,}",
+                 "competition train vs UCI red"),
+            tile("Exact UCI rows reused",
+                 f"{summ.loc['Competition train', 'exact_unique_feature_vectors_shared_with_uci']:,}",
+                 "11-feature vectors shared with UCI"),
+            tile("Largest class-share gap", f"{100 * share_gap:.2f} pp", "the quality balance is nearly identical"),
+            tile("Volatile acidity vs quality", f"{va['uci_spearman_with_quality']:+.2f} → "
+                 f"{va['competition_spearman_with_quality']:+.2f}", "Spearman, UCI → competition"),
+            tile("Train vs test, largest KS", f"{f['competition_train_test_ks_statistic'].max():.3f}",
+                 "competition train and test match"),
+        ]),
+        html.Div(className="grid", children=[
+            card("The synthetic data kept alcohol's link to quality and lost most of the others",
+                 "Spearman correlation of each feature with quality, UCI red wine vs competition train.",
+                 "g-e22-rho", "t-e22-rho"),
+            card("Competition features are narrower than UCI, but less so once the tails are ignored",
+                 "Competition train spread as a ratio of the UCI spread (1 = same). The SD ratio is pulled down by "
+                 "UCI's outlying values (chlorides, residual sugar); the interquartile-range ratio ignores the tails.",
+                 "g-e22-spread", "t-e22-spread"),
+            card("The quality classes have almost the same shares", "Wines per class (share of the dataset).",
+                 body=table_view(quality_table)),
+            card("Feature–feature correlations also weakened",
+                 "The 8 feature pairs whose Pearson correlation changed most.",
+                 body=table_view(pairs, {"UCI r": "+.3f", "competition r": "+.3f", "change": "+.3f"})),
+        ]),
+    ]
+
+
+def e23_section():
+    s = X.read("hierarchical_thresholds_summary.csv").set_index("method")
+    g = s.loc["global_thresholds"]
+    n_seeds = X.read("hierarchical_thresholds.csv")["seed"].nunique()
+    tiles = [tile("Global cut points", f"{g['qwk_mean']:.4f}", f"± {g['qwk_sd_across_seeds']:.4f} across "
+                  f"{n_seeds} seeds")]
+    for m in ("E19_router_thresholds", "E20_router_thresholds"):
+        tiles.append(tile(X.THRESHOLD_NAMES[m].split(" + ")[0], f"{s.loc[m, 'vs_global_qwk_mean']:+.4f}",
+                          f"vs global; better on {int(s.loc[m, 'seeds_improved_vs_global'])}/{n_seeds} seeds, "
+                          f"{int(s.loc[m, 'folds_improved_vs_global'])}/{5 * n_seeds} folds"))
+    tiles.append(tile("Recall, class 7", f"{g['recall_7_mean']:.1%}",
+                      f"routed: {s.loc['E19_router_thresholds', 'recall_7_mean']:.1%} / "
+                      f"{s.loc['E20_router_thresholds', 'recall_7_mean']:.1%}"))
+    return [
+        html.H2("E23: one score, router-specific cut points (src/hierarchical_thresholds.py)", className="section"),
+        html.Div(tiles, className="kpi-row"),
+        html.Div(className="grid", children=[
+            card("Routing before the cut points costs about 0.045 QWK",
+                 "The same all-feature LightGBM regression score in every row. Global: one set of QWK cut points. "
+                 "Routed: the E19 / E20 router picks a group (A = 3, 4, 6; B = 7, 8; C = 5) and group-specific cut "
+                 "points assign a class inside it. All cut points are fitted on inner out-of-fold scores.",
+                 "g-e23", "t-e23"),
+            card("The routers suppress classes 7 and 8 instead of recovering them",
+                 "Out-of-fold recall per true class, mean over seeds.", "g-e23-recall", "t-e23-recall"),
+        ]),
+    ]
+
+
+def e24_section():
+    s = X.read("specialist_56_summary.csv").set_index("method")
+    g, sp = s.loc["global_classifier"], s.loc["specialist_override"]
+    n_seeds = X.read("specialist_56.csv")["seed"].nunique()
+    return [
+        html.H2("E24: class-5/6 specialist after the six-class model (src/specialist_56.py)", className="section"),
+        html.Div(className="kpi-row", children=[
+            tile("Six-class LightGBM", f"{g['qwk_mean']:.4f}", "most likely class, no cut points"),
+            tile("+ 5/6 specialist", f"{sp['qwk_mean']:.4f}",
+                 f"{sp['vs_global_qwk_mean']:+.4f}; better on {int(sp['seeds_improved_vs_global'])}/{n_seeds} seeds, "
+                 f"{int(sp['folds_improved_vs_global'])}/{5 * n_seeds} folds"),
+            tile("Wines sent to the specialist", f"{sp['route_coverage_mean']:.1%}", "global model said 5 or 6"),
+            tile("Predictions it changes", f"{sp['specialist_change_rate_on_routed_mean']:.2%}",
+                 "of the wines it receives"),
+            tile("Recall 3 / 4 / 8", f"{sp['recall_3_mean']:.0%} / {sp['recall_4_mean']:.0%} / "
+                 f"{sp['recall_8_mean']:.0%}", "unchanged"),
+        ]),
+        html.Div(className="grid", children=[
+            card("A consistent but tiny gain",
+                 f"QWK per seed ({n_seeds} seeds sharing the same five folds, so the seeds are not independent "
+                 "replications). The specialist is a LightGBM trained only on classes 5 and 6 and replaces the "
+                 "global model's 5/6 predictions. It changes so few predictions that the gain stays near +0.001.",
+                 "g-e24", "t-e24", wide=True),
+        ]),
+    ]
+
+
+def e25_section():
+    s = X.read("class5_vs_rest_summary.csv").iloc[0]
+    return [
+        html.H2("E25: class 5 versus all other classes (src/class5_vs_rest.py)", className="section"),
+        html.Div(className="kpi-row", children=[
+            tile("ROC AUC", f"{s['roc_auc']:.3f}", "out-of-fold, 5 folds"),
+            tile("Class-5 recall", f"{s['class5_recall']:.1%}", f"at a fixed {s['threshold']:.1f} cutoff"),
+            tile("Class-5 precision", f"{s['class5_precision']:.1%}", "base rate 42%"),
+            tile("F1", f"{s['class5_f1']:.3f}", f"accuracy {s['accuracy']:.1%}"),
+        ]),
+        html.Div(className="grid", children=[
+            card("Class 5 is found, but half of classes 4 and 6 are labelled 5 as well",
+                 "Share of each true class that the binary LightGBM labels 'quality 5' (blue). A detection "
+                 "experiment, not a six-class predictor; the 0.5 cutoff was not tuned.", "g-e25", "t-e25", wide=True),
+        ]),
+    ]
+
+
+def e26_section():
+    import base64
+    s = X.read("single_tree_regressor_summary.csv").iloc[0]
+    leaves = X.read("single_tree_regressor_leaves.csv")
+    cv = X.read("single_tree_regressor_cv.csv")
+    lb = X.TREE_PUBLIC_LB
+    counts, labels = X.tree_confusion()
+    recall = np.diag(counts) / counts.sum(1)
+    img = None
+    if X.TREE_FIGURE.exists():
+        img = html.Img(src="data:image/png;base64," + base64.b64encode(X.TREE_FIGURE.read_bytes()).decode(),
+                       alt="The single decision tree: alcohol splits at 9.97, 10.95 and 11.95, then one split on "
+                           "sulphates, fixed acidity or pH; each leaf shows its wines, mean quality and class.",
+                       style={"width": "100%", "height": "auto"})
+    worst = cv.loc[cv["qwk_delta_tree_minus_lgbm"].idxmin()]
+    return [
+        html.H2("E26: a single decision-tree regressor (src/single_tree_regressor.py)", className="section"),
+        html.Div(className="kpi-row", children=[
+            tile("Tree, nested-CV QWK", f"{s['tree_nested_qwk_mean']:.4f}", f"± {s['tree_nested_qwk_sd']:.4f} over "
+                 "5 folds"),
+            tile("LightGBM, same folds", f"{s['lgbm_nested_qwk_mean']:.4f}",
+                 f"tree {s['paired_qwk_delta_mean']:+.4f}; wins {int(s['tree_folds_won'])}/5 folds"),
+            tile("Public LB", f"{lb['single decision tree']:.4f}",
+                 f"lgbm_reg {lb['lgbm_reg']:.4f} · nnls {lb['nnls ensemble']:.4f} (noise ± 0.01)"),
+            tile("Tree size", f"{len(leaves)} leaves", f"depth {int(leaves['final_depth'].iloc[0])}; "
+                 f"{leaves['predicted_class'].nunique()} distinct classes"),
+            tile("Recall, class 3 / 4", f"{recall[0]:.0%} / {recall[1]:.1%}",
+                 f"lowest leaf mean {leaves['mean_quality'].min():.2f}: above the 4|5 cut point"),
+        ]),
+        html.Div(className="grid", children=[
+            card("The whole model: three alcohol splits and one adjustment per band",
+                 "The final tree, fitted on all 15,000 wines. Value = mean quality of the wines in the node; each "
+                 "leaf's class comes from the QWK cut points. Below: the same tree as one rule per leaf.",
+                 body=html.Div([img, table_view(
+                     leaves[["leaf", "rule", "wines", "predicted_class", "mean_quality"]].rename(columns={
+                         "rule": "rule (all conditions hold)", "predicted_class": "predicted class",
+                         "mean_quality": "mean quality"}), {"wines": ",", "mean quality": ".2f"})]),
+                 wide=True),
+            card("Where each true class ends up",
+                 "Nested-CV predictions for the 15,000 training wines. The tree never predicts 3; classes 3, 4 "
+                 "and 8 are spread over 5, 6 and 7, and 46% of class 6 is predicted 5.", "g-e26-cm", "t-e26-cm"),
+            card(f"Most of the gap to LightGBM is one fold (fold {int(worst['fold'])}: "
+                 f"{worst['tree_outer_qwk']:.3f} vs {worst['lgbm_outer_qwk']:.3f})",
+                 "Outer-fold QWK of the tuned tree and of LightGBM on the same folds and cut-point procedure. On the "
+                 "other folds the tree is within 0.01 of LightGBM.", "g-e26-folds", "t-e26-folds"),
+        ]),
+    ]
 
 
 app = Dash(__name__, title="Wine quality EDA")
@@ -786,6 +1096,17 @@ def update_class_explorer(feature, bins, rng, theme):
             charts.class_means(m, overall, feature, t), t_mean, h_mean)
 
 
+@app.callback(Output("g-class-average", "figure"), Output("t-class-average", "children"),
+              Input("theme", "value"))
+def update_class_feature_means(theme):
+    t = charts.THEMES[theme]
+    means, z = eda.class_feature_means()
+    table = means.rename(columns={c: f"quality {c}" for c in means.columns})
+    return (charts.class_feature_mean_heatmap(means, z, t),
+            table_view(table.rename_axis("feature").reset_index(),
+                       {f"quality {c}": ".4g" for c in means.columns}))
+
+
 if X.available("classes"):
     @app.callback(Output("g-prof", "figure"), Output("t-prof", "children"),
                   Output("g-bnd", "figure"), Output("t-bnd", "children"),
@@ -921,6 +1242,143 @@ if X.available("losses"):
             table_view(lg.reset_index().rename(columns={"mean": "QWK (cut points)", "std": "SD over seeds"}),
                        {"QWK (cut points)": ".4f", "SD over seeds": ".4f"})])
         return charts.loss_strip(X.read("ordinal_losses.csv"), X.LOSS_NAMES, LGBM_REG_6, t), t_loss
+
+
+if X.available("hierarchical"):
+    @app.callback(Output("g-hier-recall", "figure"), Output("t-hier-recall", "children"),
+                  Input("theme", "value"))
+    def update_hierarchical(theme):
+        t = charts.THEMES[theme]
+        recall = X.read("hierarchical_recall.csv").set_index("model")
+        recall.columns = [int(c) for c in recall.columns]
+        names = {"hierarchical": "Alcohol-routed hierarchy", "single_clf": "Single-stage LightGBM"}
+        table = recall.rename(index=names).rename(columns={c: f"quality {c}" for c in recall.columns})
+        return (charts.recall_heatmap(recall, names, t),
+                table_view(table.reset_index().rename(columns={"model": "model"}),
+                           {f"quality {c}": ".1%" for c in recall.columns}))
+
+
+if X.available("hierarchical_sulfur"):
+    @app.callback(Output("g-hier-sulfur-recall", "figure"), Output("t-hier-sulfur-recall", "children"),
+                  Input("theme", "value"))
+    def update_hierarchical_sulfur(theme):
+        t = charts.THEMES[theme]
+        recall = X.read("hierarchical_sulfur_recall.csv").set_index("model")
+        recall.columns = [int(c) for c in recall.columns]
+        names = {"hierarchical_sulfur": "Alcohol + total SO2 hierarchy",
+                 "single_clf": "Single-stage LightGBM"}
+        table = recall.rename(index=names).rename(columns={c: f"quality {c}" for c in recall.columns})
+        return (charts.recall_heatmap(recall, names, t),
+                table_view(table.reset_index(),
+                           {f"quality {c}": ".1%" for c in recall.columns}))
+
+
+if X.available("interactions"):
+    @app.callback(Output("g-e21", "figure"), Output("t-e21", "children"), Input("theme", "value"))
+    def update_e21(theme):
+        runs = X.interaction_runs()
+        table = runs.groupby("variant", sort=False).agg(
+            mean_qwk=("qwk", "mean"), vs_additive=("vs_additive", "mean"), sd=("vs_additive", "std"),
+            seeds_better=("vs_additive", lambda d: int((d > 0).sum()))).reset_index()
+        return (charts.constrained_models(runs, charts.THEMES[theme]),
+                table_view(table.rename(columns={"mean_qwk": "nested-CV QWK", "vs_additive": "vs additive",
+                                                 "sd": "SD across seeds", "seeds_better": "seeds better"}),
+                           {"nested-CV QWK": ".4f", "vs additive": "+.4f", "SD across seeds": ".4f"}))
+
+
+if X.available("uci"):
+    @app.callback(Output("g-e22-rho", "figure"), Output("t-e22-rho", "children"),
+                  Output("g-e22-spread", "figure"), Output("t-e22-spread", "children"), Input("theme", "value"))
+    def update_e22(theme):
+        t = charts.THEMES[theme]
+        rho = X.read("original_vs_competition_quality_correlations.csv").sort_values(
+            "uci_spearman_with_quality", key=abs, ascending=False)
+        f = X.read("original_vs_competition_features.csv").sort_values("train_iqr_ratio_to_uci")
+        t_rho = table_view(rho[["feature", "uci_spearman_with_quality", "competition_spearman_with_quality",
+                                "competition_minus_uci"]].rename(columns={
+            "uci_spearman_with_quality": "UCI ρ", "competition_spearman_with_quality": "competition ρ",
+            "competition_minus_uci": "change"}), {"UCI ρ": "+.3f", "competition ρ": "+.3f", "change": "+.3f"})
+        t_spread = table_view(f[["feature", "uci_sd", "competition_train_sd", "train_sd_ratio_to_uci",
+                                 "train_iqr_ratio_to_uci", "train_mean_shift_in_uci_sd"]].rename(columns={
+            "uci_sd": "UCI SD", "competition_train_sd": "competition SD", "train_sd_ratio_to_uci": "SD ratio",
+            "train_iqr_ratio_to_uci": "IQR ratio", "train_mean_shift_in_uci_sd": "mean shift (UCI SDs)"}),
+            {"UCI SD": ".4g", "competition SD": ".4g", "SD ratio": ".2f", "IQR ratio": ".2f",
+             "mean shift (UCI SDs)": "+.2f"})
+        return (charts.paired_dots(rho, "feature", "uci_spearman_with_quality", "competition_spearman_with_quality",
+                                   ("UCI red wine", "Competition train"), t, "Spearman correlation with quality",
+                                   ref=0),
+                t_rho,
+                charts.paired_dots(f, "feature", "train_sd_ratio_to_uci", "train_iqr_ratio_to_uci",
+                                   ("SD ratio", "IQR ratio (ignores tails)"), t,
+                                   "Competition spread ÷ UCI spread", ref=1),
+                t_spread)
+
+
+if X.available("thresholds"):
+    @app.callback(Output("g-e23", "figure"), Output("t-e23", "children"),
+                  Output("g-e23-recall", "figure"), Output("t-e23-recall", "children"), Input("theme", "value"))
+    def update_e23(theme):
+        t = charts.THEMES[theme]
+        runs = X.read("hierarchical_thresholds.csv").assign(
+            name=lambda d: d["method"].map(X.THRESHOLD_NAMES))
+        s = X.read("hierarchical_thresholds_summary.csv").set_index("method")
+        classes = [3, 4, 5, 6, 7, 8]
+        recall = s[[f"recall_{c}_mean" for c in classes]].set_axis(classes, axis=1)
+        table = s[["qwk_mean", "qwk_sd_across_seeds", "vs_global_qwk_mean", "accuracy_mean",
+                   "balanced_accuracy_mean"]].rename(index=X.THRESHOLD_NAMES).rename_axis("decision rule")
+        return (charts.seed_strip(runs, "name", "qwk", t, "Nested-CV QWK (one dot per seed)"),
+                table_view(table.reset_index().rename(columns={
+                    "qwk_mean": "QWK", "qwk_sd_across_seeds": "SD across seeds", "vs_global_qwk_mean": "vs global",
+                    "accuracy_mean": "accuracy", "balanced_accuracy_mean": "balanced accuracy"}),
+                    {"QWK": ".4f", "SD across seeds": ".4f", "vs global": "+.4f", "accuracy": ".3f",
+                     "balanced accuracy": ".3f"}),
+                charts.recall_heatmap(recall, X.THRESHOLD_NAMES, t),
+                table_view(recall.rename(index=X.THRESHOLD_NAMES).rename(
+                    columns={c: f"quality {c}" for c in classes}).rename_axis("decision rule").reset_index(),
+                    {f"quality {c}": ".1%" for c in classes}))
+
+
+if X.available("specialist"):
+    @app.callback(Output("g-e24", "figure"), Output("t-e24", "children"), Input("theme", "value"))
+    def update_e24(theme):
+        runs = X.read("specialist_56.csv").assign(name=lambda d: d["method"].map(X.SPECIALIST_NAMES))
+        wide = runs.pivot(index="seed", columns="name", values="qwk").reset_index()
+        wide["change"] = wide[X.SPECIALIST_NAMES["specialist_override"]] - wide[X.SPECIALIST_NAMES["global_classifier"]]
+        return (charts.seed_strip(runs, "name", "qwk", charts.THEMES[theme], "CV QWK (one dot per seed)"),
+                table_view(wide, {c: ".4f" for c in X.SPECIALIST_NAMES.values()} | {"change": "+.4f"}))
+
+
+if X.available("class5"):
+    @app.callback(Output("g-e25", "figure"), Output("t-e25", "children"), Input("theme", "value"))
+    def update_e25(theme):
+        tab_ = X.read("class5_vs_rest.csv")
+        return (charts.class5_bars(tab_, charts.THEMES[theme]),
+                table_view(tab_.rename(columns={
+                    "actual_quality": "true class", "n": "wines", "predicted_5_count": "predicted 5",
+                    "predicted_not_5_count": "predicted not 5", "predicted_5_pct": "% predicted 5",
+                    "predicted_not_5_pct": "% predicted not 5"}),
+                    {"wines": ",", "predicted 5": ",", "predicted not 5": ",", "% predicted 5": ".1f",
+                     "% predicted not 5": ".1f"}))
+
+
+if X.available("tree"):
+    @app.callback(Output("g-e26-cm", "figure"), Output("t-e26-cm", "children"),
+                  Output("g-e26-folds", "figure"), Output("t-e26-folds", "children"), Input("theme", "value"))
+    def update_e26(theme):
+        t = charts.THEMES[theme]
+        counts, labels = X.tree_confusion()
+        cm = pd.DataFrame(counts, columns=[f"pred {c}" for c in labels])
+        cm.insert(0, "true class", labels)
+        cv = X.read("single_tree_regressor_cv.csv").assign(name=lambda d: "fold " + d["fold"].astype(str))
+        folds = cv[["fold", "tree_max_depth", "tree_min_samples_leaf", "tree_leaves", "tree_outer_qwk",
+                    "lgbm_outer_qwk", "qwk_delta_tree_minus_lgbm"]].rename(columns={
+            "tree_max_depth": "depth", "tree_min_samples_leaf": "min leaf", "tree_leaves": "leaves",
+            "tree_outer_qwk": "tree QWK", "lgbm_outer_qwk": "LightGBM QWK", "qwk_delta_tree_minus_lgbm": "tree − LGBM"})
+        return (charts.confusion({"confusion": counts, "by_class": pd.DataFrame({"quality": labels})}, t),
+                table_view(cm, {c: "," for c in cm.columns[1:]}),
+                charts.paired_dots(cv, "name", "tree_outer_qwk", "lgbm_outer_qwk", ("Single tree", "LightGBM"), t,
+                                   "Outer-fold QWK", height=300),
+                table_view(folds, {"tree QWK": ".4f", "LightGBM QWK": ".4f", "tree − LGBM": "+.4f"}))
 
 
 if __name__ == "__main__":

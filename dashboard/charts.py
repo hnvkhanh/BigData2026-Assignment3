@@ -541,6 +541,29 @@ def profile_heatmap(p, t):
     return fig
 
 
+def class_feature_mean_heatmap(means, z, t):
+    features, classes = list(means.index), list(means.columns)
+    zmax = max(1.0, float(np.abs(z.to_numpy()).max()))
+    fig = go.Figure(go.Heatmap(
+        z=z.to_numpy(), x=[str(c) for c in classes], y=features, zmin=-zmax, zmax=zmax,
+        colorscale=diverging(t), xgap=2, ygap=2, customdata=means.to_numpy(),
+        colorbar=dict(title=dict(text="SD from feature mean", font=dict(color=t["ink2"])), thickness=10,
+                      outlinewidth=0, tickfont=dict(color=t["ink2"])),
+        hovertemplate=("<b>Mean %{customdata:.4g}</b><br>%{z:+.2f} SD from the feature mean<br>%{y}, "
+                       "quality %{x}<extra></extra>")))
+    for i, feature in enumerate(features):
+        for j, quality in enumerate(classes):
+            value = z.loc[feature, quality]
+            fig.add_annotation(x=str(quality), y=feature, text=f"{means.loc[feature, quality]:.4g}",
+                               showarrow=False,
+                               font=dict(size=10, color=heat_text_color(value, zmax, t)))
+    style(fig, t, height=440)
+    fig.update_layout(margin=dict(l=150, r=20, t=16, b=55))
+    fig.update_xaxes(title_text="Quality class", showline=False, type="category")
+    fig.update_yaxes(title_text="Feature", showgrid=False, autorange="reversed", type="category")
+    return fig
+
+
 def boundary_heatmap(bf, order, t):
     pairs = list(dict.fromkeys(bf["boundary"]))
     A = bf.pivot(index="feature", columns="boundary", values="auc").loc[order, pairs]
@@ -836,4 +859,69 @@ def loss_strip(runs, names, ref, t):
     fig.update_xaxes(title_text="Nested-CV QWK (one dot per seed, 10 seeds)", showgrid=True, gridcolor=t["grid"])
     fig.update_yaxes(showgrid=False, type="category", categoryorder="array",
                      categoryarray=[labels[k] for k in order][::-1])
+    return fig
+
+
+def seed_strip(runs, cat, value, t, xtitle, ref=None, ref_label=None):
+    """One dot per seed and a mean tick per category (E23, E24). Categories keep their order in `runs`."""
+    order = list(dict.fromkeys(runs[cat]))
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(
+        x=runs[value], y=runs[cat], mode="markers", name="One seed",
+        marker=dict(size=9, color=rgba(t["s1"], 0.55), line=dict(color=t["surface"], width=1)),
+        customdata=np.c_[runs["seed"]],
+        hovertemplate="<b>%{x:.4f}</b><br>seed %{customdata[0]}<extra>%{y}</extra>"))
+    mean = runs.groupby(cat, sort=False)[value].mean()
+    fig.add_trace(go.Scatter(
+        x=mean.to_numpy(), y=list(mean.index), mode="markers", name=f"Mean of {runs['seed'].nunique()} seeds",
+        marker=dict(symbol="line-ns", size=20, line=dict(color=t["ink"], width=2.5)),
+        hovertemplate="<b>%{x:.4f}</b> mean<extra>%{y}</extra>"))
+    style(fig, t, height=max(260, 70 * len(order) + 120), legend=True)
+    fig.update_layout(margin=dict(l=300, r=30, t=40))
+    if ref is not None:
+        ref_line(fig, t, "x", ref, ref_label, annotation_position="bottom left")
+    fig.update_xaxes(title_text=xtitle, showgrid=True, gridcolor=t["grid"])
+    fig.update_yaxes(showgrid=False, type="category", categoryorder="array", categoryarray=order[::-1])
+    return fig
+
+
+def paired_dots(df, label, a, b, names, t, xtitle, ref=None, height=None):
+    """Dumbbell: two values per row joined by a line (E22 UCI vs competition, E26 tree vs LightGBM per fold)."""
+    rows = list(df[label])
+    fig = go.Figure()
+    for i, r in enumerate(df.itertuples(index=False)):
+        fig.add_trace(go.Scatter(x=[getattr(r, a), getattr(r, b)], y=[rows[i]] * 2, mode="lines",
+                                 line=dict(color=t["axis"], width=2), showlegend=False, hoverinfo="skip"))
+    for col_name, name, color in ((a, names[0], t["s1"]), (b, names[1], t["s2"])):
+        fig.add_trace(go.Scatter(
+            x=df[col_name], y=rows, mode="markers", name=name,
+            marker=dict(size=11, color=color, line=dict(color=t["surface"], width=1.5)),
+            hovertemplate="<b>%{x:.4f}</b><br>%{y}<extra>" + name + "</extra>"))
+    style(fig, t, height=height or max(300, 30 * len(rows) + 120), legend=True)
+    fig.update_layout(margin=dict(l=170, r=30, t=40))
+    if ref is not None:
+        ref_line(fig, t, "x", ref, "")
+    fig.update_xaxes(title_text=xtitle, showgrid=True, gridcolor=t["grid"])
+    fig.update_yaxes(showgrid=False, type="category", categoryorder="array", categoryarray=rows[::-1])
+    return fig
+
+
+def class5_bars(tab, t):
+    """E25: share of each true class that the binary model labels 5, as 100% stacked bars."""
+    y = [str(q) for q in tab["actual_quality"]]
+    fig = go.Figure()
+    for col_name, cnt, name, color in (("predicted_5_pct", "predicted_5_count", "Predicted 5", t["s1"]),
+                                       ("predicted_not_5_pct", "predicted_not_5_count", "Predicted not 5",
+                                        t["muted"])):
+        fig.add_trace(go.Bar(
+            x=tab[col_name], y=y, orientation="h", name=name, marker=dict(color=color),
+            text=[f"{v:.0f}%" for v in tab[col_name]], textposition="inside", insidetextanchor="middle",
+            customdata=np.c_[tab[cnt], tab["n"]],
+            hovertemplate=("<b>%{x:.1f}%</b> of true class %{y}<br>%{customdata[0]:,} of %{customdata[1]:,} wines"
+                           "<extra>" + name + "</extra>")))
+    style(fig, t, height=340, legend=True)
+    fig.update_layout(barmode="stack", margin=dict(l=70, r=30, t=40), legend_traceorder="normal")
+    fig.update_xaxes(title_text="% of the true class", range=[0, 100], ticksuffix="%", showgrid=True,
+                     gridcolor=t["grid"])
+    fig.update_yaxes(title_text="True quality class", type="category", autorange="reversed", showgrid=False)
     return fig

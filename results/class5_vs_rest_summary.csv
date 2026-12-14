@@ -1,0 +1,2 @@
+roc_auc,accuracy,class5_precision,class5_recall,class5_f1,threshold,n_splits,seed
+0.7150,0.6743,0.5902,0.7373,0.6556,0.5000,5,42

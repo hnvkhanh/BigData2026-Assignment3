@@ -24,7 +24,17 @@ cd data && unzip -o *.zip && rm *.zip
 - Train has classes 3-8: 3: 87, 4: 459, 5: 6307, 6: 6059, 7: 1884, 8: 204. There are no missing values.
 - The data is synthetic, generated from the red-wine part of UCI Wine Quality. Alcohol is by far the strongest
   single signal (Spearman 0.39). In the original data volatile acidity is strongly correlated with quality,
-  but here its correlation is about 0.
+  but here its correlation is about 0. The official UCI red-wine CSV is downloaded to
+  `data/uci_original/winequality-red.csv` for comparison only; it is not included in competition model training.
+
+Compare the original and competition data (writes descriptive CSVs under `results/`). `data/` is gitignored, so
+download the UCI archive first:
+
+```bash
+curl -L -o data/uci-wine-quality.zip https://archive.ics.uci.edu/static/public/186/wine+quality.zip
+unzip -o data/uci-wine-quality.zip -d data/uci_original
+.venv/Scripts/python src/compare_original_data.py
+```
 
 ## Layout
 
@@ -40,9 +50,17 @@ src/explain_ebm.py  EBM shape functions vs LightGBM SHAP -> figures/ebm[_band]/,
 src/score_drivers.py which features the QWK score depends on (LightGBM refits, nested CV) -> results/score_*.csv/json
 src/two_stage.py    E14: other 10 features first, then alcohol (stacked) vs an additive LightGBM -> results/two_stage*.csv
 src/research_questions.py  E15: importance agreement, alcohol plateau, acidity x sugar interaction -> results/rq_*.csv
+src/alcohol_interactions.py E21: focused alcohol x pH / citric-acid tests -> results/alcohol_interactions*.csv
+src/compare_original_data.py Compare the original UCI red-wine data with competition train/test -> results/original_vs_competition*.csv
 src/class_analysis.py      E16: per-class profiles, adjacent-class boundary models, one-vs-rest -> results/class_*.csv
+src/class5_vs_rest.py      E25: binary class-5-vs-rest LightGBM with an out-of-fold class-distribution table
+src/single_tree_regressor.py E26: one tuned DecisionTreeRegressor vs LightGBM, with QWK thresholds -> results/single_tree_regressor_*.csv, submissions/single_tree.csv
 src/imbalance.py           E17: class weights, SMOTE, balanced / ordinal classifiers vs lgbm_reg -> results/imbalance*.csv
 src/ordinal_losses.py      E18: CORAL, distance-aware NLL (SORD), EMD vs MSE / CE in one MLP -> results/ordinal_losses*.csv
+src/hierarchical.py        E19: alcohol-only group routing, then feature-based class decisions -> results/hierarchical*.csv
+src/hierarchical_sulfur.py E20: separate class 5 first, then route A/B with alcohol + total SO2 -> results/hierarchical_sulfur*.csv
+src/hierarchical_thresholds.py E23: shared regression score with global vs router-specific thresholds -> results/hierarchical_thresholds*.csv
+src/specialist_56.py       E24: refine six-class predictions with a class-5/6 specialist -> results/specialist_56*.csv
 dashboard/          Dash dashboard: app.py (layout, callbacks), eda.py + models.py (numbers), charts.py (figures),
                     findings.py (written interpretation), assets/
 figures/            SHAP plots, EBM shape functions, ontram GAM / hybrid / alcohol-effect plots
@@ -55,16 +73,24 @@ submissions/        generated CSVs (gitignored)
 
 ```bash
 .venv/Scripts/python src/score_drivers.py         # once, ~2 min: the model analysis the "Models" tab reads
+.venv/Scripts/python src/hierarchical.py          # E19: alcohol-routed hierarchy for the "Experiments" tab
+.venv/Scripts/python src/hierarchical_sulfur.py   # E20: add total sulfur dioxide to A/B routing
+.venv/Scripts/python src/alcohol_interactions.py  # E21: focused alcohol x pH / citric-acid comparisons
+.venv/Scripts/python src/hierarchical_thresholds.py # E23: replace branch classifiers with score thresholds
+.venv/Scripts/python src/specialist_56.py        # E24: specialist refines only first-stage 5/6 predictions
+.venv/Scripts/python src/class5_vs_rest.py       # E25: classify quality 5 vs all other qualities
+.venv/Scripts/python src/single_tree_regressor.py # E26: single regression tree with nested-CV LightGBM comparison
 .venv/Scripts/python dashboard/app.py             # http://127.0.0.1:8050 (--port, --debug)
 ```
 
 Nine tabs: written findings (the interpretation, with every number computed live), overview (class balance,
 correlation with quality, summary statistics), a single-feature explorer (train vs test distribution, mean quality
 and class mix across the range), correlations (matrix and a 2-D mean-quality grid), the alcohol step effect, data
-quality / train-vs-test drift, a **By class** explorer (feature distributions and means by quality class), models
-(leaderboard, what the score depends on, and error analysis of out-of-fold predictions), and experiments (research
-questions, class imbalance, and ordinal loss functions). Every chart has a table view, and there is a light / dark
-switch. A tab can be opened from the URL, e.g. `/?tab=models&theme=dark`.
+quality / train-vs-test drift, a **By class** explorer (feature distributions and a raw-average heatmap by quality
+class), models (leaderboard, what the score depends on, and error analysis of out-of-fold predictions), and
+experiments E15-E26 (research questions, class imbalance, ordinal loss functions, alcohol-routed hierarchies, alcohol
+interactions, UCI vs competition data, router-specific cut points, a class-5/6 specialist, class 5 vs rest, and the
+single decision tree with its figure, leaf rules, confusion matrix and public-LB score). Every chart has a table view, and there is a light / dark switch. A tab can be opened from the URL, e.g. `/?tab=models&theme=dark`.
 
 ## Ensemble (following Buczak, Horn & Pauly, 2025)
 

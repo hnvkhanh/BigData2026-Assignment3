@@ -1,0 +1,3 @@
+model,qwk_mean,qwk_std,qwk_sd_over_folds_mean,qwk_sd_over_folds_std,accuracy_mean,accuracy_std,balanced_accuracy_mean,balanced_accuracy_std,macro_f1_mean,macro_f1_std,recall_3_mean,recall_3_std,recall_4_mean,recall_4_std,recall_5_mean,recall_5_std,recall_6_mean,recall_6_std,recall_7_mean,recall_7_std,recall_8_mean,recall_8_std,seeds
+hierarchical_sulfur,0.364121,0.000604,0.010097,0.000448,0.541911,0.000168,0.241800,0.000327,0.240185,0.000403,0.000000,0.000000,0.000000,0.000000,0.754083,0.000000,0.493426,0.000415,0.203291,0.002314,0.000000,0.000000,3
+single_clf,0.376281,0.000783,0.010982,0.000136,0.539844,0.000278,0.247586,0.000140,0.246116,0.000125,0.000000,0.000000,0.000000,0.000000,0.748903,0.000366,0.475821,0.001246,0.260793,0.002145,0.000000,0.000000,3

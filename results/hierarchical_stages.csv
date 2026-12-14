@@ -1,0 +1,14 @@
+stage,mean_value,sd_across_seeds
+router_accuracy,0.561844,0.000234
+router_recall_A,0.487661,0.001060
+router_recall_B,0.215837,0.004527
+router_recall_C,0.754083,0.000000
+a_3_vs_4_6_accuracy,0.986828,0.000000
+a_3_recall,0.000000,0.000000
+a_3_precision,0.000000,0.000000
+a_4_vs_6_accuracy,0.929580,0.000000
+a_4_recall,0.000000,0.000000
+a_6_recall,1.000000,0.000000
+b_7_vs_8_accuracy,0.902299,0.000000
+b_7_recall,1.000000,0.000000
+b_8_recall,0.000000,0.000000
