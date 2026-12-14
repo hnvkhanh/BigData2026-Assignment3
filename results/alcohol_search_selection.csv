@@ -1,0 +1,6 @@
+search,qwk_mean,qwk_sd,minus_e34_tree,minus_e34_tree_sd,folds_better_than_e34_tree,folds_worse,configs_chosen
+tree,0.418922,0.010765,0.001737,0.004205,10.000000,3.000000,"depth=3, leaf=100 (2); depth=3, leaf=25 (2); depth=4, leaf=10 (1); max_leaves=7, leaf=100 (1); max_leaves=6, leaf=400 (1); depth=3, leaf=200 (1); depth=3, leaf=50 (1); depth=4, leaf=100 (1); depth=6, leaf=100 (1); depth=8, leaf=25 (1); depth=4, leaf=1 (1); max_leaves=10, leaf=100 (1); max_leaves=6, leaf=25 (1)"
+isotonic,0.420846,0.010684,0.003660,0.002854,12.000000,1.000000,"bin=None, cap=12.65 (4); bin=0.25, cap=12.65 (4); bin=0.2, cap=12.65 (3); bin=0.1, cap=12.65 (2); bin=0.1, cap=12.5 (1); bin=0.2, cap=12.5 (1)"
+tree or isotonic,0.419673,0.011209,0.002488,0.004507,10.000000,3.000000,"bin=None, cap=12.65 (3); bin=0.25, cap=12.65 (3); depth=3, leaf=100 (2); depth=3, leaf=25 (2); bin=0.2, cap=12.65 (2); depth=4, leaf=10 (1); max_leaves=10, leaf=100 (1); max_leaves=6, leaf=25 (1)"
+"fixed: E34 tree (depth=3, leaf=100)",0.417185,0.009496,0.000000,,,,
+fixed: E36 isotonic,0.416494,0.009239,-0.000691,,,,

@@ -9,9 +9,9 @@ of it. Add new experiments at the bottom of section 4 and new rows to the submis
 | | |
 |---|---|
 | Best nested-CV QWK | 0.4215: LightGBM regression (`single:lgbm_reg`), tied with `single:lgbm_sp`. CatBoost scores 0.4200 (E08). |
-| Best interpretable-by-design model | 0.4168: proportional-odds CLM + alcohol steps (`clm_steps`, E11-E12), 14 coefficients. It is 0.0047 +/- 0.0029 below `lgbm_reg` (behind on 5/5 folds). |
-| Best public LB | 0.4446: `ens_nnls.csv` (linear stacking ensemble) |
-| Planned final picks | `ens_single_lgbm_reg.csv` (primary, explainable with TreeSHAP) + `ens_nnls.csv` (hedge). Glass-box option: `ens_single_clm_steps_alcohol.csv` (not yet submitted). |
+| Best interpretable-by-design model | 0.4183: an 8-leaf depth-3 tree on alcohol only (E34), five rules. It ties `lgbm_reg` on the same folds (0.4178 in that protocol). The CLM + alcohol steps (`clm_steps`, E11-E12, 14 coefficients) scores 0.4168. |
+| Best public LB | 0.4459: `alcohol_tree.csv` (S5, alcohol-only tree), level with `ens_nnls.csv` (0.4446) within noise |
+| Planned final picks | `alcohol_tree.csv` (S5: glass box, five rules, best public LB) + `ens_single_lgbm_reg.csv` (S3: best nested CV, exact TreeSHAP). `ens_nnls.csv` (S2) is the alternative hedge. |
 | Noise level | about +/-0.009 QWK between CV folds, and probably +/-0.01-0.015 on the public LB. Gaps under 0.005 are noise. |
 
 ## 2. Evaluation protocol
@@ -32,17 +32,19 @@ of it. Add new experiments at the bottom of section 4 and new rows to the submis
 | # | date | file | method | CV QWK | public LB | notes |
 |---|---|---|---|---|---|---|
 | S1 | 2026-11-30 | `ebm.csv` | EBM regression (`train.py`, E01) | 0.415 (OOF, optimistic) | 0.4363 | old threshold fitter |
-| S2 | 2026-11-30 | `ens_nnls.csv` | NNLS stacking over 9 base models (E06) | 0.4207 +/- 0.009 | **0.4446** | weights: lgbm_clf .139, lgbm_reg .135, rf_clf .038, ebm .034 (on z-scored scores) |
-| S3 | 2026-11-30 | `ens_single_lgbm_reg.csv` | LightGBM regression, regularised (E06) | **0.4215** +/- 0.009 | 0.4409 | primary final candidate |
+| S2 | 2026-11-30 | `ens_nnls.csv` | NNLS stacking over 9 base models (E06) | 0.4207 +/- 0.009 | 0.4446 | alternative hedge; weights: lgbm_clf .139, lgbm_reg .135, rf_clf .038, ebm .034 (on z-scored scores) |
+| S3 | 2026-11-30 | `ens_single_lgbm_reg.csv` | LightGBM regression, regularised (E06) | **0.4215** +/- 0.009 | 0.4409 | final pick (best nested CV, exact TreeSHAP) |
 | S4 | 2026-12-14 | `single_tree.csv` | single depth-3 regression tree, 8 leaves (E26) | 0.4057 +/- 0.023 | 0.4414 | glass-box reference; LB tie with S3 is within noise |
+| S5 | 2026-12-14 | `alcohol_tree.csv` | depth-3 regression tree on alcohol only, 8 leaves (E34) | 0.4183 +/- 0.009 (E34 protocol) | **0.4459** | final pick (glass box); 379 test wines predicted 8 from one leaf |
+| S6 | 2026-12-14 | `ens_single_ontram_hybrid_steps_alcohol.csv` | ONTRAM hybrid + alcohol steps: shape network for alcohol, linear terms for the rest (E12) | 0.4165 +/- 0.009 | 0.4375 | logged late (submitted with E12, before S5); within LB noise of S3 |
 
 Generated but not submitted: `ens_single_lgbm_sp.csv` (0.4215), `ens_hill.csv` (0.4208), `ens_tutz.csv`
 (0.4173), and the E01 baselines `lgbm.csv` and `ridge.csv`. E08 added `ens_single_cat_reg.csv` (0.4200),
 `ens_avg_with_cat.csv` (0.4210) and `ens_nnls_with_cat.csv` (0.4186). The last one predicts only 29 wines as
 class 8, so its cut points look unstable; do not submit it. E32 added `residual_lgbm.csv`, which in effect is the
 alcohol-only model (lambda 0.1 on all OOF rows; it changes no class). E33 added `ens_split_nnls.csv` (0.4164; it
-predicts no class 8). E34-E36 added `alcohol_tree.csv` (0.4183), `alcohol_linear.csv` (degree 3, 0.4171) and
-`alcohol_isotonic.csv` (0.4168). E37 added `feature_trees.csv` (0.4174).
+predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 added `alcohol_linear.csv`
+(degree 3, 0.4171) and `alcohol_isotonic.csv` (0.4168). E37 added `feature_trees.csv` (0.4174).
 
 > The E08 run briefly overwrote the submitted `ens_nnls.csv`. It was regenerated from the same 9 models
 > (deterministic; the class counts and weights match S2 exactly). `ensemble.py` now refuses to overwrite an
@@ -427,7 +429,7 @@ predicts no class 8). E34-E36 added `alcohol_tree.csv` (0.4183), `alcohol_linear
   network takes over part of each jump, so their step coefficients are smaller (0.66 / 1.00 / 0.78 for the
   hybrid) and vary more across seeds (sd up to 0.19). Their total alcohol curve is the same as the CLM's. That
   is why the CLM, where the split is unique, is the one to report.
-- **Submission:** `ens_single_ontram_hybrid_steps_alcohol.csv`. **Public LB (2026-12-14): 0.4375**, below
+- **Submission (S6):** `ens_single_ontram_hybrid_steps_alcohol.csv`. **Public LB (2026-12-14): 0.4375**, below
   `lgbm_reg` (0.4409) and `ens_nnls` (0.4446) but within the +/-0.01-0.015 public LB noise of both.
 - **Takeaway:** the paper's trade-off resolves cleanly on this data. Flexibility is only needed for alcohol, and
   once alcohol is given its step structure, even that can be a linear model. The CLM + steps is the simplest
@@ -1276,6 +1278,10 @@ predicts no class 8). E34-E36 added `alcohol_tree.csv` (0.4183), `alcohol_linear
 
   The main splits fall at the whole numbers. The extra splits (9.85, 10.75, 11.15) separate leaves whose means differ
   by less than 0.05 and the same class. The 12.65 split is the dip above about 12.7% (E15).
+- **Public LB (S5, 2026-12-14):** `alcohol_tree.csv` scored **0.4459**, the best public score so far: +0.0013
+  over `ens_nnls` (0.4446) and +0.005 over `lgbm_reg` (0.4409). Both gaps are inside the +/-0.01-0.015 public-LB
+  noise. It shows the five-rule tree is not worse than LightGBM or the ensemble on unseen wines; it does not show
+  it is better.
 - **Weak spots:** no class 3 or 4 is ever predicted. Of the 6,059 class-6 wines, 1,858 are predicted 6 and 2,804
   are predicted 5. The class-8 leaf (mean 6.51) sits just above the 7|8 cut point (6.45): it predicts 8 for 379 test
   wines but gets only 16 of 204 class-8 wines right in CV. `submissions/alcohol_tree.csv` has not been submitted.
@@ -1400,6 +1406,48 @@ predicts no class 8). E34-E36 added `alcohol_tree.csv` (0.4183), `alcohol_linear
   decides 7 vs 8 for about 560 top-band wines. It does not reach LightGBM. That model's extra 0.004 comes from many
   small adjustments across hundreds of trees, which a few splits on summarised scores cannot reproduce.
 
+### E38: configuration search for the alcohol-only tree and isotonic regression (2026-12-14)
+- **Goal:** check whether the E34 tree (depth 3, min leaf 100) and the E36 isotonic fit are the best settings of
+  their families, or whether a different size, or an isotonic fit that may drop at the top, does better.
+- **Setup:** `src/alcohol_search.py`. The E34 protocol (cut points on 4-fold inner OOF scores), but the outer CV is
+  repeated with seeds 2026-2028, giving 15 folds.
+  - **Tree, 104 settings:** depth 1-8 or unlimited x min leaf 1-800; max leaf nodes 3-24 x min leaf 25/100/400;
+    cost-complexity pruning (alpha 1e-4 to 2e-3) x min leaf 1/50.
+  - **Isotonic, 24 settings:** alcohol floored to a grid (none, 0.1, 0.2, 0.25, 0.5, 1.0) x a cap (none, 12.5, 12.65,
+    13.0). With a cap, the isotonic fit uses wines up to the cap, and wines above it get their training mean. This
+    lets the prediction fall above the cap, which plain isotonic regression cannot do.
+  - **Scored two ways:** each setting's mean over the 15 folds, and nested selection, where every outer fold picks
+    the setting with the best inner QWK. Only the nested score is an honest estimate.
+- **Results** (`results/alcohol_search_{configs,folds,selection}.csv`, `figures/alcohol_search.png`):
+
+  | model | QWK (15 folds) | vs E34 tree | folds better / worse |
+  |---|---:|---:|---|
+  | best fixed tree (depth 3, min leaf 1 or 100) | 0.4172 | 0.0000 | |
+  | E34 tree (depth 3, min leaf 100) | 0.4172 +/- 0.009 | | |
+  | E36 isotonic (raw, no cap) | 0.4165 | -0.0007 | |
+  | best fixed isotonic (floor 0.2, cap 12.65) | 0.4189 | +0.0018 | 10 / 5 |
+  | nested: tree | 0.4189 +/- 0.011 | +0.0017 +/- 0.004 | 10 / 3 |
+  | **nested: isotonic** | **0.4208 +/- 0.011** | **+0.0037 +/- 0.003** | **12 / 1** |
+  | nested: tree or isotonic | 0.4197 | +0.0025 | 10 / 3 |
+
+  - **Trees:** depth 3 is best; with min leaf 1 to 200, the depth-3 trees are the top 7 settings
+    (0.4168-0.4172). Deeper trees fall to 0.413-0.416, and depth 1-2 or very large leaves to 0.36-0.413. The nested
+    tree search picked 13 different settings across the 15 folds, so its +0.0017 is within noise.
+  - **Isotonic:** the 12.65 cap adds about 0.0015-0.0025 at every floor grid. Coarse grids hurt: whole-number bins
+    lose about 0.003, and 0.5 bins without a cap lose 0.010, because they blur the jump at 9.95-10.0%. Nested
+    selection picked a 12.65 cap on 13 folds and 12.5 on 2.
+  - **Caveats:** the 12.65 cap value comes from the E34 tree, which was fitted on all of train, so the search is not
+    fully blind to it. The nested isotonic score is also above every fixed setting's mean, which points to some luck
+    in which setting each fold picked. A fair estimate of the gain is about +0.002.
+  - **Settings chosen on all of train** (5-fold OOF, seed 42): the tree with max 5 leaves and min leaf 100, and
+    isotonic on whole-number bins with the 12.65 cap. Both score 0.4214 OOF (optimistic) and give the same rule as
+    E34: below 10% -> 5, 10-11% -> 6, 11-12% -> 7, 12-12.65% -> 8, above 12.65% -> 7.
+  - `submissions/alcohol_tree_best.csv` and `submissions/alcohol_isotonic_best.csv` are byte-identical to
+    `alcohol_tree.csv` (S5), so neither needs submitting.
+- **Takeaway:** the E34 tree was already the best tree. Isotonic regression catches up, and slightly passes it,
+  only when it may drop above 12.65%. Both searches land on the same five rules as S5, which shows that the
+  submitted rule was not a lucky pick of settings.
+
 ## 5. Key findings so far
 
 1. **The noise ceiling is low.** Every reasonable model or ensemble scores 0.417-0.4215 in nested CV.
@@ -1506,6 +1554,10 @@ predicts no class 8). E34-E36 added `alcohol_tree.csv` (0.4183), `alcohol_linear
 35. **Stacking one tree per feature under a final tree adds nothing** (E37). The final tree spends 99% of its error
     reduction on the alcohol score; its only class-changing split on another feature is pH, which decides 7 vs 8 at
     12-12.65% alcohol. It scores 0.4174, +0.0006 over the alcohol tree and below `lgbm_reg` on 5/5 folds.
+36. **The five-rule alcohol tree is the best setting found** (E38). Among 104 tree settings, depth 3 ties for best
+    (0.4172 over 15 folds). Isotonic regression gains only when it may drop above 12.65% (nested 0.4208, +0.0037 on
+    12/15 folds, about +0.002 after allowing for luck). The tree and isotonic settings chosen on all of train both
+    reproduce S5 exactly.
 
 ## 6. Next experiments / TODO
 
@@ -1521,8 +1573,10 @@ predicts no class 8). E34-E36 added `alcohol_tree.csv` (0.4183), `alcohol_linear
 - [x] Compare a single tuned decision-tree regressor with LightGBM and visualize the final tree (E26).
 - [ ] A less restrictive intercept, e.g. cut points that depend on alcohol band only (non-proportional odds for
       alcohol). E09 found evidence against proportional odds; check whether it is all in alcohol.
-- [ ] Decide whether to submit `ens_single_clm_steps_alcohol.csv` as a glass-box final pick (it predicts no
-      class 8; see E11).
+- [x] Choose a glass-box final pick: the alcohol tree (`alcohol_tree.csv`, S5; E34) replaces the CLM + steps
+      (`ens_single_clm_steps_alcohol.csv`), which scores lower and predicts no class 8.
+- [ ] Select the two final submissions on Kaggle before 2026-12-22 15:55 UTC: `alcohol_tree.csv` (S5) and
+      `ens_single_lgbm_reg.csv` (S3).
 - [x] Compare original UCI red-wine data with competition data (E22); the files are not combined.
 - [ ] Check whether course rules allow adding the original UCI data to training; E22 was comparison only.
 - [ ] Seed-bag `lgbm_reg` (3-5 seeds) to reduce variance.
