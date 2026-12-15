@@ -886,7 +886,7 @@ def seed_strip(runs, cat, value, t, xtitle, ref=None, ref_label=None):
 
 
 def paired_dots(df, label, a, b, names, t, xtitle, ref=None, height=None):
-    """Dumbbell: two values per row joined by a line (E22 UCI vs competition, E26 tree vs LightGBM per fold)."""
+    """Dumbbell: two values per row joined by a line (E26 tree vs LightGBM per fold)."""
     rows = list(df[label])
     fig = go.Figure()
     for i, r in enumerate(df.itertuples(index=False)):

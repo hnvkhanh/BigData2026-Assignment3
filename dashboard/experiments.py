@@ -7,7 +7,6 @@
     E19  src/hierarchical.py        results/hierarchical*.csv      alcohol routing with feature-based class decisions
     E20  src/hierarchical_sulfur.py results/hierarchical_sulfur*.csv alcohol + total SO2 group routing
     E21  src/alcohol_interactions.py results/alcohol_interactions*.csv alcohol x pH / citric acid interactions
-    E22  src/compare_original_data.py results/original_vs_competition_*.csv UCI red wine vs competition data
     E23  src/hierarchical_thresholds.py results/hierarchical_thresholds*.csv routers + group-specific cut points
     E24  src/specialist_56.py       results/specialist_56*.csv     class-5/6 specialist after the six-class model
     E25  src/class5_vs_rest.py      results/class5_vs_rest*.csv    binary class 5 vs the rest
@@ -34,9 +33,6 @@ FILES = {
     "hierarchical_sulfur": ["hierarchical_sulfur_summary.csv", "hierarchical_sulfur_recall.csv",
                             "hierarchical_sulfur_stages.csv"],
     "interactions": ["alcohol_interactions.csv", "alcohol_interactions_summary.csv"],
-    "uci": ["original_vs_competition_summary.csv", "original_vs_competition_quality.csv",
-            "original_vs_competition_features.csv", "original_vs_competition_quality_correlations.csv",
-            "original_vs_competition_feature_correlations.csv"],
     "thresholds": ["hierarchical_thresholds.csv", "hierarchical_thresholds_summary.csv"],
     "specialist": ["specialist_56.csv", "specialist_56_summary.csv"],
     "class5": ["class5_vs_rest.csv", "class5_vs_rest_summary.csv"],
@@ -51,7 +47,7 @@ FILES = {
 SCRIPTS = {"classes": "src/class_analysis.py", "rq": "src/research_questions.py", "imbalance": "src/imbalance.py",
            "losses": "src/ordinal_losses.py", "hierarchical": "src/hierarchical.py",
            "hierarchical_sulfur": "src/hierarchical_sulfur.py", "interactions": "src/alcohol_interactions.py",
-           "uci": "src/compare_original_data.py", "thresholds": "src/hierarchical_thresholds.py",
+           "thresholds": "src/hierarchical_thresholds.py",
            "specialist": "src/specialist_56.py", "class5": "src/class5_vs_rest.py",
            "tree": "src/single_tree_regressor.py", "face": "src/mlp_face.py (TF 2.10 env, see its docstring)",
            "noalc": "src/mlp_no_alcohol.py (TF 2.10 env, see its docstring)"}

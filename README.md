@@ -23,18 +23,7 @@ cd data && unzip -o *.zip && rm *.zip
 - The submission header is **`id,quality`** (lowercase `id`).
 - Train has classes 3-8: 3: 87, 4: 459, 5: 6307, 6: 6059, 7: 1884, 8: 204. There are no missing values.
 - The data is synthetic, generated from the red-wine part of UCI Wine Quality. Alcohol is by far the strongest
-  single signal (Spearman 0.39). In the original data volatile acidity is strongly correlated with quality,
-  but here its correlation is about 0. The official UCI red-wine CSV is downloaded to
-  `data/uci_original/winequality-red.csv` for comparison only; it is not included in competition model training.
-
-Compare the original and competition data (writes descriptive CSVs under `results/`). `data/` is gitignored, so
-download the UCI archive first:
-
-```bash
-curl -L -o data/uci-wine-quality.zip https://archive.ics.uci.edu/static/public/186/wine+quality.zip
-unzip -o data/uci-wine-quality.zip -d data/uci_original
-.venv/Scripts/python src/compare_original_data.py
-```
+  single signal (Spearman 0.39); volatile acidity's correlation with quality is about 0.
 
 ## Layout
 
@@ -51,7 +40,6 @@ src/score_drivers.py which features the QWK score depends on (LightGBM refits, n
 src/two_stage.py    E14: other 10 features first, then alcohol (stacked) vs an additive LightGBM -> results/two_stage*.csv
 src/research_questions.py  E15: importance agreement, alcohol plateau, acidity x sugar interaction -> results/rq_*.csv
 src/alcohol_interactions.py E21: focused alcohol x pH / citric-acid tests -> results/alcohol_interactions*.csv
-src/compare_original_data.py Compare the original UCI red-wine data with competition train/test -> results/original_vs_competition*.csv
 src/class_analysis.py      E16: per-class profiles, adjacent-class boundary models, one-vs-rest -> results/class_*.csv
 src/class5_vs_rest.py      E25: binary class-5-vs-rest LightGBM with an out-of-fold class-distribution table
 src/single_tree_regressor.py E26: one tuned DecisionTreeRegressor vs LightGBM, with QWK thresholds -> results/single_tree_regressor_*.csv, submissions/single_tree.csv
@@ -113,7 +101,7 @@ and class mix across the range), correlations (matrix and a 2-D mean-quality gri
 quality / train-vs-test drift, a **By class** explorer (feature distributions and a raw-average heatmap by quality
 class), models (leaderboard, what the score depends on, and error analysis of out-of-fold predictions), and
 experiments E15-E28 (research questions, class imbalance, ordinal loss functions, alcohol-routed hierarchies, alcohol
-interactions, UCI vs competition data, router-specific cut points, a class-5/6 specialist, class 5 vs rest, and the
+interactions, router-specific cut points, a class-5/6 specialist, class 5 vs rest, and the
 single decision tree with its figure, leaf rules, confusion matrix and public-LB score, FACE on an MLP, and the same MLP without alcohol). Every chart has a table view, and there is a light / dark switch. A tab can be opened from the URL, e.g. `/?tab=models&theme=dark`.
 
 ## Ensemble (following Buczak, Horn & Pauly, 2025)

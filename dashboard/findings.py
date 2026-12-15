@@ -46,9 +46,7 @@ def data_findings():
 - Spearman correlation with quality: alcohol **{rho['alcohol']:+.2f}**; every other feature is within
   ±{others.max():.2f} (the next is {others.idxmax()}, {rho[others.idxmax()]:+.3f}). With 15,000 wines anything
   beyond ±0.016 is statistically real, but only alcohol matters in practice.
-- Volatile acidity has no link to quality here ({rho['volatile acidity']:+.3f}). In the original UCI red-wine data it
-  is the second-strongest predictor (about −0.39). The synthetic generator did not keep that relationship, so domain
-  knowledge from the original data does not carry over.
+- Volatile acidity has no link to quality here ({rho['volatile acidity']:+.3f}).
 
 ### 3. Alcohol works in steps, not a slope
 - Mean quality jumps by **{', '.join(f'+{v:.2f}' for v in whole['jump'])}** at
@@ -64,12 +62,12 @@ def data_findings():
   ({cs.loc[3, 'median']:.1f}% and {cs.loc[4, 'median']:.1f}%) than class 5 ({cs.loc[5, 'median']:.1f}%), and the share
   of wines rated 4 or lower barely changes across bands ({', '.join(_pct(v, 1) for v in main['share_4minus'])}).
 
-### 4. Most of the original chemistry is gone
+### 4. Most expected chemistry is weak
 - Some pairs still move together as chemistry says: free and total SO₂ ({m.loc['free sulfur dioxide', 'total sulfur dioxide']:+.2f},
   total includes free), volatile and citric acid ({m.loc['volatile acidity', 'citric acid']:+.2f}), fixed and citric acid
   ({m.loc['fixed acidity', 'citric acid']:+.2f}), more acid with lower pH ({m.loc['citric acid', 'pH']:+.2f}).
-- Other expected relationships are weak: fixed acidity vs density is only {m.loc['fixed acidity', 'density']:+.2f}
-  (about 0.67 in the original data). **Alcohol is almost unrelated to every other feature** (largest |ρ|
+- Other expected relationships are weak: fixed acidity vs density is only {m.loc['fixed acidity', 'density']:+.2f}.
+  **Alcohol is almost unrelated to every other feature** (largest |ρ|
   {alc_other:.2f}), so its effect adds onto the others cleanly.
 
 ### 5. Clean data with skewed features
@@ -165,9 +163,7 @@ def model_findings():
    ({clm:.4f}) is the clearest explanation of the data, {seed_mean - clm:.4f} below LightGBM's average over seeds.
 3. **The step pattern is a property of this dataset**, an artifact of the synthetic generator, not wine chemistry.
    Say so in the report.
-4. **Be careful with outside data.** The original UCI data has different relationships (volatile acidity, density);
-   adding it could teach patterns that do not hold here. Test it with CV first.
-5. **Trust CV over the public leaderboard** when picking final submissions: train and test are statistically the
+4. **Trust CV over the public leaderboard** when picking final submissions: train and test are statistically the
    same, and differences under about 0.004 are noise.
 """
 

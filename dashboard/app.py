@@ -9,7 +9,7 @@ A tab and theme can be opened from the URL: http://127.0.0.1:8050/?tab=models&th
 Tabs: written findings, overview, a single-feature explorer, correlations, the alcohol step effect, data quality /
 train-vs-test drift, each feature by quality class (with the E16 class analysis), the models (leaderboard, what the
 score depends on, error analysis), and the experiments E15-E28 (research questions, class imbalance, ordinal losses,
-alcohol-routed hierarchies, alcohol interactions, UCI vs competition data, router cut points, a class-5/6
+alcohol-routed hierarchies, alcohol interactions, router cut points, a class-5/6
 specialist, class 5 vs rest, a single decision tree, and a Keras MLP explained with FACE). Every chart has a "Table view" with the numbers behind it.
 The model and experiment tabs read results/ written by src/score_drivers.py and the experiment scripts listed in
 dashboard/experiments.py.
@@ -601,7 +601,7 @@ def experiments_layout():
     else:
         kids.append(html.Div(missing("hierarchical_sulfur"), className="grid"))
 
-    for part, build in (("interactions", e21_section), ("uci", e22_section), ("thresholds", e23_section),
+    for part, build in (("interactions", e21_section), ("thresholds", e23_section),
                         ("specialist", e24_section), ("class5", e25_section), ("tree", e26_section),
                         ("face", e27_section), ("noalc", e28_section)):
         kids += build() if X.available(part) else [html.Div(missing(part), className="grid")]
@@ -722,53 +722,6 @@ def e21_section():
                  "control' allows the same interaction with the partner's pair-copy permuted, so it keeps the extra "
                  f"column but not the chemistry. Every effect is smaller than the {noise:.4f} gap between the two "
                  "additive baselines.", "g-e21", "t-e21", wide=True),
-        ]),
-    ]
-
-
-def e22_section():
-    summ = X.read("original_vs_competition_summary.csv").set_index("dataset")
-    q = X.read("original_vs_competition_quality.csv")
-    f = X.read("original_vs_competition_features.csv")
-    rho = X.read("original_vs_competition_quality_correlations.csv").set_index("feature")
-    fc = X.read("original_vs_competition_feature_correlations.csv")
-    share_gap = (q["competition_train_share"] - q["uci_red_share"]).abs().max()
-    va = rho.loc["volatile acidity"]
-    quality_table = q.assign(
-        uci=[f"{c:,} ({s:.2%})" for c, s in zip(q["uci_red_count"], q["uci_red_share"])],
-        comp=[f"{c:,} ({s:.2%})" for c, s in zip(q["competition_train_count"], q["competition_train_share"])],
-    )[["quality", "uci", "comp"]].rename(columns={"uci": "UCI red", "comp": "competition train"})
-    pairs = fc.head(8).assign(pair=lambda d: d["feature_a"] + " – " + d["feature_b"])[
-        ["pair", "uci_pearson", "competition_pearson", "competition_minus_uci"]].rename(columns={
-            "uci_pearson": "UCI r", "competition_pearson": "competition r", "competition_minus_uci": "change"})
-    return [
-        html.H2("E22: original UCI red wine vs competition data (src/compare_original_data.py)",
-                className="section"),
-        html.Div(className="kpi-row", children=[
-            tile("Rows", f"{summ.loc['Competition train', 'rows']:,} vs {summ.loc['UCI red', 'rows']:,}",
-                 "competition train vs UCI red"),
-            tile("Exact UCI rows reused",
-                 f"{summ.loc['Competition train', 'exact_unique_feature_vectors_shared_with_uci']:,}",
-                 "11-feature vectors shared with UCI"),
-            tile("Largest class-share gap", f"{100 * share_gap:.2f} pp", "the quality balance is nearly identical"),
-            tile("Volatile acidity vs quality", f"{va['uci_spearman_with_quality']:+.2f} → "
-                 f"{va['competition_spearman_with_quality']:+.2f}", "Spearman, UCI → competition"),
-            tile("Train vs test, largest KS", f"{f['competition_train_test_ks_statistic'].max():.3f}",
-                 "competition train and test match"),
-        ]),
-        html.Div(className="grid", children=[
-            card("The synthetic data kept alcohol's link to quality and lost most of the others",
-                 "Spearman correlation of each feature with quality, UCI red wine vs competition train.",
-                 "g-e22-rho", "t-e22-rho"),
-            card("Competition features are narrower than UCI, but less so once the tails are ignored",
-                 "Competition train spread as a ratio of the UCI spread (1 = same). The SD ratio is pulled down by "
-                 "UCI's outlying values (chlorides, residual sugar); the interquartile-range ratio ignores the tails.",
-                 "g-e22-spread", "t-e22-spread"),
-            card("The quality classes have almost the same shares", "Wines per class (share of the dataset).",
-                 body=table_view(quality_table)),
-            card("Feature–feature correlations also weakened",
-                 "The 8 feature pairs whose Pearson correlation changed most.",
-                 body=table_view(pairs, {"UCI r": "+.3f", "competition r": "+.3f", "change": "+.3f"})),
         ]),
     ]
 
@@ -1377,34 +1330,6 @@ if X.available("interactions"):
                 table_view(table.rename(columns={"mean_qwk": "nested-CV QWK", "vs_additive": "vs additive",
                                                  "sd": "SD across seeds", "seeds_better": "seeds better"}),
                            {"nested-CV QWK": ".4f", "vs additive": "+.4f", "SD across seeds": ".4f"}))
-
-
-if X.available("uci"):
-    @app.callback(Output("g-e22-rho", "figure"), Output("t-e22-rho", "children"),
-                  Output("g-e22-spread", "figure"), Output("t-e22-spread", "children"), Input("theme", "value"))
-    def update_e22(theme):
-        t = charts.THEMES[theme]
-        rho = X.read("original_vs_competition_quality_correlations.csv").sort_values(
-            "uci_spearman_with_quality", key=abs, ascending=False)
-        f = X.read("original_vs_competition_features.csv").sort_values("train_iqr_ratio_to_uci")
-        t_rho = table_view(rho[["feature", "uci_spearman_with_quality", "competition_spearman_with_quality",
-                                "competition_minus_uci"]].rename(columns={
-            "uci_spearman_with_quality": "UCI ρ", "competition_spearman_with_quality": "competition ρ",
-            "competition_minus_uci": "change"}), {"UCI ρ": "+.3f", "competition ρ": "+.3f", "change": "+.3f"})
-        t_spread = table_view(f[["feature", "uci_sd", "competition_train_sd", "train_sd_ratio_to_uci",
-                                 "train_iqr_ratio_to_uci", "train_mean_shift_in_uci_sd"]].rename(columns={
-            "uci_sd": "UCI SD", "competition_train_sd": "competition SD", "train_sd_ratio_to_uci": "SD ratio",
-            "train_iqr_ratio_to_uci": "IQR ratio", "train_mean_shift_in_uci_sd": "mean shift (UCI SDs)"}),
-            {"UCI SD": ".4g", "competition SD": ".4g", "SD ratio": ".2f", "IQR ratio": ".2f",
-             "mean shift (UCI SDs)": "+.2f"})
-        return (charts.paired_dots(rho, "feature", "uci_spearman_with_quality", "competition_spearman_with_quality",
-                                   ("UCI red wine", "Competition train"), t, "Spearman correlation with quality",
-                                   ref=0),
-                t_rho,
-                charts.paired_dots(f, "feature", "train_sd_ratio_to_uci", "train_iqr_ratio_to_uci",
-                                   ("SD ratio", "IQR ratio (ignores tails)"), t,
-                                   "Competition spread ÷ UCI spread", ref=1),
-                t_spread)
 
 
 if X.available("thresholds"):

@@ -56,7 +56,7 @@ predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 add
 ## 4. Experiments
 
 Kept in full: the experiments behind the final picks (E06, E34, E38, E52), the explainability story (E08, E10,
-E13, E15), the data comparison (E22) and the latest analysis (E51, E53). The rest are indexed at the end of this
+E13, E15) and the latest analysis (E51, E53). The rest are indexed at the end of this
 section and archived.
 
 ### E06: regularised LightGBM + ensembles (current best) (2026-11-30)
@@ -134,7 +134,7 @@ section and archived.
   [11, 11.2). This is probably an artifact of the synthetic generator. It also helps explain why the linear
   CLM is the weakest model.
 - **Other effects:** total SO2 above about 40 lowers quality slightly. Sulphates around 0.7-0.9 raise it
-  slightly. Volatile acidity is close to irrelevant, unlike in the original UCI data.
+  slightly. Volatile acidity is close to irrelevant.
 - **Takeaway:** CatBoost matches LightGBM but does not beat it, and adds nothing to the ensembles. Its main
   value is a second, independent tree model that gives the same SHAP story, which makes the explanation
   more credible. Keep `lgbm_reg` as the primary submission.
@@ -279,52 +279,6 @@ section and archived.
 - **Why the question had a plausible "yes":** in real wine, perceived sweetness depends on the sugar-to-acid
   balance. These data do not support it: residual sugar is the weakest feature on most measures, and it carries
   no signal either alone or combined with any acid measure.
-
-### E22: original UCI red wine vs competition data (2026-12-14)
-- **Goal:** check how closely the competition's synthetic data preserves the source dataset's feature and target
-  distributions.
-- **Setup:** downloaded the official UCI archive to `data/uci-wine-quality.zip` and extracted
-  `data/uci_original/winequality-red.csv`. `src/compare_original_data.py` compares quality counts, missing and
-  duplicate rows, exact feature-vector overlap, feature distributions, Spearman feature-quality correlations,
-  and Pearson feature-feature correlations. It writes `results/original_vs_competition_*.csv`. The UCI data is
-  not mixed into model training.
-- **Dataset sizes and exact-row overlap:**
-
-  | dataset | rows | duplicate feature rows | unique feature vectors shared with UCI |
-  |---|---:|---:|---:|
-  | UCI red | 1,599 | 240 | 1,359 |
-  | Competition train | 15,000 | 0 | 0 |
-  | Competition test | 10,000 | 0 | 0 |
-
-  There are no missing feature values. The UCI duplicates are repeated full rows with the same quality label.
-- **The quality balance is remarkably close:**
-
-  | quality | UCI count (share) | competition train count (share) |
-  |---:|---:|---:|
-  | 3 | 10 (0.63%) | 87 (0.58%) |
-  | 4 | 53 (3.31%) | 459 (3.06%) |
-  | 5 | 681 (42.59%) | 6,307 (42.05%) |
-  | 6 | 638 (39.90%) | 6,059 (40.39%) |
-  | 7 | 199 (12.45%) | 1,884 (12.56%) |
-  | 8 | 18 (1.13%) | 204 (1.36%) |
-
-- **The inputs are not simple copies of the UCI rows.** No exact 11-feature vectors overlap. Feature means are
-  generally within 0.28 UCI standard deviations, but the competition feature spreads are narrower: its standard
-  deviation is only 0.30x the UCI value for chlorides, 0.38x for residual sugar, 0.64x for sulphates, and 0.73x
-  for total sulfur dioxide. Part of this comes from the UCI tails (outlying chlorides and residual sugar values):
-  on the interquartile range, which ignores the tails, the ratios are 0.55x for chlorides, 0.71x for residual sugar,
-  0.61x for sulphates and 0.70x for total sulfur dioxide. The competition data is still narrower on every feature
-  except citric acid (IQR ratio 1.00), but less extremely than the SDs suggest. The biggest distribution shifts
-  are in total sulfur dioxide, residual sugar, sulphates, free sulfur dioxide and chlorides. Competition train and
-  test feature distributions, by contrast, are very similar (largest univariate KS statistic 0.017).
-- **Feature-quality relationships are substantially changed.** Spearman correlations (UCI -> competition train):
-  volatile acidity -0.381 -> -0.002; sulphates 0.377 -> 0.061; citric acid 0.213 -> 0.013; alcohol 0.479 -> 0.391.
-  Important feature-feature relationships also weaken: fixed acidity-density Pearson r is 0.668 -> 0.232, and
-  density-alcohol is -0.496 -> -0.090.
-- **Takeaway:** the synthetic competition preserves the overall class proportions and alcohol's leading role, but
-  it changes feature variance and dependencies enough that conclusions from the UCI sample do not directly carry
-  over. The competition's volatile-acidity signal, for example, is effectively absent. Treat the two datasets as
-  different domains; these descriptive comparisons do not establish how the competition generator produced them.
 
 ### E34: a decision tree on alcohol alone (2026-12-14)
 - **Goal:** how much of the E26 single tree (all 11 features) and of LightGBM remains when the model sees only
@@ -721,9 +675,8 @@ side branches that did not change the picks; the E-numbers cited in this file an
    need `min_samples_leaf` of about 20-40.
 4. **The paper's conclusions hold here.** The CLM is the weakest model on wine, OSOA does not beat naive OF,
    and the Tutz joint ensemble is pulled down by its CLM member.
-5. **The data differs from the original.** Alcohol is the only strong signal (Spearman 0.39, about 68% of
-   SHAP importance). In the UCI data volatile acidity correlates strongly with quality; here its
-   correlation is about 0.
+5. **Alcohol is the only strong signal** (Spearman 0.39, about 68% of SHAP importance). Volatile acidity's
+   correlation with quality is about 0.
 6. **Alcohol acts as a step function at whole-number values** (E08, E11, E12). This is visible in the SHAP plots,
    the EBM shape and the raw means (+0.33 to +0.38 quality at 10, 11 and 12 %, nothing at the half-integers).
    Within a band, alcohol has no effect (CLM slope -0.06, CI includes 0).
@@ -774,81 +727,78 @@ side branches that did not change the picks; the E-numbers cited in this file an
     classes 3, 4 or 8.
 20. **Focused alcohol interactions do not improve QWK** (E21). The pH x alcohol and citric acid x alcohol models
     do not beat their matched additive baselines, despite small and inconsistent gains over shuffled controls.
-21. **The competition is a shifted synthetic dataset** (E22). Its class proportions match UCI red wine closely,
-    but it has narrower feature distributions and much weaker volatile-acidity, sulphates and citric-acid links
-    with quality; no exact UCI feature rows are reused.
-22. **Router-specific thresholds do not help** (E23). A shared regression score with E19/E20 group routing scores
+21. **Router-specific thresholds do not help** (E23). A shared regression score with E19/E20 group routing scores
     0.3752 / 0.3692, far below the same score with global thresholds (0.4193), and wins on no seed or outer fold.
-23. **A class-5/6 specialist gives only a small gain** (E24). It adds +0.00132 QWK to the six-class classifier,
+22. **A class-5/6 specialist gives only a small gain** (E24). It adds +0.00132 QWK to the six-class classifier,
     but changes 5/6 recall by less than half a percentage point and still never predicts classes 3, 4 or 8.
-24. **Class 5 is detectable but overlaps with other classes** (E25). The binary model has 73.7% class-5 recall
+23. **Class 5 is detectable but overlaps with other classes** (E25). The binary model has 73.7% class-5 recall
     and 59.0% precision at a 0.5 cutoff; it incorrectly labels 44.8% of class 6 and 49.2% of class 4 as class 5.
-25. **A single interpretable tree trades QWK for interpretability** (E26). It scores 0.4057 QWK versus 0.4178 for
+24. **A single interpretable tree trades QWK for interpretability** (E26). It scores 0.4057 QWK versus 0.4178 for
     LightGBM on paired nested-CV folds and wins 1 of 5. Its larger fold SD comes almost entirely from one bad fold
     (0.361 vs 0.409); on the other four folds it is within 0.008 of LightGBM.
-26. **FACE confirms the alcohol staircase exactly on a neural network** (E27). A 64-64 MLP scores 0.4146 (0.007
+25. **FACE confirms the alcohol staircase exactly on a neural network** (E27). A 64-64 MLP scores 0.4146 (0.007
     below `lgbm_reg`); FACE decomposes each prediction exactly and shows alcohol's contribution stepping at 10, 11
     and 12%, with the other ten features moving any prediction by about 0.03. The repository's 30-20-5 network
     scores only 0.3842 and dies on some seeds.
-27. **Without alcohol a neural network scores 0.12** (E28), below LightGBM without alcohol (0.15). FACE shows it
+26. **Without alcohol a neural network scores 0.12** (E28), below LightGBM without alcohol (0.15). FACE shows it
     rebuilding alcohol from total sulfur dioxide (26% of attribution, 3.4 times its E27 weight); its score still
     has a rank correlation of 0.24 with alcohol, which it never sees.
-28. **Constraining the MLP away from alcohol costs QWK** (E29). Alcohol dropout and a residual design keep the score
+27. **Constraining the MLP away from alcohol costs QWK** (E29). Alcohol dropout and a residual design keep the score
     (within 0.002 of E27). An attribution penalty and a capped alcohol branch cut alcohol's share to 22% and 9%,
     but lose 0.054 and 0.013 QWK, and the weight moves to the SO2 proxies.
-29. **A damped chemistry correction is the best MLP** (E30). f(alcohol) + lambda x g(other ten), with lambda chosen
+28. **A damped chemistry correction is the best MLP** (E30). f(alcohol) + lambda x g(other ten), with lambda chosen
     by nested CV (about 0.7), scores 0.4193, 0.002 below `lgbm_reg`. The correction changes the class of 1% of wines,
     and the full correction (lambda = 1) overfits (0.4131).
-30. **The correction's feature ranking is noise** (E31). Across 15 networks it is less stable than for networks
+29. **The correction's feature ranking is noise** (E31). Across 15 networks it is less stable than for networks
     trained on shuffled residuals, and attributions are only 1.03-1.26x the null. Only four directions are
     consistent: fixed acidity and free SO2 up, citric acid and total SO2 down.
-31. **A residual LightGBM does not beat the joint model** (E32). Alcohol-only LightGBM + a damped correction scores
+30. **A residual LightGBM does not beat the joint model** (E32). Alcohol-only LightGBM + a damped correction scores
     0.4174-0.4178, below `lgbm_reg` on 5/5 folds. Allowing interactions in the correction adds 0.0004.
-32. **Splitting LightGBM into alcohol-only and no-alcohol models does not help** (E33). The NNLS blend of the four
+31. **Splitting LightGBM into alcohol-only and no-alcohol models does not help** (E33). The NNLS blend of the four
     models (regressor and classifier, each fitted twice) scores 0.4164, below `lgbm_reg` on 5/5 folds. It keeps the
     alcohol-only classifier and a small no-alcohol correction. Its exact SHAP gives alcohol 81% of the importance.
-33. **A tree on alcohol alone ties LightGBM** (E34). Depth 3 and 8 leaves give 0.4183, against 0.4178 for
+32. **A tree on alcohol alone ties LightGBM** (E34). Depth 3 and 8 leaves give 0.4183, against 0.4178 for
     `lgbm_reg` on the same folds and 0.4057 for the E26 tree on all features (worse on 5/5 folds). Deeper trees only
     fit noise. The figure `figures/alcohol_quality.png` shows why: mean quality is flat within each whole-number
     band and jumps between them.
-34. **Shape doesn't matter for alcohol** (E35, E36). A straight line (0.4164; +0.36 quality per % alcohol),
+33. **Shape doesn't matter for alcohol** (E35, E36). A straight line (0.4164; +0.36 quality per % alcohol),
     polynomials (0.4152-0.4171) and isotonic regression (0.4168, identical to the tree on every fold) all land at
     0.416-0.417. With one feature, the QWK cut points at 10% and 11% decide everything. That is the alcohol-only
     ceiling, 0.004-0.005 below the best model.
-35. **Stacking one tree per feature under a final tree adds nothing** (E37). The final tree spends 99% of its error
+34. **Stacking one tree per feature under a final tree adds nothing** (E37). The final tree spends 99% of its error
     reduction on the alcohol score; its only class-changing split on another feature is pH, which decides 7 vs 8 at
     12-12.65% alcohol. It scores 0.4174, +0.0006 over the alcohol tree and below `lgbm_reg` on 5/5 folds.
-36. **The five-rule alcohol tree is the best setting found** (E38). Among 104 tree settings, depth 3 ties for best
+35. **The five-rule alcohol tree is the best setting found** (E38). Among 104 tree settings, depth 3 ties for best
     (0.4172 over 15 folds). Isotonic regression gains only when it may drop above 12.65% (nested 0.4208, +0.0037 on
     12/15 folds, about +0.002 after allowing for luck). The tree and isotonic settings chosen on all of train both
     reproduce S5 exactly.
-37. **Total SO2 is linear but weak, and pH is flat** (E40). Only alcohol has a staircase. Total SO2 is flat to
+36. **Total SO2 is linear but weak, and pH is flat** (E40). Only alcohol has a staircase. Total SO2 is flat to
     45 mg/L and then slopes down; a straight line fits it as well as isotonic regression (out-of-fold R^2 0.011, against
     0.179 for alcohol), and most of that slope is shared with alcohol. Adding it to the alcohol model changes QWK by
     -0.0009 as a regression input and -0.0003 as a blend with a learned weight (w = 0.98 on alcohol); both are
     better on only 4/15 folds. pH has no trend (R^2 0.000).
-38. **The loss does not matter for the alcohol models; the cut points do** (E41). CORAL, log-loss and Brier trees
+37. **The loss does not matter for the alcohol models; the cut points do** (E41). CORAL, log-loss and Brier trees
     pick the same splits as the MSE tree (within 0.0002 QWK). Per-threshold isotonic fits (CORAL = calibrated
     probabilities) lose 0.0009. QWK-cost losses that predict integer classes or medians lose 0.05-0.12, because
     they leave the cut points too few score levels. The other losses only raise the no-cut-point QWK from 0.345 to
     0.365.
-39. **Confidence-Aware Learning adds nothing to the alcohol models** (E42). CE + Correctness Ranking Loss changes
+38. **Confidence-Aware Learning adds nothing to the alcohol models** (E42). CE + Correctness Ranking Loss changes
     QWK by at most +/-0.0007 for the leaf-logit tree and the monotone cumulative-logit model. A piecewise-constant
     model trained on CE already sets each group's confidence to that group's accuracy, so CRL has no ranking left to
     correct.
-40. **An IsolationForest cannot find the wrong predictions** (E45). Its anomaly score has AUC 0.53 for "the alcohol
+39. **An IsolationForest cannot find the wrong predictions** (E45). Its anomaly score has AUC 0.53 for "the alcohol
     tree is wrong". Replacing the flagged wines' predictions with a safer, runner-up or shifted class loses QWK on
     almost every fold; swapping them to an 11-feature boosted model is level with using that model everywhere.
-41. **Voting does not beat its best member** (E46). The best equal-weight VotingRegressor (isotonic on alcohol +
+40. **Voting does not beat its best member** (E46). The best equal-weight VotingRegressor (isotonic on alcohol +
     `lgbm_reg`, 0.4209) is +0.0016 +/- 0.004 over `lgbm_reg`, chosen from 15 votes. Linear members pull every vote
     down. Soft argmax and hard majority voting lose about 0.05; they never predict class 8.
-42. **Stacking learns the 50/50 vote and scores lower** (E47). A StackingRegressor of isotonic + `lgbm_reg` puts
+41. **Stacking learns the 50/50 vote and scores lower** (E47). A StackingRegressor of isotonic + `lgbm_reg` puts
     about 0.49 / 0.51 weight on the two, yet scores 0.4190-0.4200 against 0.4209 for the plain vote. Cut-point noise
     of 0.001-0.002 is as large as any gain from combining the two models.
-43. **A per-class IsolationForest on the chemistry without alcohol is at chance** (E48). One forest per quality class,
+42. **A per-class IsolationForest on the chemistry without alcohol is at chance** (E48). One forest per quality class,
     scoring each wine against its predicted class, gives AUC 0.506 for "the alcohol tree is wrong". E45's 0.526 came
     from alcohol. Moving flagged wines to the neighbouring class their chemistry fits best loses QWK on 14-15 of 15 folds.
-44. **The reverse gate finds errors but cannot beat alcohol alone** (E49). With a chemistry-only model (0.14) and one
+43. **The reverse gate finds errors but cannot beat alcohol alone** (E49). With a chemistry-only model (0.14) and one
     alcohol IsolationForest per class as the gate, flagged wines are wrong 77-82 % of the time and swapping them to
     the alcohol tree beats random swaps by up to +0.095. But the hybrid is below the alcohol tree on 15 / 15 folds at
     every flag rate: the best gate is to swap every wine.
@@ -871,8 +821,6 @@ side branches that did not change the picks; the E-numbers cited in this file an
       (`ens_single_clm_steps_alcohol.csv`), which scores lower and predicts no class 8.
 - [ ] Select the two final submissions on Kaggle before 2026-12-22 15:55 UTC: `alcohol_tree.csv` (S5) and
       `ens_single_lgbm_reg.csv` (S3).
-- [x] Compare original UCI red-wine data with competition data (E22); the files are not combined.
-- [ ] Check whether course rules allow adding the original UCI data to training; E22 was comparison only.
 - [ ] Seed-bag `lgbm_reg` (3-5 seeds) to reduce variance.
 - [ ] Repeat the CV with several seeds to tighten the +/-0.009 estimate before picking the final submissions.
 - [ ] Possibly regularise EBM further (more smoothing, fewer interactions) and check whether it closes the gap.
