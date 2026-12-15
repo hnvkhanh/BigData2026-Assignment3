@@ -1582,6 +1582,39 @@ predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 add
   one-feature, piecewise-constant model fitted by frequencies is already calibrated and already ranked by its groups'
   accuracy, so CAL changes neither QWK nor confidence ranking in any useful way. S5 is unchanged.
 
+### E43: LinearSVR on alcohol alone (2026-12-15)
+- **Question:** does a linear support-vector regression (epsilon-insensitive loss) on alcohol do better than the
+  least-squares line of E35, and does it stay explainable?
+- **Setup:** `src/alcohol_svr.py` (about 10 s). Alcohol is standardised inside a pipeline. LinearSVR minimises
+  0.5 w^2 + C sum max(0, |y - f(x)| - epsilon): errors inside the epsilon tube cost nothing and larger ones grow
+  linearly, so the fit is median-like. Variants: epsilon 0 and 0.5 with C = 1, strong shrinkage (C = 0.01), and the
+  squared epsilon-insensitive loss (ridge-like). E38 protocol: 15 outer folds, cut points on 4-fold inner OOF scores,
+  paired against the depth-3 alcohol tree. OLS (= E35 degree 1) and E38 isotonic are references.
+- **Results** (`results/alcohol_svr_{folds,summary}.csv`):
+
+  | model | QWK (15 folds) | vs tree | folds better / worse | vs OLS | fitted line |
+  |---|---:|---:|---|---:|---|
+  | depth-3 tree (E34) | 0.4172 | | | +0.0010 | |
+  | isotonic (E38) | 0.4189 | +0.0018 | 10 / 3 | +0.0027 | |
+  | OLS (E35 degree 1) | 0.4162 | -0.0010 | 1 / 9 | | 5.59 + 0.36 (alc - 10) |
+  | LinearSVR eps 0, C 1 | 0.4165 | -0.0007 | 2 / 7 | +0.0003 | 5.42 + 0.53 (alc - 10) |
+  | LinearSVR eps 0.5, C 1 | 0.4155 | -0.0017 | 3 / 8 | -0.0007 | 5.66 + 0.31 (alc - 10) |
+  | LinearSVR eps 0, C 0.01 | 0.4153 | -0.0019 | 3 / 10 | -0.0010 | 5.37 + 0.53 (alc - 10) |
+  | LinearSVR squared loss | 0.4162 | -0.0010 | 1 / 9 | 0.0000 | 5.59 + 0.36 (alc - 10) |
+
+  - **All variants are the same model under QWK.** With one feature, every line with a positive slope keeps
+    alcohol's order, and the cut points see only that order. Each SVR is therefore "cut alcohol at 5 places", like
+    E35 OLS. The differences (at most 0.002) come from where the inner-OOF cut points land, not from the loss.
+  - **The loss changes only the coefficients.** The L1 fit (epsilon 0) has a steeper slope (0.53 per % alcohol)
+    than OLS (0.36), because it fits the median quality, which jumps from 5 to 6 around 10-11 %. The squared-loss
+    SVR reproduces OLS exactly.
+  - **Explainable:** yes, as much as OLS. One intercept and one slope, "each % of alcohol adds about 0.36-0.53
+    quality", and the cut points turn the line into alcohol thresholds. It shares OLS's limit: it cannot model the
+    dip above about 12.7 %, so it predicts almost no class 8 with epsilon 0 (about 1 wine per seed), against 218
+    for isotonic.
+- **Takeaway:** LinearSVR adds nothing over OLS on alcohol alone, and both stay below the isotonic step function.
+  S5 is unchanged.
+
 ## 5. Key findings so far
 
 1. **The noise ceiling is low.** Every reasonable model or ensemble scores 0.417-0.4215 in nested CV.
