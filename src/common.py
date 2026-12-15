@@ -88,6 +88,44 @@ def fit_thresholds(y_true, pred, labels):
     return np.sort(best)
 
 
+def fit_thresholds_cd(y_true, pred, labels, n_grid=800, max_passes=10):
+    """`fit_thresholds`, then exact coordinate descent: each cut point in turn is moved to the best candidate between
+    its neighbours, until no move helps. Never worse than `fit_thresholds` on (y_true, pred).
+
+    Candidates are the midpoints between consecutive distinct scores (on an `n_grid` quantile grid when the scores
+    are continuous). Nelder-Mead alone gets stuck on step-function scores (a tree's few leaf values): QWK is flat
+    between leaf values, so a cut point is never pushed past one. In the E38 protocol this left the alcohol tree's
+    12-12.65 % leaf in class 7 in most folds, while the best cut on the same inner OOF scores puts it in 8 (E52)."""
+    labels = np.asarray(sorted(labels))
+    k = len(labels)
+    y_codes = np.searchsorted(labels, np.asarray(y_true))
+    pred = np.asarray(pred, dtype=float)
+    u = np.unique(pred)
+    if len(u) > n_grid:
+        u = np.unique(np.quantile(pred, np.linspace(0, 1, n_grid + 1)))
+    cand = (u[:-1] + u[1:]) / 2
+    t = fit_thresholds(y_true, pred, labels).copy()
+
+    def score(t):
+        return qwk_fast(y_codes, np.searchsorted(t, pred), k)
+
+    best = score(t)
+    for _ in range(max_passes):
+        improved = False
+        for j in range(k - 1):
+            lo = t[j - 1] if j > 0 else -np.inf
+            hi = t[j + 1] if j < k - 2 else np.inf
+            for c in cand[(cand >= lo) & (cand <= hi)]:
+                trial = t.copy()
+                trial[j] = c
+                q = score(trial)
+                if q > best + 1e-12:
+                    best, t, improved = q, trial, True
+        if not improved:
+            break
+    return t
+
+
 # ---------------------------------------------------------------- CV
 def folds(y, n_splits=5, seed=SEED):
     """Stratified K-fold indices on the ordinal target."""

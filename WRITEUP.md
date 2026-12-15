@@ -9,8 +9,8 @@ of it. Add new experiments at the bottom of section 4 and new rows to the submis
 | | |
 |---|---|
 | Best nested-CV QWK | 0.4215: LightGBM regression (`single:lgbm_reg`), tied with `single:lgbm_sp`. CatBoost scores 0.4200 (E08). |
-| Best interpretable-by-design model | 0.4183: an 8-leaf depth-3 tree on alcohol only (E34), five rules. It ties `lgbm_reg` on the same folds (0.4178 in that protocol). The CLM + alcohol steps (`clm_steps`, E11-E12, 14 coefficients) scores 0.4168. In the 15-fold E38 protocol: isotonic on alcohol (cap 12.65) 0.4189, the tree 0.4172, `lgbm_reg` 0.4193 (E44). |
-| Tried since E38, no change to the picks | E39 class rebalancing on the alcohol-only models (weights, SMOTE: -0.002 to -0.05). E40 total SO2 / pH on top of alcohol (a line in SO2 adds nothing once alcohol is known). E41 CORAL, calibration and QWK-cost losses (within +/-0.001, or worse for median-like losses). E42 Confidence-Aware Learning (within +/-0.001). E43 LinearSVR on alcohol (= the OLS line, 0.4165). E44 HistGradientBoosting (alcohol 0.4165; all features 0.4197, = `lgbm_reg`) and LinearSVR on all features (0.4067-0.4126, above Ridge 0.4050 but below the trees). E45 IsolationForest gate with fallbacks (AUC 0.53 for errors; every fixed fallback loses). E46 VotingRegressor / VotingClassifier (best vote, isotonic + `lgbm_reg`, 0.4209 vs 0.4193, +0.0016 +/- 0.004 and picked from 15 votes, so noise; argmax and hard voting lose 0.05). E47 StackingRegressor of isotonic + `lgbm_reg` (learns about 49 / 51 weights; 0.4190-0.4200, below the 50/50 vote's 0.4209 and level with `lgbm_reg`). E48 IsolationForest per class on the chemistry without alcohol (AUC 0.506 for errors, chance; every fallback loses). E49 the reverse, a chemistry-only model gated by alcohol IsolationForests (the gate finds errors, AUC 0.56, but the hybrid is below the alcohol tree on 15/15 folds at every rate). E50 a chemistry-only LightGBM inside each confused alcohol zone of the tree (AUC 0.53-0.55 for the confused pair; the one gain, +0.003 at 12-12.65 %, is mostly kept by shuffled scores). E51 feature by feature and in pairs inside those zones (best CV AUC 0.52-0.55, at the shuffled-label chance level; the one consistent effect, lower pH for 7s than 6s, is about 0.2 SD). In QWK, single features in z56 / z10 / z67 are within +/-0.0014 of the tree; pH in the 12-12.65 % zone gains +0.0052 (13/15 folds; +0.0046, 20/2 on 25 fresh folds), about 0.003-0.004 beyond its shuffle control: but that was against fold trees that mostly give that band class 7; against S5's all-8 band the pH split gains -0.0004 (13/12 folds). Submitted as S8 (`alcohol_tree_ph.csv`): public LB 0.4441, -0.0018 vs S5. Every zone's best feature at once: +0.0019 vs the CV tree. No change to the picks. |
+| Best interpretable-by-design model | 0.4183: an 8-leaf depth-3 tree on alcohol only (E34), five rules. It ties `lgbm_reg` on the same folds (0.4178 in that protocol). The CLM + alcohol steps (`clm_steps`, E11-E12, 14 coefficients) scores 0.4168. In the 15-fold E38 protocol: isotonic on alcohol (cap 12.65) 0.4189, the tree 0.4172, `lgbm_reg` 0.4193 (E44). **With the fixed cut-point fitter (E52, `fit_thresholds_cd`): tree 0.4207, isotonic 0.4211, `lgbm_reg` 0.4206, a three-way tie; the CV tree now gives the 12-12.65 % band class 8 as S5 does (14 of 15 folds), and the same fitter on all of train reproduces S5 exactly.** |
+| Tried since E38, no change to the picks | E39 class rebalancing on the alcohol-only models (weights, SMOTE: -0.002 to -0.05). E40 total SO2 / pH on top of alcohol (a line in SO2 adds nothing once alcohol is known). E41 CORAL, calibration and QWK-cost losses (within +/-0.001, or worse for median-like losses). E42 Confidence-Aware Learning (within +/-0.001). E43 LinearSVR on alcohol (= the OLS line, 0.4165). E44 HistGradientBoosting (alcohol 0.4165; all features 0.4197, = `lgbm_reg`) and LinearSVR on all features (0.4067-0.4126, above Ridge 0.4050 but below the trees). E45 IsolationForest gate with fallbacks (AUC 0.53 for errors; every fixed fallback loses). E46 VotingRegressor / VotingClassifier (best vote, isotonic + `lgbm_reg`, 0.4209 vs 0.4193, +0.0016 +/- 0.004 and picked from 15 votes, so noise; argmax and hard voting lose 0.05). E47 StackingRegressor of isotonic + `lgbm_reg` (learns about 49 / 51 weights; 0.4190-0.4200, below the 50/50 vote's 0.4209 and level with `lgbm_reg`). E48 IsolationForest per class on the chemistry without alcohol (AUC 0.506 for errors, chance; every fallback loses). E49 the reverse, a chemistry-only model gated by alcohol IsolationForests (the gate finds errors, AUC 0.56, but the hybrid is below the alcohol tree on 15/15 folds at every rate). E50 a chemistry-only LightGBM inside each confused alcohol zone of the tree (AUC 0.53-0.55 for the confused pair; the one gain, +0.003 at 12-12.65 %, is mostly kept by shuffled scores). E51 feature by feature and in pairs inside those zones (best CV AUC 0.52-0.55, at the shuffled-label chance level; the one consistent effect, lower pH for 7s than 6s, is about 0.2 SD). In QWK, single features in z56 / z10 / z67 are within +/-0.0014 of the tree; pH in the 12-12.65 % zone gains +0.0052 (13/15 folds; +0.0046, 20/2 on 25 fresh folds), about 0.003-0.004 beyond its shuffle control: but that was against fold trees that mostly give that band class 7; against S5's all-8 band the pH split gains -0.0004 (13/12 folds). Submitted as S8 (`alcohol_tree_ph.csv`): public LB 0.4441, -0.0018 vs S5. Every zone's best feature at once: +0.0019 vs the CV tree. No change to the picks. E52 fixed the CV protocol's cut-point fitter (see the interpretable-model row). |
 | Best public LB | 0.4459: `alcohol_tree.csv` (S5, alcohol-only tree), level with `ens_nnls.csv` (0.4446) within noise |
 | Planned final picks | `alcohol_tree.csv` (S5: glass box, five rules, best public LB) + `ens_single_lgbm_reg.csv` (S3: best nested CV, exact TreeSHAP). `ens_nnls.csv` (S2) is the alternative hedge. S7 confirmed S5's 12-12.65 % -> 8 rule: removing it cost 0.0118 on the public LB. |
 | Noise level | about +/-0.009 QWK between CV folds, and probably +/-0.01-0.015 on the public LB. Gaps under 0.005 are noise. |
@@ -2125,6 +2125,43 @@ predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 add
   The pH split adds nothing over S5. The real effect is "the band as 8", which S5 already has and S7 confirmed on
   the public LB (-0.0118 when removed). The S8 public result (-0.0018) fits this. A side finding: the CV protocol
   undervalues S5, because its folds mostly do not reproduce S5's class-8 band (about +0.004 in the 25 folds).
+
+### E52: fix the CV protocol so the folds reproduce S5's class-8 band (2026-12-15)
+- **Problem:** E51 (`--vs-s5`) found that in most E38 folds the alcohol tree's 12-12.65 % leaf is put in class 7,
+  while S5 puts it in 8, and that "band = 8" is worth about +0.004. Diagnosis on the inner OOF scores of four folds:
+  the cut points from `fit_thresholds` put the top cut at 6.50-6.82, above the band's leaf values (6.48-6.56). An
+  exhaustive search over the top cut alone finds 6.37-6.41, which puts the band in 8 and raises the inner OOF QWK by
+  0.004-0.005. Nelder-Mead starts from the class-frequency quantiles (class 8 is 1.4 % of wines, the band 3.7 %), and
+  with a tree's few distinct scores QWK is flat between leaf values, so it never pushes a cut past one. S5 got its
+  band from a lucky start.
+- **Fix:** `fit_thresholds_cd` in `src/common.py`: `fit_thresholds`, then exact coordinate descent. Each cut point in
+  turn moves to the best midpoint between distinct scores that lies between its neighbours (an 800-point quantile
+  grid for continuous scores), until no move helps. It never scores below `fit_thresholds` on the data it is fitted
+  on. `fit_thresholds` is unchanged, so every logged experiment still reproduces.
+- **Setup:** `src/cv_protocol_fix.py` (about 20 seconds). The E38 protocol (15 folds, cut points from 4-fold inner OOF
+  scores) with both fitters on the same folds and inner scores. Models: the alcohol tree in S5's configuration (depth
+  3, min leaf 100), isotonic on alcohol (cap 12.65) and `lgbm_reg`. Then S5's final pipeline (5-fold OOF on all of
+  train, seed 42) with each fitter.
+- **Results** (`results/cv_protocol_fix_{folds,summary}.csv`):
+
+  | model | QWK, old fitter | QWK, fixed fitter | gain | folds better / worse | folds with the band in class 8, old / fixed |
+  |---|---:|---:|---:|---|---|
+  | alcohol tree | 0.4166 +/- 0.011 | **0.4207** +/- 0.011 | +0.0041 +/- 0.005 | 11 / 0 | 3 / 14 |
+  | isotonic, cap 12.65 | 0.4186 +/- 0.010 | **0.4211** +/- 0.010 | +0.0025 +/- 0.003 | 9 / 1 | 6 / 15 |
+  | `lgbm_reg` (11 features) | 0.4194 +/- 0.011 | **0.4206** +/- 0.010 | +0.0012 +/- 0.003 | 8 / 3 | 7 / 13 |
+
+  The inner OOF gains (+0.0038, +0.0026, +0.0016) carry over to the held-out folds almost one for one, so the fixed
+  fitter finds better cut points rather than overfitting them.
+
+  S5's final pipeline: with the old fitter the top cut is 6.618 and the band is class 7 (all 379 band wines differ
+  from S5). With the fixed fitter the top cut is 6.415, OOF QWK 0.4214 against 0.4168, and the test predictions are
+  **identical to S5** (0 of 10,000 differ).
+- **Takeaway:** the CV protocol now reproduces S5. The fixed fitter gains most for the step-function models (tree
+  +0.004, isotonic +0.0025) and least for LightGBM's continuous scores (+0.001). After the fix the alcohol tree,
+  isotonic and `lgbm_reg` tie at 0.4206-0.4211. Earlier comparisons between a tree or isotonic model and LightGBM
+  (E34-E51) used the old fitter and undervalued the step-function models by 0.002-0.004. Comparisons within one
+  model family are unaffected. S3 (`lgbm_reg`) was built with the old fitter; refitting its cut points with
+  `fit_thresholds_cd` would change its test predictions and is worth about +0.001 in CV.
 
 ## 5. Key findings so far
 
