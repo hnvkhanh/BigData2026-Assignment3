@@ -10,7 +10,7 @@ of it. Add new experiments at the bottom of section 4 and new rows to the submis
 |---|---|
 | Best nested-CV QWK | 0.4215: LightGBM regression (`single:lgbm_reg`), tied with `single:lgbm_sp`. CatBoost scores 0.4200 (E08). |
 | Best interpretable-by-design model | 0.4183: an 8-leaf depth-3 tree on alcohol only (E34), five rules. It ties `lgbm_reg` on the same folds (0.4178 in that protocol). The CLM + alcohol steps (`clm_steps`, E11-E12, 14 coefficients) scores 0.4168. In the 15-fold E38 protocol: isotonic on alcohol (cap 12.65) 0.4189, the tree 0.4172, `lgbm_reg` 0.4193 (E44). |
-| Tried since E38, no change to the picks | E39 class rebalancing on the alcohol-only models (weights, SMOTE: -0.002 to -0.05). E40 total SO2 / pH on top of alcohol (a line in SO2 adds nothing once alcohol is known). E41 CORAL, calibration and QWK-cost losses (within +/-0.001, or worse for median-like losses). E42 Confidence-Aware Learning (within +/-0.001). E43 LinearSVR on alcohol (= the OLS line, 0.4165). E44 HistGradientBoosting (alcohol 0.4165; all features 0.4197, = `lgbm_reg`) and LinearSVR on all features (0.4067-0.4126, above Ridge 0.4050 but below the trees). E45 IsolationForest gate with fallbacks (AUC 0.53 for errors; every fixed fallback loses). E46 VotingRegressor / VotingClassifier (best vote, isotonic + `lgbm_reg`, 0.4209 vs 0.4193, +0.0016 +/- 0.004 and picked from 15 votes, so noise; argmax and hard voting lose 0.05). |
+| Tried since E38, no change to the picks | E39 class rebalancing on the alcohol-only models (weights, SMOTE: -0.002 to -0.05). E40 total SO2 / pH on top of alcohol (a line in SO2 adds nothing once alcohol is known). E41 CORAL, calibration and QWK-cost losses (within +/-0.001, or worse for median-like losses). E42 Confidence-Aware Learning (within +/-0.001). E43 LinearSVR on alcohol (= the OLS line, 0.4165). E44 HistGradientBoosting (alcohol 0.4165; all features 0.4197, = `lgbm_reg`) and LinearSVR on all features (0.4067-0.4126, above Ridge 0.4050 but below the trees). E45 IsolationForest gate with fallbacks (AUC 0.53 for errors; every fixed fallback loses). E46 VotingRegressor / VotingClassifier (best vote, isotonic + `lgbm_reg`, 0.4209 vs 0.4193, +0.0016 +/- 0.004 and picked from 15 votes, so noise; argmax and hard voting lose 0.05). E47 StackingRegressor of isotonic + `lgbm_reg` (learns about 49 / 51 weights; 0.4190-0.4200, below the 50/50 vote's 0.4209 and level with `lgbm_reg`). |
 | Best public LB | 0.4459: `alcohol_tree.csv` (S5, alcohol-only tree), level with `ens_nnls.csv` (0.4446) within noise |
 | Planned final picks | `alcohol_tree.csv` (S5: glass box, five rules, best public LB) + `ens_single_lgbm_reg.csv` (S3: best nested CV, exact TreeSHAP). `ens_nnls.csv` (S2) is the alternative hedge. S7 confirmed S5's 12-12.65 % -> 8 rule: removing it cost 0.0118 on the public LB. |
 | Noise level | about +/-0.009 QWK between CV folds, and probably +/-0.01-0.015 on the public LB. Gaps under 0.005 are noise. |
@@ -1820,6 +1820,46 @@ predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 add
   cut points; argmax and hard voting lose 0.05. Isotonic + `lgbm_reg` (0.4209) is the only vote worth a second
   look, and it would need a public-LB check to beat S3, which is unlikely given the noise. S5 and S3 are unchanged.
 
+### E47: StackingRegressor of isotonic regression and `lgbm_reg` (2026-12-15)
+- **Question:** E46's best vote was the 50/50 average of isotonic regression on alcohol and `lgbm_reg` (0.4209). Does
+  StackingRegressor, which learns the weights, do better?
+- **Setup:** `src/stacking.py` (about 2.5 minutes). Members: isotonic regression on alcohol (E38; bin 0.2, cap 12.65)
+  and `lgbm_reg` (LGBM_BASE, 800 trees). StackingRegressor fits them on 5 internal folds (`KFold(5, shuffle=True)`),
+  fits a final estimator on those out-of-fold predictions, and refits the members on all rows. Two final
+  estimators: `RidgeCV` (scikit-learn's default) and `LinearRegression(positive=True)` (non-negative weights).
+  Each member alone and the 50/50 vote are scored from the same fitted members. E38 protocol: 15 outer folds, cut
+  points from 4-fold inner OOF scores. QWK only sees the order of the score, so the intercept is irrelevant and a
+  stack differs from the vote only through the ratio of its two weights.
+- **Results** (`results/stacking_{folds,summary,weights}.csv`):
+
+  | model | QWK (15 folds) | vs `lgbm_reg` | folds better / worse | vs 50/50 vote | folds better / worse | class 8 per seed |
+  |---|---:|---:|---|---:|---|---:|
+  | isotonic | 0.4189 | -0.0003 | 7 / 8 | -0.0020 | 3 / 12 | 218 |
+  | `lgbm_reg` | 0.4193 | | | -0.0016 | 4 / 11 | 197 |
+  | 50/50 vote (E46) | 0.4209 | +0.0016 +/- 0.004 | 11 / 4 | | | 404 |
+  | stack, RidgeCV | 0.4200 | +0.0008 +/- 0.005 | 9 / 6 | -0.0009 +/- 0.003 | 6 / 9 | 350 |
+  | stack, non-negative LS | 0.4190 | -0.0003 +/- 0.003 | 8 / 7 | -0.0019 +/- 0.003 | 7 / 8 | 275 |
+
+  Learned weights (mean +/- SD over the 15 outer training sets; on all of train in brackets):
+
+  | final estimator | isotonic | `lgbm_reg` | isotonic share |
+  |---|---:|---:|---:|
+  | RidgeCV | 0.49 +/- 0.06 (0.45) | 0.51 +/- 0.06 (0.55) | 0.49 (0.45) |
+  | non-negative LS | 0.49 +/- 0.07 (0.44) | 0.52 +/- 0.08 (0.57) | 0.49 (0.44) |
+
+  - **The stack learns the vote.** Both final estimators put about half the weight on each member, and the weights
+    sum to about 1. On all of train they lean slightly to `lgbm_reg` (0.55-0.57), the better regressor of the two.
+  - **Yet it scores 0.001-0.002 below the vote.** The stack and the vote are almost the same model, but their
+    QWKs differ by as much as the vote's own lead over `lgbm_reg`. The differences come from where the cut points
+    land, as the weight ratio moves by +/-0.06-0.07 from fold to fold. So the vote's 0.4209 is partly luck, and its
+    +0.0016 over `lgbm_reg` is a noise-level result (as E46 said).
+  - **Learned weights add variance, not skill.** With two members of almost equal strength, the best weight is
+    near 0.5 and estimating it costs more than it gains. Non-negative LS, whose weights vary most, scores lowest.
+  - **Explainability:** a stack is a weighted vote here, so it explains the same way as E46's vote: the weight on
+    isotonic times its alcohol step, plus the `lgbm_reg` weight times its exact TreeSHAP.
+- **Takeaway:** stacking isotonic + `lgbm_reg` scores 0.4190-0.4200, level with `lgbm_reg` and below the 50/50
+  vote. Neither the stack nor the vote is a reliable gain over S3, and neither is simpler. S5 and S3 are unchanged.
+
 ## 5. Key findings so far
 
 1. **The noise ceiling is low.** Every reasonable model or ensemble scores 0.417-0.4215 in nested CV.
@@ -1950,6 +1990,9 @@ predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 add
 41. **Voting does not beat its best member** (E46). The best equal-weight VotingRegressor (isotonic on alcohol +
     `lgbm_reg`, 0.4209) is +0.0016 +/- 0.004 over `lgbm_reg`, chosen from 15 votes. Linear members pull every vote
     down. Soft argmax and hard majority voting lose about 0.05; they never predict class 8.
+42. **Stacking learns the 50/50 vote and scores lower** (E47). A StackingRegressor of isotonic + `lgbm_reg` puts
+    about 0.49 / 0.51 weight on the two, yet scores 0.4190-0.4200 against 0.4209 for the plain vote. Cut-point noise
+    of 0.001-0.002 is as large as any gain from combining the two models.
 
 ## 6. Next experiments / TODO
 
