@@ -10,7 +10,7 @@ of it. Add new experiments at the bottom of section 4 and new rows to the submis
 |---|---|
 | Best nested-CV QWK | 0.4215: LightGBM regression (`single:lgbm_reg`), tied with `single:lgbm_sp`. CatBoost scores 0.4200 (E08). |
 | Best interpretable-by-design model | 0.4183: an 8-leaf depth-3 tree on alcohol only (E34), five rules. It ties `lgbm_reg` on the same folds (0.4178 in that protocol). The CLM + alcohol steps (`clm_steps`, E11-E12, 14 coefficients) scores 0.4168. In the 15-fold E38 protocol: isotonic on alcohol (cap 12.65) 0.4189, the tree 0.4172, `lgbm_reg` 0.4193 (E44). |
-| Tried since E38, no change to the picks | E39 class rebalancing on the alcohol-only models (weights, SMOTE: -0.002 to -0.05). E40 total SO2 / pH on top of alcohol (a line in SO2 adds nothing once alcohol is known). E41 CORAL, calibration and QWK-cost losses (within +/-0.001, or worse for median-like losses). E42 Confidence-Aware Learning (within +/-0.001). E43 LinearSVR on alcohol (= the OLS line, 0.4165). E44 HistGradientBoosting (alcohol 0.4165; all features 0.4197, = `lgbm_reg`) and LinearSVR on all features (0.4067-0.4126, above Ridge 0.4050 but below the trees). E45 IsolationForest gate with fallbacks (AUC 0.53 for errors; every fixed fallback loses). E46 VotingRegressor / VotingClassifier (best vote, isotonic + `lgbm_reg`, 0.4209 vs 0.4193, +0.0016 +/- 0.004 and picked from 15 votes, so noise; argmax and hard voting lose 0.05). E47 StackingRegressor of isotonic + `lgbm_reg` (learns about 49 / 51 weights; 0.4190-0.4200, below the 50/50 vote's 0.4209 and level with `lgbm_reg`). E48 IsolationForest per class on the chemistry without alcohol (AUC 0.506 for errors, chance; every fallback loses). |
+| Tried since E38, no change to the picks | E39 class rebalancing on the alcohol-only models (weights, SMOTE: -0.002 to -0.05). E40 total SO2 / pH on top of alcohol (a line in SO2 adds nothing once alcohol is known). E41 CORAL, calibration and QWK-cost losses (within +/-0.001, or worse for median-like losses). E42 Confidence-Aware Learning (within +/-0.001). E43 LinearSVR on alcohol (= the OLS line, 0.4165). E44 HistGradientBoosting (alcohol 0.4165; all features 0.4197, = `lgbm_reg`) and LinearSVR on all features (0.4067-0.4126, above Ridge 0.4050 but below the trees). E45 IsolationForest gate with fallbacks (AUC 0.53 for errors; every fixed fallback loses). E46 VotingRegressor / VotingClassifier (best vote, isotonic + `lgbm_reg`, 0.4209 vs 0.4193, +0.0016 +/- 0.004 and picked from 15 votes, so noise; argmax and hard voting lose 0.05). E47 StackingRegressor of isotonic + `lgbm_reg` (learns about 49 / 51 weights; 0.4190-0.4200, below the 50/50 vote's 0.4209 and level with `lgbm_reg`). E48 IsolationForest per class on the chemistry without alcohol (AUC 0.506 for errors, chance; every fallback loses). E49 the reverse, a chemistry-only model gated by alcohol IsolationForests (the gate finds errors, AUC 0.56, but the hybrid is below the alcohol tree on 15/15 folds at every rate). |
 | Best public LB | 0.4459: `alcohol_tree.csv` (S5, alcohol-only tree), level with `ens_nnls.csv` (0.4446) within noise |
 | Planned final picks | `alcohol_tree.csv` (S5: glass box, five rules, best public LB) + `ens_single_lgbm_reg.csv` (S3: best nested CV, exact TreeSHAP). `ens_nnls.csv` (S2) is the alternative hedge. S7 confirmed S5's 12-12.65 % -> 8 rule: removing it cost 0.0118 on the public LB. |
 | Noise level | about +/-0.009 QWK between CV folds, and probably +/-0.01-0.015 on the public LB. Gaps under 0.005 are noise. |
@@ -1908,6 +1908,56 @@ predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 add
   predictions (AUC 0.506). The only signal in E45 came from alcohol, which the tree already uses. Every fixed
   fallback, including moving a wine to the class its chemistry fits best, loses QWK. S5 is unchanged.
 
+### E49: the reverse of E48, predict from the chemistry and flag with alcohol (2026-12-15)
+- **Question:** E48 gated the alcohol tree with the chemistry and found nothing. Turn it around: predict from the
+  chemistry without alcohol, and use alcohol to flag the predictions that are likely wrong. The detector now holds
+  the strong signal, so does the gate work, and can the hybrid beat the alcohol tree?
+- **Setup:** `src/alcohol_gate.py` (about 1 minute). Base model: LightGBM regression (LGBM_BASE, 800 trees) on the 10
+  features without alcohol, with QWK cut points. Detectors on alcohol, each score a percentile against the forest's own
+  training wines:
+  - `pooled_alc`: one IsolationForest on alcohol over all classes (flags unusually low or high alcohol);
+  - `class_alc`: one IsolationForest on alcohol per quality class, scoring each wine with the forest of its
+    predicted class ("is this alcohol typical for the predicted class?").
+
+  Fallbacks for the flagged q % (2-90 %): the E45 set on the chemistry model's score, `best_fit` (the neighbouring or
+  same class whose alcohol forest finds the wine most normal), `swap_tree` (the alcohol tree's prediction) and a
+  random-swap control. References: the chemistry model 0.1424, the alcohol tree 0.4172, `lgbm_reg` 0.4193. E38
+  protocol, 15 folds.
+- **Results** (`results/alcohol_gate_{folds,summary}.csv`):
+
+  | detector | AUC: prediction wrong | AUC: off by 2+ | error rate, top 10 % / rest |
+  |---|---:|---:|---|
+  | pooled, alcohol | 0.520 | 0.524 | 0.670 / 0.625 |
+  | per predicted class, alcohol | 0.563 | 0.624 | 0.774 / 0.614 |
+
+  QWK of the hybrid (chemistry model with the flagged wines replaced), per-class detector:
+
+  | flagged | best_fit | swap_tree | random swap to tree | swap_tree vs alcohol tree | folds better / worse |
+  |---:|---:|---:|---:|---:|---|
+  | 2 % | 0.1476 | 0.1723 | 0.1477 | -0.245 | 0 / 15 |
+  | 10 % | 0.1891 | 0.2396 | 0.1697 | -0.178 | 0 / 15 |
+  | 20 % | 0.2140 | 0.2909 | 0.1956 | -0.126 | 0 / 15 |
+  | 50 % | 0.2375 | 0.3467 | 0.2773 | -0.071 | 0 / 15 |
+  | 90 % | 0.2184 | 0.3955 | 0.3921 | -0.022 | 0 / 15 |
+
+  - **This time the gate works.** The per-class alcohol forest flags wines that are wrong 77-82 % of the time at the
+    top 2-10 %, against 61-63 % for the rest (AUC 0.56, 0.62 for 2-class misses). Swapping the flagged wines to the
+    alcohol tree beats swapping random wines by up to +0.095 QWK (at 20 %, SD 0.008). The per-class forest is much
+    better than the pooled one (AUC 0.520), because "alcohol atypical for this class" is the chemistry model's real
+    mistake, not "alcohol unusual".
+  - **The hybrid never reaches the alcohol tree.** At every flag rate it is below the tree on 15 / 15 folds, and it
+    climbs toward the tree as q grows (0.17 at 2 %, 0.40 at 90 %). The pooled detector at 90 % flags every wine
+    (the alcohol percentiles tie), and there it equals the tree exactly. The best rate is "swap everything".
+  - **`best_fit` peaks at 0.24.** Picking the class whose alcohol forest fits best is a crude alcohol classifier, far
+    below the alcohol tree, which uses alcohol directly.
+  - The fixed fallbacks of E45 mostly lose. To-middle and step-in gain up to +0.07 over the chemistry model with the
+    per-class detector (0.21 at 20-30 %), only because a 0.14 model is close to guessing the majority class.
+- **Takeaway:** when the detector has the strong feature, it finds the errors, and the best fix is to hand every
+  wine to a model of that feature. The gate is a weak version of the alcohol tree: it can only move the hybrid toward
+  the tree, never past it. Together with E45 and E48, this shows the chemistry and alcohol do not split into "who
+  predicts" and "who checks". Alcohol does the work, and the other ten features add nothing in either role. S5 is
+  unchanged.
+
 ## 5. Key findings so far
 
 1. **The noise ceiling is low.** Every reasonable model or ensemble scores 0.417-0.4215 in nested CV.
@@ -2044,6 +2094,10 @@ predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 add
 43. **A per-class IsolationForest on the chemistry without alcohol is at chance** (E48). One forest per quality class,
     scoring each wine against its predicted class, gives AUC 0.506 for "the alcohol tree is wrong". E45's 0.526 came
     from alcohol. Moving flagged wines to the neighbouring class their chemistry fits best loses QWK on 14-15 of 15 folds.
+44. **The reverse gate finds errors but cannot beat alcohol alone** (E49). With a chemistry-only model (0.14) and one
+    alcohol IsolationForest per class as the gate, flagged wines are wrong 77-82 % of the time and swapping them to
+    the alcohol tree beats random swaps by up to +0.095. But the hybrid is below the alcohol tree on 15 / 15 folds at
+    every flag rate: the best gate is to swap every wine.
 
 ## 6. Next experiments / TODO
 
