@@ -10,7 +10,7 @@ of it. Add new experiments at the bottom of section 4 and new rows to the submis
 |---|---|
 | Best nested-CV QWK | 0.4215: LightGBM regression (`single:lgbm_reg`), tied with `single:lgbm_sp`. CatBoost scores 0.4200 (E08). |
 | Best interpretable-by-design model | 0.4183: an 8-leaf depth-3 tree on alcohol only (E34), five rules. It ties `lgbm_reg` on the same folds (0.4178 in that protocol). The CLM + alcohol steps (`clm_steps`, E11-E12, 14 coefficients) scores 0.4168. In the 15-fold E38 protocol: isotonic on alcohol (cap 12.65) 0.4189, the tree 0.4172, `lgbm_reg` 0.4193 (E44). **With the fixed cut-point fitter (E52, `fit_thresholds_cd`): tree 0.4207, isotonic 0.4211, `lgbm_reg` 0.4206, a three-way tie; the CV tree now gives the 12-12.65 % band class 8 as S5 does (14 of 15 folds), and the same fitter on all of train reproduces S5 exactly.** |
-| Tried since E38, no change to the picks | E39 class rebalancing on the alcohol-only models (weights, SMOTE: -0.002 to -0.05). E40 total SO2 / pH on top of alcohol (a line in SO2 adds nothing once alcohol is known). E41 CORAL, calibration and QWK-cost losses (within +/-0.001, or worse for median-like losses). E42 Confidence-Aware Learning (within +/-0.001). E43 LinearSVR on alcohol (= the OLS line, 0.4165). E44 HistGradientBoosting (alcohol 0.4165; all features 0.4197, = `lgbm_reg`) and LinearSVR on all features (0.4067-0.4126, above Ridge 0.4050 but below the trees). E45 IsolationForest gate with fallbacks (AUC 0.53 for errors; every fixed fallback loses). E46 VotingRegressor / VotingClassifier (best vote, isotonic + `lgbm_reg`, 0.4209 vs 0.4193, +0.0016 +/- 0.004 and picked from 15 votes, so noise; argmax and hard voting lose 0.05). E47 StackingRegressor of isotonic + `lgbm_reg` (learns about 49 / 51 weights; 0.4190-0.4200, below the 50/50 vote's 0.4209 and level with `lgbm_reg`). E48 IsolationForest per class on the chemistry without alcohol (AUC 0.506 for errors, chance; every fallback loses). E49 the reverse, a chemistry-only model gated by alcohol IsolationForests (the gate finds errors, AUC 0.56, but the hybrid is below the alcohol tree on 15/15 folds at every rate). E50 a chemistry-only LightGBM inside each confused alcohol zone of the tree (AUC 0.53-0.55 for the confused pair; the one gain, +0.003 at 12-12.65 %, is mostly kept by shuffled scores). E51 feature by feature and in pairs inside those zones (best CV AUC 0.52-0.55, at the shuffled-label chance level; the one consistent effect, lower pH for 7s than 6s, is about 0.2 SD). In QWK, single features in z56 / z10 / z67 are within +/-0.0014 of the tree; pH in the 12-12.65 % zone gains +0.0052 (13/15 folds; +0.0046, 20/2 on 25 fresh folds), about 0.003-0.004 beyond its shuffle control: but that was against fold trees that mostly give that band class 7; against S5's all-8 band the pH split gains -0.0004 (13/12 folds). Submitted as S8 (`alcohol_tree_ph.csv`): public LB 0.4441, -0.0018 vs S5. Every zone's best feature at once: +0.0019 vs the CV tree. No change to the picks. E52 fixed the CV protocol's cut-point fitter (see the interpretable-model row). |
+| Tried since E38, no change to the picks | E39 class rebalancing on the alcohol-only models (weights, SMOTE: -0.002 to -0.05). E40 total SO2 / pH on top of alcohol (a line in SO2 adds nothing once alcohol is known). E41 CORAL, calibration and QWK-cost losses (within +/-0.001, or worse for median-like losses). E42 Confidence-Aware Learning (within +/-0.001). E43 LinearSVR on alcohol (= the OLS line, 0.4165). E44 HistGradientBoosting (alcohol 0.4165; all features 0.4197, = `lgbm_reg`) and LinearSVR on all features (0.4067-0.4126, above Ridge 0.4050 but below the trees). E45 IsolationForest gate with fallbacks (AUC 0.53 for errors; every fixed fallback loses). E46 VotingRegressor / VotingClassifier (best vote, isotonic + `lgbm_reg`, 0.4209 vs 0.4193, +0.0016 +/- 0.004 and picked from 15 votes, so noise; argmax and hard voting lose 0.05). E47 StackingRegressor of isotonic + `lgbm_reg` (learns about 49 / 51 weights; 0.4190-0.4200, below the 50/50 vote's 0.4209 and level with `lgbm_reg`). E48 IsolationForest per class on the chemistry without alcohol (AUC 0.506 for errors, chance; every fallback loses). E49 the reverse, a chemistry-only model gated by alcohol IsolationForests (the gate finds errors, AUC 0.56, but the hybrid is below the alcohol tree on 15/15 folds at every rate). E50 a chemistry-only LightGBM inside each confused alcohol zone of the tree (AUC 0.53-0.55 for the confused pair; the one gain, +0.003 at 12-12.65 %, is mostly kept by shuffled scores). E51 feature by feature and in pairs inside those zones (best CV AUC 0.52-0.55, at the shuffled-label chance level; the one consistent effect, lower pH for 7s than 6s, is about 0.2 SD). In QWK, single features in z56 / z10 / z67 are within +/-0.0014 of the tree; pH in the 12-12.65 % zone gains +0.0052 (13/15 folds; +0.0046, 20/2 on 25 fresh folds), about 0.003-0.004 beyond its shuffle control: but that was against fold trees that mostly give that band class 7; against S5's all-8 band the pH split gains -0.0004 (13/12 folds). Submitted as S8 (`alcohol_tree_ph.csv`): public LB 0.4441, -0.0018 vs S5. Every zone's best feature at once: +0.0019 vs the CV tree. No change to the picks. E52 fixed the CV protocol's cut-point fitter (see the interpretable-model row). E53 broke S5's QWK loss down: 22 % is 6 -> 5 under 10 % alcohol, the 11-12 % zone costs most per wine, classes 3/4/8 are 5 % of wines and 25 % of the cost; no feature separates them (only pH, pooled, at about 0.3 SD). |
 | Best public LB | 0.4459: `alcohol_tree.csv` (S5, alcohol-only tree), level with `ens_nnls.csv` (0.4446) within noise |
 | Planned final picks | `alcohol_tree.csv` (S5: glass box, five rules, best public LB) + `ens_single_lgbm_reg.csv` (S3: best nested CV, exact TreeSHAP). `ens_nnls.csv` (S2) is the alternative hedge. S7 confirmed S5's 12-12.65 % -> 8 rule: removing it cost 0.0118 on the public LB. |
 | Noise level | about +/-0.009 QWK between CV folds, and probably +/-0.01-0.015 on the public LB. Gaps under 0.005 are noise. |
@@ -2168,6 +2168,77 @@ predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 add
   Nelder-Mead already found the optimum on all of train; it only stuck on some smaller fold training sets. In
   `ensemble.py`'s 5-fold nested CV the fixed fitter scores 0.4203 against 0.4215 (`results/ensemble_cv_cd.csv`), and in
   E52's 15 folds +0.0012. Both are noise.
+
+### E53: where the alcohol tree loses QWK, and whether the costly mistakes can be told apart (2026-12-16)
+- **Question:** which of S5's mistakes cost the most QWK, and can any feature separate the wines behind them? This
+  includes the classes S5 never predicts (3 and 4) and the 3-4-class misses (true 3 predicted 7, true 4 predicted 8).
+- **Setup:** `src/tree_error_analysis.py` (under a minute). S5's pipeline (depth-3 tree on alcohol, min leaf 100,
+  cut points by `fit_thresholds_cd` on 5-fold OOF scores, seed 42) gives OOF predictions on train: QWK 0.4214. QWK's
+  disagreement term is the sum of (true - predicted)^2, so a wine's cost is its squared distance. "QWK if fixed" sets
+  a group's wines to their true class. It is an oracle bound: the expected-agreement term moves too, so the gains do
+  not add up. The feature tests are as in E51 (AUC, SMD, Mann-Whitney, and a chance level from 1,000 label shuffles
+  for the best of 11 features), plus a logistic regression on the 10 non-alcohol features (CV AUC).
+- **Results** (`results/tree_error_{cells,zones,classes,distance,bins_34,features}.csv`):
+
+  Cost by confusion cell (largest first):
+
+  | true -> predicted | wines | share of cost | QWK if fixed |
+  |---|---:|---:|---:|
+  | 6 -> 5 (under 10 % alcohol) | 2,815 | 22 % | +0.111 |
+  | 5 -> 7 (2 off, 11-12 %) | 384 | 12 % | +0.058 |
+  | 6 -> 7 | 1,215 | 10 % | +0.001 |
+  | 5 -> 6 | 1,123 | 9 % | +0.060 |
+  | 7 -> 5 (2 off) | 220 | 7 % | +0.048 |
+  | 6 -> 8 (2 off) | 182 | 6 % | +0.008 |
+  | 4 -> 7 (3 off) | 80 | 6 % | +0.035 |
+  | 3 -> 7 (4 off) | 19 | 2 % | +0.017 |
+
+  Cost by alcohol zone:
+
+  | zone (S5 class) | wines | wrong | share of cost | cost per wine | QWK if fixed |
+  |---|---:|---:|---:|---:|---:|
+  | < 9.975 % (5) | 8,108 | 41 % | 36 % | 0.55 | +0.215 |
+  | 9.975-10.95 % (6) | 3,647 | 49 % | 21 % | 0.73 | +0.161 |
+  | 10.95-11.95 % (7) | 2,499 | 67 % | 29 % | 1.44 | +0.125 |
+  | 11.95-12.65 % (8) | 557 | 96 % | 12 % | 2.76 | +0.010 |
+  | >= 12.65 % (7) | 189 | 57 % | 2 % | 1.31 | +0.008 |
+
+  By distance: 1 off, 6,215 wines, 50 % of the cost; 2 off, 1,022 wines, 33 %; 3 off, 202, 15 %; 4 off, 26, 3 %. By
+  true class: every 3 and 4 is wrong, as are 90 % of the 8s. These three classes are 5 % of the wines and 25 % of the
+  cost (8.4, 3.5 and 3.6 per wine, against 0.5-0.9 for 5-7).
+
+  - **The largest cost is the 5/6 overlap under 10 % alcohol:** 22 % in one cell, cheap per wine but 8,108 wines.
+    E51 found no feature that separates these classes.
+  - **The most expensive zone per wine is 11-12 %:** it predicts 7, so its 5s are 2 off and its 3s and 4s 3-4 off. It
+    holds 17 % of the wines and carries 29 % of the cost.
+  - **Some cells are costly but should stay as they are.** The class-8 band (2.76 per wine) gains only +0.010 if
+    fixed, and 6 -> 7 (10 % of the cost) only +0.001. Correcting them squeezes the predictions toward the middle, and
+    the expected-agreement term loses about what the disagreement term gains. This is why QWK cut points spread
+    the classes (S7: the 8 band is worth 0.0118 on the public LB).
+
+  **Classes 3 and 4 have no alcohol zone.** Their share is 3-5 % in every 0.3-0.5 % alcohol bin from 9 % to 12 %
+  (1.5 % at 12-12.65 %). Their mean alcohol (3: 10.3 %, 4: 10.2 %) is above that of class 5 (9.8 %) and level with
+  class 6 (10.3 %), which is the wrong way round for a staircase. The lowest leaf mean (5.34) is far above any cut
+  that could give 3 or 4. Against 5+6 inside the E50 zones, no feature passes the chance level (best |AUC - 0.5|
+  0.026-0.053 against chance 0.049-0.087), and the logistic regression scores 0.45-0.52.
+
+  **The far misses, at the same alcohol:**
+
+  | comparison | wines (bad / good) | features beyond chance | logistic, 10 features |
+  |---|---|---|---:|
+  | 3 vs 7, where S5 predicts 7 | 19 / 912 | none (chance +/-0.19) | 0.43 |
+  | 4 vs 8, where S5 predicts 8 | 7 / 20 | none (chance +/-0.35) | 0.66 |
+  | 3+4 vs 7+8, alcohol >= 10.95 % | 106 / 1,314 | pH (3.344 / 3.310, AUC 0.58), alcohol (11.57 / 11.70 %) | 0.54 |
+
+  The misread 3s have the alcohol of the 7s (11.58 % against 11.51 %), and the misread 4s that of the 8s (12.30 %
+  against 12.36 %). For 4 vs 8 the gaps look large (pH 3.46 / 3.29, SMD -1.3; volatile acidity 0.61 / 0.47; total
+  SO2 20 / 31), but with 7 class-4 wines none passes the chance level. Pooled, pH passes: at high alcohol, the 3s and
+  4s have higher pH.
+- **Takeaway:** the QWK cost sits where the classes overlap on alcohol (5 vs 6 under 10 %, 5/6 vs 7 at 11-12 %) and
+  in the rare classes. None of it can be separated with these features: classes 3 and 4 look like 5s and 6s, and the
+  far misses look like the 7s and 8s they are mistaken for. The one repeated signal is pH (higher pH, lower class at
+  high alcohol; also E51's 6 vs 7). It is about 0.3 SD and, per E51, does not beat S5. The oracle bounds show what a
+  perfect model would gain, not what these features can reach. No change to the picks.
 
 ## 5. Key findings so far
 
