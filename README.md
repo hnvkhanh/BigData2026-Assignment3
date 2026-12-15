@@ -154,6 +154,7 @@ The combiners are scored by **nested CV**: weights and thresholds are fitted on 
 the other 1/5.
 
 **Results, the submission log and the experiment history are in [WRITEUP.md](WRITEUP.md).**
+Superseded and side-branch experiments are archived verbatim in [WRITEUP_ARCHIVE.md](WRITEUP_ARCHIVE.md).
 
 ## Single-model baseline
 
