@@ -10,7 +10,7 @@ of it. Add new experiments at the bottom of section 4 and new rows to the submis
 |---|---|
 | Best nested-CV QWK | 0.4215: LightGBM regression (`single:lgbm_reg`), tied with `single:lgbm_sp`. CatBoost scores 0.4200 (E08). |
 | Best interpretable-by-design model | 0.4183: an 8-leaf depth-3 tree on alcohol only (E34), five rules. It ties `lgbm_reg` on the same folds (0.4178 in that protocol). The CLM + alcohol steps (`clm_steps`, E11-E12, 14 coefficients) scores 0.4168. In the 15-fold E38 protocol: isotonic on alcohol (cap 12.65) 0.4189, the tree 0.4172, `lgbm_reg` 0.4193 (E44). |
-| Tried since E38, no change to the picks | E39 class rebalancing on the alcohol-only models (weights, SMOTE: -0.002 to -0.05). E40 total SO2 / pH on top of alcohol (a line in SO2 adds nothing once alcohol is known). E41 CORAL, calibration and QWK-cost losses (within +/-0.001, or worse for median-like losses). E42 Confidence-Aware Learning (within +/-0.001). E43 LinearSVR on alcohol (= the OLS line, 0.4165). E44 HistGradientBoosting (alcohol 0.4165; all features 0.4197, = `lgbm_reg`) and LinearSVR on all features (0.4067-0.4126, above Ridge 0.4050 but below the trees). E45 IsolationForest gate with fallbacks (AUC 0.53 for errors; every fixed fallback loses). E46 VotingRegressor / VotingClassifier (best vote, isotonic + `lgbm_reg`, 0.4209 vs 0.4193, +0.0016 +/- 0.004 and picked from 15 votes, so noise; argmax and hard voting lose 0.05). E47 StackingRegressor of isotonic + `lgbm_reg` (learns about 49 / 51 weights; 0.4190-0.4200, below the 50/50 vote's 0.4209 and level with `lgbm_reg`). E48 IsolationForest per class on the chemistry without alcohol (AUC 0.506 for errors, chance; every fallback loses). E49 the reverse, a chemistry-only model gated by alcohol IsolationForests (the gate finds errors, AUC 0.56, but the hybrid is below the alcohol tree on 15/15 folds at every rate). E50 a chemistry-only LightGBM inside each confused alcohol zone of the tree (AUC 0.53-0.55 for the confused pair; the one gain, +0.003 at 12-12.65 %, is mostly kept by shuffled scores). E51 feature by feature and in pairs inside those zones (best CV AUC 0.52-0.55, at the shuffled-label chance level; the one consistent effect, lower pH for 7s than 6s, is about 0.2 SD). In QWK, single features in z56 / z10 / z67 are within +/-0.0014 of the tree; pH in the 12-12.65 % zone gains +0.0052 (13/15 folds; +0.0046, 20/2 on 25 fresh folds), about 0.003-0.004 beyond its shuffle control: a candidate sixth rule, built as `alcohol_tree_ph.csv` (128 test wines 8 -> 7 vs S5), not yet submitted. Every zone's best feature at once: +0.0019 on the fresh folds, below the pH rule alone. |
+| Tried since E38, no change to the picks | E39 class rebalancing on the alcohol-only models (weights, SMOTE: -0.002 to -0.05). E40 total SO2 / pH on top of alcohol (a line in SO2 adds nothing once alcohol is known). E41 CORAL, calibration and QWK-cost losses (within +/-0.001, or worse for median-like losses). E42 Confidence-Aware Learning (within +/-0.001). E43 LinearSVR on alcohol (= the OLS line, 0.4165). E44 HistGradientBoosting (alcohol 0.4165; all features 0.4197, = `lgbm_reg`) and LinearSVR on all features (0.4067-0.4126, above Ridge 0.4050 but below the trees). E45 IsolationForest gate with fallbacks (AUC 0.53 for errors; every fixed fallback loses). E46 VotingRegressor / VotingClassifier (best vote, isotonic + `lgbm_reg`, 0.4209 vs 0.4193, +0.0016 +/- 0.004 and picked from 15 votes, so noise; argmax and hard voting lose 0.05). E47 StackingRegressor of isotonic + `lgbm_reg` (learns about 49 / 51 weights; 0.4190-0.4200, below the 50/50 vote's 0.4209 and level with `lgbm_reg`). E48 IsolationForest per class on the chemistry without alcohol (AUC 0.506 for errors, chance; every fallback loses). E49 the reverse, a chemistry-only model gated by alcohol IsolationForests (the gate finds errors, AUC 0.56, but the hybrid is below the alcohol tree on 15/15 folds at every rate). E50 a chemistry-only LightGBM inside each confused alcohol zone of the tree (AUC 0.53-0.55 for the confused pair; the one gain, +0.003 at 12-12.65 %, is mostly kept by shuffled scores). E51 feature by feature and in pairs inside those zones (best CV AUC 0.52-0.55, at the shuffled-label chance level; the one consistent effect, lower pH for 7s than 6s, is about 0.2 SD). In QWK, single features in z56 / z10 / z67 are within +/-0.0014 of the tree; pH in the 12-12.65 % zone gains +0.0052 (13/15 folds; +0.0046, 20/2 on 25 fresh folds), about 0.003-0.004 beyond its shuffle control: but that was against fold trees that mostly give that band class 7; against S5's all-8 band the pH split gains -0.0004 (13/12 folds). Submitted as S8 (`alcohol_tree_ph.csv`): public LB 0.4441, -0.0018 vs S5. Every zone's best feature at once: +0.0019 vs the CV tree. No change to the picks. |
 | Best public LB | 0.4459: `alcohol_tree.csv` (S5, alcohol-only tree), level with `ens_nnls.csv` (0.4446) within noise |
 | Planned final picks | `alcohol_tree.csv` (S5: glass box, five rules, best public LB) + `ens_single_lgbm_reg.csv` (S3: best nested CV, exact TreeSHAP). `ens_nnls.csv` (S2) is the alternative hedge. S7 confirmed S5's 12-12.65 % -> 8 rule: removing it cost 0.0118 on the public LB. |
 | Noise level | about +/-0.009 QWK between CV folds, and probably +/-0.01-0.015 on the public LB. Gaps under 0.005 are noise. |
@@ -39,6 +39,7 @@ of it. Add new experiments at the bottom of section 4 and new rows to the submis
 | S5 | 2026-12-14 | `alcohol_tree.csv` | depth-3 regression tree on alcohol only, 8 leaves (E34) | 0.4183 +/- 0.009 (E34 protocol) | **0.4459** | final pick (glass box); 379 test wines predicted 8 from one leaf |
 | S6 | 2026-12-14 | `ens_single_ontram_hybrid_steps_alcohol.csv` | ONTRAM hybrid + alcohol steps: shape network for alcohol, linear terms for the rest (E12) | 0.4165 +/- 0.009 | 0.4375 | logged late (submitted with E12, before S5); within LB noise of S3 |
 | S7 | 2026-12-15 | `alcohol_isotonic.csv` | isotonic regression on alcohol, no cap (E36) | 0.4168 (E36 protocol) | 0.4341 | probe of S5's class-8 band: identical to S5 except the 379 test wines at 12.0-12.6 % alcohol, which get 7 instead of 8. -0.0118 against S5, so the band helps on the public LB too |
+| S8 | 2026-12-15 | `alcohol_tree_ph.csv` | S5 + pH rule: at 12-12.65 % alcohol, a pH-only LightGBM splits the band (E51) | +0.0046 vs the CV tree, but -0.0004 vs S5's all-8 band (E51 `--vs-s5`) | 0.4441 | identical to S5 except 128 of the 379 band wines (pH 3.33-3.61) moved 8 -> 7. -0.0018 against S5, as the corrected CV predicts: no gain over S5. Not a final pick |
 
 Generated but not submitted: `ens_single_lgbm_sp.csv` (0.4215), `ens_hill.csv` (0.4208), `ens_tutz.csv`
 (0.4173), and the E01 baselines `lgbm.csv` and `ridge.csv`. E08 added `ens_single_cat_reg.csv` (0.4200),
@@ -2102,11 +2103,28 @@ predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 add
   single feature moves QWK beyond noise; the 5-vs-6 confusion under 10 % alcohol is in the labels. The one exception
   is pH in the 12-12.65 % zone: +0.005 QWK over the alcohol tree, about 0.003-0.004 of it from pH itself, holding on
   fresh seeds. It touches about 4 % of the wines and is small next to fold noise (SD about 0.01), but it is
-  explainable as one extra rule. A candidate for a sixth rule on top of S5.
+  explainable as one extra rule. **But see the correction below: against S5, which already predicts 8 for the
+  whole band, the pH rule gains nothing.**
 - **Submission** (`--submit`): the alcohol tree plus the z78 pH model, fitted on all of train, cut points from 5-fold
   OOF (seed 42): OOF QWK 0.4230 against 0.4168 for the tree alone. `submissions/alcohol_tree_ph.csv` differs from S5
   only in 128 of the 379 test wines at 12-12.65 % alcohol, all moved from 8 to 7 (pH 3.33-3.61; the 251 kept at 8 have
-  pH 2.98-3.38). Every other prediction is identical to S5. Not yet submitted to Kaggle.
+  pH 2.98-3.38). Every other prediction is identical to S5. Submitted as S8: **public LB 0.4441, -0.0018 against S5**.
+- **Correction: the gain was against the wrong baseline** (`--vs-s5`, seeds 2029-2033, 25 folds,
+  `results/zone_features_qwk_vs_s5_{folds,summary}.csv`). In most CV folds the tree's cut points put the
+  12-12.65 % band in class 7 (class 8 in only 6 of 25 folds), while the S5 tree, fitted on all of train, puts it in 8.
+  So the grid above measured "pH split vs band = 7", and most of the gain was moving the band's low-pH wines up to 8.
+  Against S5's rule, with the band fixed:
+
+  | band 12-12.65 % | QWK | vs all 8 (S5) | folds better / worse |
+  |---|---:|---:|---|
+  | all 8 (S5's rule) | 0.4200 | | |
+  | split by pH (median of the zone score) | 0.4196 | -0.0004 +/- 0.003 | 13 / 12 |
+  | as the CV tree predicts it (mostly 7) | 0.4162 | -0.0037 +/- 0.004 | 1 / 18 |
+  | all 7 | 0.4152 | -0.0048 +/- 0.004 | 1 / 24 |
+
+  The pH split adds nothing over S5. The real effect is "the band as 8", which S5 already has and S7 confirmed on
+  the public LB (-0.0118 when removed). The S8 public result (-0.0018) fits this. A side finding: the CV protocol
+  undervalues S5, because its folds mostly do not reproduce S5's class-8 band (about +0.004 in the 25 folds).
 
 ## 5. Key findings so far
 

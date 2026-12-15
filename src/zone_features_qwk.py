@@ -22,7 +22,12 @@ z67 residual sugar, z78 pH), against z78 pH alone, on the same fresh seeds 2029-
 With --submit: the alcohol tree plus the pH rule (z78 re-predicted from pH alone), fitted on all of train, cut
 points from 5-fold OOF scores (seed 42); writes submissions/alcohol_tree_ph.csv and compares it with S5.
 
-Usage:  .venv/Scripts/python src/zone_features_qwk.py [--confirm | --combined | --submit]     (about 6 minutes; --confirm under a minute)
+With --vs-s5: the comparison the grid above misses. In most CV folds the alcohol tree's cut points give the 12-12.65 %
+band class 7, while the final S5 tree gives it 8. On seeds 2029-2033 this scores the tree with the band set to all 8
+(S5's rule), all 7, and split by the zone pH model at its training median (high score -> 8, low -> 7). Writes
+results/zone_features_qwk_vs_s5_{folds,summary}.csv.
+
+Usage:  .venv/Scripts/python src/zone_features_qwk.py [--confirm | --combined | --submit | --vs-s5]     (about 6 minutes; --confirm under a minute)
 Writes results/zone_features_qwk_{folds,summary}.csv, or results/zone_features_qwk_confirm_{folds,summary}.csv.
 """
 import sys
@@ -119,6 +124,43 @@ def main(tag=""):
     print(f"\ntree QWK {summ.qwk_tree.iloc[0]:.4f}; done in {time.time() - t0:.0f}s")
 
 
+def vs_s5():
+    train, _ = load_data()
+    y = train[TARGET].to_numpy()
+    A = train[["alcohol"]].to_numpy()
+    P = train[["pH"]].to_numpy()
+    z = zone_of(A[:, 0]) == "z78"
+    labels = np.sort(np.unique(y))
+    rows = []
+    for seed in (2029, 2030, 2031, 2032, 2033):
+        for k, (tr, va) in enumerate(StratifiedKFold(5, shuffle=True, random_state=seed).split(A, y), 1):
+            s_in = np.zeros(len(tr))
+            for a, b in StratifiedKFold(4, shuffle=True, random_state=seed * 10 + k).split(tr, y[tr]):
+                s_in[b] = tree().fit(A[tr[a]], y[tr[a]]).predict(A[tr[b]])
+            p = apply_thresholds(tree().fit(A[tr], y[tr]).predict(A[va]), fit_thresholds(y[tr], s_in, labels), labels)
+            za, zb = tr[z[tr]], z[va]
+            m = lgbm().fit(P[za], y[za])
+            split = np.where(m.predict(P[va][zb]) > np.median(m.predict(P[za])), 8, 7)
+            r = dict(seed=seed, fold=k, tree_band_class=int(np.bincount(p[zb]).argmax()), qwk_tree=qwk(y[va], p))
+            for name, band in (("all8", 8), ("all7", 7), ("ph_split", split)):
+                q = p.copy()
+                q[zb] = band
+                r[f"qwk_{name}"] = qwk(y[va], q)
+            rows.append(r)
+    d = pd.DataFrame(rows)
+    d.to_csv(RESULTS / "zone_features_qwk_vs_s5_folds.csv", index=False, float_format="%.6f")
+    summ = []
+    for name in ("tree", "all7", "ph_split"):
+        g = d[f"qwk_{name}"] - d.qwk_all8
+        summ.append(dict(variant=name, qwk=d[f"qwk_{name}"].mean(), minus_all8=g.mean(), minus_all8_sd=g.std(ddof=0),
+                         better=int((g > 0).sum()), worse=int((g < 0).sum())))
+    summ = pd.DataFrame(summ)
+    summ.to_csv(RESULTS / "zone_features_qwk_vs_s5_summary.csv", index=False, float_format="%.6f")
+    print(f"band all 8 (S5's rule): {d.qwk_all8.mean():.4f}; the CV tree gives the band class 8 in "
+          f"{(d.tree_band_class == 8).sum()} of {len(d)} folds")
+    print(summ.to_string(index=False, float_format=lambda v: f"{v:+.4f}"))
+
+
 def submit():
     """Alcohol tree + pH rule on all of train; prints the OOF QWK of both and the changes against S5."""
     from common import ID, SUBMISSIONS, write_submission
@@ -155,6 +197,9 @@ def submit():
 if __name__ == "__main__":
     if "--submit" in sys.argv:
         submit()
+        sys.exit()
+    if "--vs-s5" in sys.argv:
+        vs_s5()
         sys.exit()
     if "--confirm" in sys.argv:
         OUTER_SEEDS, ZONES = (2029, 2030, 2031, 2032, 2033), ["z78"]
