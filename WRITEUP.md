@@ -1448,6 +1448,57 @@ predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 add
   only when it may drop above 12.65%. Both searches land on the same five rules as S5, which shows that the
   submitted rule was not a lucky pick of settings.
 
+### E39: class rebalancing for the alcohol-only tree and isotonic models (2026-12-15)
+- **Question:** E17 found that every common imbalance fix lowers QWK for LightGBM on all 11 features. Does the same
+  hold for the alcohol-only models, where the picture is simplest (one feature, a handful of leaves)?
+- **Setup:** `src/alcohol_imbalance.py` (about 1 minute). Base models, all on alcohol alone: the E34 tree (depth 3,
+  min leaf 100), the E38 isotonic model (floor 0.2, cap 12.65), and a classifier tree with the same shape scored by
+  its expected class. Rebalancing variants:
+  - `w_sqrt`: sample weights (n_max / n_class)^0.5.
+  - `w_balanced`: sample weights n / (6 n_class), so every class carries the same total weight.
+  - `smote`: every class oversampled to the majority size. With one feature, SMOTE places a synthetic wine between a
+    wine's alcohol and one of its 5 nearest same-class neighbours. Training folds only.
+  - `cuts_bal_acc`: the unweighted score with cut points fitted for balanced accuracy instead of QWK.
+  - `argmax`: the classifier tree's most likely class, with no cut points, with and without balanced weights.
+
+  Isotonic regression takes the weights through PAV and a weighted mean above the cap. E38 protocol: 15 outer folds,
+  cut points on 4-fold inner OOF scores, paired against the unweighted tree. Recall and precision are pooled over the
+  held-out rows of each seed and averaged over the 3 seeds.
+- **Results** (`results/alcohol_imbalance_{folds,summary,leaves}.csv`, `figures/alcohol_imbalance.png`):
+
+  | variant | QWK (15 folds) | vs tree | folds better / worse | balanced acc. | recall 3-4 | recall 8 | predicted 3-4 / 8 per seed |
+  |---|---:|---:|---|---:|---:|---:|---:|
+  | tree | 0.4172 | | | 0.281 | 0.000 | 0.015 | 0 / 111 |
+  | tree, `w_sqrt` | 0.4148 | -0.0024 | 0 / 4 | 0.283 | 0.001 | 0.007 | 30 / 40 |
+  | tree, `w_balanced` | 0.3685 | -0.0487 | 0 / 15 | 0.259 | 0.003 | 0.025 | 69 / 138 |
+  | tree, SMOTE | 0.3735 | -0.0437 | 1 / 14 | 0.259 | 0.009 | 0.029 | 145 / 220 |
+  | tree, balanced-accuracy cut points | 0.4168 | -0.0004 | 1 / 2 | 0.284 | 0.000 | 0.000 | 0 / 0 |
+  | isotonic | 0.4189 | +0.0018 | 10 / 3 | 0.282 | 0.000 | 0.047 | 1 / 218 |
+  | isotonic, `w_sqrt` | 0.4186 | +0.0014 | 10 / 4 | 0.281 | 0.000 | 0.051 | 1 / 243 |
+  | isotonic, `w_balanced` | 0.4091 | -0.0081 | 8 / 5 | 0.280 | 0.001 | 0.018 | 40 / 99 |
+  | isotonic, SMOTE | 0.4109 | -0.0063 | 4 / 3 | 0.281 | 0.001 | 0.015 | 40 / 92 |
+  | classifier tree | 0.4170 | -0.0002 | 2 / 3 | 0.280 | 0.000 | 0.018 | 0 / 150 |
+  | classifier tree, `w_balanced` | 0.3871 | -0.0301 | 0 / 15 | 0.267 | 0.002 | 0.000 | 48 / 0 |
+  | classifier tree, argmax | 0.3646 | -0.0526 | 0 / 15 | 0.242 | 0.000 | 0.000 | 0 / 0 |
+  | classifier tree, `w_balanced`, argmax | 0.1774 | -0.2398 | 0 / 15 | 0.287 | 0.216 | 0.007 | 2517 / 124 |
+
+  - **Rebalancing does not raise the per-class metrics.** Balanced accuracy stays at 0.26-0.29 in every variant,
+    and recall for classes 3-4 stays at or below 0.01 everywhere except the balanced argmax. With alcohol as the only
+    feature, classes 3-4 sit inside class 5's alcohol range, so no weighting can separate them.
+  - **The cost grows with the strength of the rebalancing.** `w_sqrt` is close to free (the isotonic rule does not
+    change at all), `w_balanced` and SMOTE cost 0.006-0.049. Weights pull each leaf's mean towards the rare classes;
+    the cut points then follow the new score, and the rule fitted on all of train becomes non-monotone. The balanced
+    tree reads 3 below 9.06 %, then 5, 6, 5, 7, 6, 7, and the SMOTE tree switches class seven times. The isotonic
+    model resists this better because PAV keeps it monotone.
+  - **The only variant that finds classes 3-4 is useless.** The balanced classifier with argmax raises recall for 3-4
+    to 0.22, but it labels about 2,500 wines per seed (17 %) as 3-4 with 5 % precision, and its rule sends
+    10.46-10.96 % alcohol to class 3. QWK falls to 0.18.
+  - **Balanced-accuracy cut points** keep the tree's three classes and score the same as QWK cut points: the score
+    is the bottleneck, not the cut-point objective.
+- **Takeaway:** as in E17, rebalancing trades QWK for nothing. The rare classes are not under-weighted; they are
+  indistinguishable from class 5 on alcohol. The unweighted models with QWK cut points stay the choice, and S5 is
+  unchanged.
+
 ### E40: does total SO2 (or pH) have a staircase like alcohol? (2026-12-14)
 - **Goal:** the alcohol-only models mix up 5 and 6 (2,815 true 6s sit below 9.98 % alcohol, where 5s are 63 % of
   wines). After alcohol, the largest 5-vs-6 mean gaps are total SO2 (-0.18 SD) and pH (+0.10 SD). Check whether
