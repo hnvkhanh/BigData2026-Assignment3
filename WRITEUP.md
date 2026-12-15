@@ -12,7 +12,7 @@ of it. Add new experiments at the bottom of section 4 and new rows to the submis
 | Best interpretable-by-design model | 0.4183: an 8-leaf depth-3 tree on alcohol only (E34), five rules. It ties `lgbm_reg` on the same folds (0.4178 in that protocol). The CLM + alcohol steps (`clm_steps`, E11-E12, 14 coefficients) scores 0.4168. In the 15-fold E38 protocol: isotonic on alcohol (cap 12.65) 0.4189, the tree 0.4172, `lgbm_reg` 0.4193 (E44). |
 | Tried since E38, no change to the picks | E39 class rebalancing on the alcohol-only models (weights, SMOTE: -0.002 to -0.05). E40 total SO2 / pH on top of alcohol (a line in SO2 adds nothing once alcohol is known). E41 CORAL, calibration and QWK-cost losses (within +/-0.001, or worse for median-like losses). E42 Confidence-Aware Learning (within +/-0.001). E43 LinearSVR on alcohol (= the OLS line, 0.4165). E44 HistGradientBoosting (alcohol 0.4165; all features 0.4197, = `lgbm_reg`) and LinearSVR on all features (0.4067-0.4126, above Ridge 0.4050 but below the trees). E45 IsolationForest gate with fallbacks (AUC 0.53 for errors; every fixed fallback loses). E46 VotingRegressor / VotingClassifier (best vote, isotonic + `lgbm_reg`, 0.4209 vs 0.4193, +0.0016 +/- 0.004 and picked from 15 votes, so noise; argmax and hard voting lose 0.05). |
 | Best public LB | 0.4459: `alcohol_tree.csv` (S5, alcohol-only tree), level with `ens_nnls.csv` (0.4446) within noise |
-| Planned final picks | `alcohol_tree.csv` (S5: glass box, five rules, best public LB) + `ens_single_lgbm_reg.csv` (S3: best nested CV, exact TreeSHAP). `ens_nnls.csv` (S2) is the alternative hedge. |
+| Planned final picks | `alcohol_tree.csv` (S5: glass box, five rules, best public LB) + `ens_single_lgbm_reg.csv` (S3: best nested CV, exact TreeSHAP). `ens_nnls.csv` (S2) is the alternative hedge. S7 confirmed S5's 12-12.65 % -> 8 rule: removing it cost 0.0118 on the public LB. |
 | Noise level | about +/-0.009 QWK between CV folds, and probably +/-0.01-0.015 on the public LB. Gaps under 0.005 are noise. |
 
 ## 2. Evaluation protocol
@@ -38,6 +38,7 @@ of it. Add new experiments at the bottom of section 4 and new rows to the submis
 | S4 | 2026-12-14 | `single_tree.csv` | single depth-3 regression tree, 8 leaves (E26) | 0.4057 +/- 0.023 | 0.4414 | glass-box reference; LB tie with S3 is within noise |
 | S5 | 2026-12-14 | `alcohol_tree.csv` | depth-3 regression tree on alcohol only, 8 leaves (E34) | 0.4183 +/- 0.009 (E34 protocol) | **0.4459** | final pick (glass box); 379 test wines predicted 8 from one leaf |
 | S6 | 2026-12-14 | `ens_single_ontram_hybrid_steps_alcohol.csv` | ONTRAM hybrid + alcohol steps: shape network for alcohol, linear terms for the rest (E12) | 0.4165 +/- 0.009 | 0.4375 | logged late (submitted with E12, before S5); within LB noise of S3 |
+| S7 | 2026-12-15 | `alcohol_isotonic.csv` | isotonic regression on alcohol, no cap (E36) | 0.4168 (E36 protocol) | 0.4341 | probe of S5's class-8 band: identical to S5 except the 379 test wines at 12.0-12.6 % alcohol, which get 7 instead of 8. -0.0118 against S5, so the band helps on the public LB too |
 
 Generated but not submitted: `ens_single_lgbm_sp.csv` (0.4215), `ens_hill.csv` (0.4208), `ens_tutz.csv`
 (0.4173), and the E01 baselines `lgbm.csv` and `ridge.csv`. E08 added `ens_single_cat_reg.csv` (0.4200),
@@ -1353,7 +1354,8 @@ predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 add
   - It can only go up, so the 12%+ band is one step at 6.45, pooling the peak at 12-12.6% (about 6.5) with the dip
     at 13%+ (about 6.0). That step is below the 7|8 cut point (6.67), so class 8 is never predicted.
   - scikit-learn interpolates linearly between neighbouring training values, so the steps are slightly sloped.
-  - `submissions/alcohol_isotonic.csv` has not been submitted.
+  - `submissions/alcohol_isotonic.csv` was submitted as S7 (public LB 0.4341, 0.0118 below S5). It differs from S5
+    only in the 12.0-12.6 % band, so the gap is the value of predicting class 8 there.
 - **Takeaway:** the best monotone function of alcohol is a staircase at whole numbers. Four different alcohol-only
   models (tree, line, polynomial, isotonic) all score 0.416-0.417, so that is the ceiling for alcohol alone,
   whatever shape the model takes.
