@@ -9,7 +9,8 @@ of it. Add new experiments at the bottom of section 4 and new rows to the submis
 | | |
 |---|---|
 | Best nested-CV QWK | 0.4215: LightGBM regression (`single:lgbm_reg`), tied with `single:lgbm_sp`. CatBoost scores 0.4200 (E08). |
-| Best interpretable-by-design model | 0.4183: an 8-leaf depth-3 tree on alcohol only (E34), five rules. It ties `lgbm_reg` on the same folds (0.4178 in that protocol). The CLM + alcohol steps (`clm_steps`, E11-E12, 14 coefficients) scores 0.4168. |
+| Best interpretable-by-design model | 0.4183: an 8-leaf depth-3 tree on alcohol only (E34), five rules. It ties `lgbm_reg` on the same folds (0.4178 in that protocol). The CLM + alcohol steps (`clm_steps`, E11-E12, 14 coefficients) scores 0.4168. In the 15-fold E38 protocol: isotonic on alcohol (cap 12.65) 0.4189, the tree 0.4172, `lgbm_reg` 0.4193 (E44). |
+| Tried since E38, no change to the picks | E39 class rebalancing on the alcohol-only models (weights, SMOTE: -0.002 to -0.05). E40 total SO2 / pH on top of alcohol (a line in SO2 adds nothing once alcohol is known). E41 CORAL, calibration and QWK-cost losses (within +/-0.001, or worse for median-like losses). E42 Confidence-Aware Learning (within +/-0.001). E43 LinearSVR on alcohol (= the OLS line, 0.4165). E44 HistGradientBoosting (alcohol 0.4165; all features 0.4197, = `lgbm_reg`) and LinearSVR on all features (0.4067-0.4126, above Ridge 0.4050 but below the trees). |
 | Best public LB | 0.4459: `alcohol_tree.csv` (S5, alcohol-only tree), level with `ens_nnls.csv` (0.4446) within noise |
 | Planned final picks | `alcohol_tree.csv` (S5: glass box, five rules, best public LB) + `ens_single_lgbm_reg.csv` (S3: best nested CV, exact TreeSHAP). `ens_nnls.csv` (S2) is the alternative hedge. |
 | Noise level | about +/-0.009 QWK between CV folds, and probably +/-0.01-0.015 on the public LB. Gaps under 0.005 are noise. |
