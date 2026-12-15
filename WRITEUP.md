@@ -1615,6 +1615,50 @@ predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 add
 - **Takeaway:** LinearSVR adds nothing over OLS on alcohol alone, and both stay below the isotonic step function.
   S5 is unchanged.
 
+### E44: HistGradientBoostingRegressor (alcohol only and all features), LinearSVR on all features (2026-12-15)
+- **Question:** does scikit-learn's HistGradientBoostingRegressor match the alcohol-only models and `lgbm_reg`, and
+  does LinearSVR do better than Ridge on all 11 features? Which of them stay explainable?
+- **Setup:** `src/hgb_svr.py` (about 3 minutes). HGB uses the `lgbm_reg` settings (lr 0.01, 7 leaves, min leaf 100,
+  L2 5, 800 trees, no early stopping; HGB has no row or column subsampling). `hgb_alc_mono` adds a monotone
+  increasing constraint on alcohol. LinearSVR (C = 1) runs on standardised features with epsilon 0 or 0.5;
+  `svr_all_steps` adds the 0/1 indicators alcohol >= 10, 11, 12. E38 protocol: 15 outer folds, cut points on 4-fold
+  inner OOF scores. Alcohol-only variants are paired against the depth-3 tree, all-feature variants against
+  `lgbm_reg`.
+- **Results** (`results/hgb_svr_{folds,summary,coefs}.csv`):
+
+  | features | model | QWK (15 folds) | vs reference | folds better / worse | predicted class 8 per seed |
+  |---|---|---:|---:|---|---:|
+  | alcohol | depth-3 tree (E34, reference) | 0.4172 | | | 111 |
+  | alcohol | isotonic (E38) | 0.4189 | +0.0018 | 10 / 3 | 218 |
+  | alcohol | HGB | 0.4165 | -0.0007 +/- 0.002 | 3 / 3 | 63 |
+  | alcohol | HGB, monotone in alcohol | 0.4158 | -0.0014 +/- 0.002 | 0 / 5 | 0 |
+  | all | `lgbm_reg` (reference) | 0.4193 | | | 197 |
+  | all | HGB | 0.4197 | +0.0004 +/- 0.005 | 10 / 5 | 253 |
+  | all | Ridge | 0.4050 | -0.0143 +/- 0.005 | 0 / 15 | 0 |
+  | all | LinearSVR eps 0 | 0.4067 | -0.0126 +/- 0.005 | 0 / 15 | 0 |
+  | all | LinearSVR eps 0.5 | 0.4126 | -0.0067 +/- 0.004 | 1 / 14 | 0 |
+  | all | LinearSVR eps 0 + alcohol steps | 0.3721 | -0.0472 +/- 0.009 | 0 / 15 | 593 |
+
+  - **HGB = LightGBM.** Both are histogram gradient boosting, and with the same settings they agree within fold
+    noise (+0.0004 +/- 0.005 on all features). On alcohol alone, HGB lands on the same staircase as the tree. The
+    monotone constraint costs a little because it forbids the dip above about 12.7 % and then never predicts class 8.
+  - **LinearSVR beats Ridge but not the trees.** All linear models put almost all the weight on alcohol (0.29-0.48 per
+    SD; every other feature is below 0.045). They cannot fit the steps at 10, 11 and 12 % or the dip at the top, so
+    they lose 0.007-0.014 to `lgbm_reg` in every fold. Epsilon 0.5 does best among them: its tube ignores the
+    +/-0.5 label noise around each class, which flattens the line (alcohol 0.29 per SD against 0.48 at epsilon 0).
+  - **Adding steps breaks the L1 fit.** With the three alcohol indicators, the median fit sets every chemistry
+    coefficient to 0 and the >= 11 step to 0, and predicts exactly 5, 6 or 7 for every wine (8108 / 6146 / 746 wines
+    on all of train). Cut points cannot split ties, so the model can output only three classes. The median of an
+    integer label is itself an integer, which is the E41 finding again: median-like losses leave the cut points
+    nothing in between to work with.
+  - **Explainability:** LinearSVR is as explainable as Ridge (one weight per feature; table in
+    `hgb_svr_coefs.csv`), and it tells the same story: alcohol, then a small negative total SO2 effect. HGB is a
+    black-box ensemble of 800 trees like `lgbm_reg`, explainable only after the fact (SHAP, as in
+    `src/explain_shap.py`). On alcohol alone it adds nothing over the 8-leaf tree or isotonic step function, which
+    are readable directly.
+- **Takeaway:** HGB is a drop-in replacement for LightGBM with the same score, and LinearSVR is a slightly better
+  linear baseline than Ridge but still about 0.007 below the boosted models. Neither changes the choice of S5.
+
 ## 5. Key findings so far
 
 1. **The noise ceiling is low.** Every reasonable model or ensemble scores 0.417-0.4215 in nested CV.

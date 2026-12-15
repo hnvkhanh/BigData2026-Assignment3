@@ -1,0 +1,15 @@
+feature,ridge_all,svr_all,svr_all_eps0.5,svr_all_steps
+alcohol,0.3162,0.4797,0.2858,0.0000
+total sulfur dioxide,-0.0425,-0.0317,-0.0112,-0.0000
+fixed acidity,0.0217,0.0287,0.0079,-0.0000
+sulphates,0.0187,0.0199,0.0045,-0.0000
+volatile acidity,0.0134,0.0162,0.0018,0.0000
+residual sugar,0.0019,0.0141,0.0012,0.0000
+free sulfur dioxide,0.0249,0.0133,0.0052,0.0000
+chlorides,0.0122,0.0097,0.0024,-0.0000
+pH,-0.0041,0.0072,-0.0032,0.0000
+citric acid,-0.0112,-0.0051,-0.0070,-0.0000
+density,-0.0028,-0.0014,0.0032,0.0000
+alcohol >= 10,,,,0.4984
+alcohol >= 11,,,,-0.0000
+alcohol >= 12,,,,0.2174
