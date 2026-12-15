@@ -1,0 +1,451 @@
+seed,fold,model,decision,qwk,n_pred_8
+2026,1,tree,cut points,0.429303,108
+2026,1,iso,cut points,0.427181,12
+2026,1,lgbm,cut points,0.428125,83
+2026,1,svr,cut points,0.424082,0
+2026,1,vote_reg:tree+iso,cut points,0.429303,108
+2026,1,vote_reg:tree+lgbm,cut points,0.426813,93
+2026,1,vote_reg:tree+svr,cut points,0.425836,0
+2026,1,vote_reg:iso+lgbm,cut points,0.427473,89
+2026,1,vote_reg:iso+svr,cut points,0.425860,75
+2026,1,vote_reg:lgbm+svr,cut points,0.426993,115
+2026,1,vote_reg:tree+iso+lgbm,cut points,0.428547,106
+2026,1,vote_reg:tree+iso+svr,cut points,0.427203,111
+2026,1,vote_reg:tree+lgbm+svr,cut points,0.425754,0
+2026,1,vote_reg:iso+lgbm+svr,cut points,0.425691,0
+2026,1,vote_reg:tree+iso+lgbm+svr,cut points,0.427045,92
+2026,1,tree_clf,cut points,0.426825,0
+2026,1,lgbm_clf,cut points,0.424979,0
+2026,1,logreg,cut points,0.416616,0
+2026,1,vote_soft:tree_clf+lgbm_clf,cut points,0.426337,0
+2026,1,vote_soft:tree_clf+logreg,cut points,0.426277,0
+2026,1,vote_soft:lgbm_clf+logreg,cut points,0.426758,0
+2026,1,vote_soft:tree_clf+lgbm_clf+logreg,cut points,0.426419,0
+2026,1,vote_soft:tree_clf+lgbm_clf,argmax,0.380689,0
+2026,1,vote_hard:tree_clf+lgbm_clf,majority,0.374732,0
+2026,1,vote_soft:tree_clf+logreg,argmax,0.378105,0
+2026,1,vote_hard:tree_clf+logreg,majority,0.367258,0
+2026,1,vote_soft:lgbm_clf+logreg,argmax,0.387281,0
+2026,1,vote_hard:lgbm_clf+logreg,majority,0.368567,0
+2026,1,vote_soft:tree_clf+lgbm_clf+logreg,argmax,0.381120,0
+2026,1,vote_hard:tree_clf+lgbm_clf+logreg,majority,0.381431,0
+2026,2,tree,cut points,0.407913,0
+2026,2,iso,cut points,0.408665,10
+2026,2,lgbm,cut points,0.410701,59
+2026,2,svr,cut points,0.405953,0
+2026,2,vote_reg:tree+iso,cut points,0.408771,122
+2026,2,vote_reg:tree+lgbm,cut points,0.411126,95
+2026,2,vote_reg:tree+svr,cut points,0.407231,0
+2026,2,vote_reg:iso+lgbm,cut points,0.411322,101
+2026,2,vote_reg:iso+svr,cut points,0.407527,0
+2026,2,vote_reg:lgbm+svr,cut points,0.408547,0
+2026,2,vote_reg:tree+iso+lgbm,cut points,0.411487,105
+2026,2,vote_reg:tree+iso+svr,cut points,0.408209,0
+2026,2,vote_reg:tree+lgbm+svr,cut points,0.410299,88
+2026,2,vote_reg:iso+lgbm+svr,cut points,0.411641,80
+2026,2,vote_reg:tree+iso+lgbm+svr,cut points,0.412332,75
+2026,2,tree_clf,cut points,0.407913,0
+2026,2,lgbm_clf,cut points,0.409152,61
+2026,2,logreg,cut points,0.392399,1
+2026,2,vote_soft:tree_clf+lgbm_clf,cut points,0.409898,39
+2026,2,vote_soft:tree_clf+logreg,cut points,0.408412,0
+2026,2,vote_soft:lgbm_clf+logreg,cut points,0.406828,0
+2026,2,vote_soft:tree_clf+lgbm_clf+logreg,cut points,0.409530,114
+2026,2,vote_soft:tree_clf+lgbm_clf,argmax,0.369684,0
+2026,2,vote_hard:tree_clf+lgbm_clf,majority,0.362721,0
+2026,2,vote_soft:tree_clf+logreg,argmax,0.370567,0
+2026,2,vote_hard:tree_clf+logreg,majority,0.350106,0
+2026,2,vote_soft:lgbm_clf+logreg,argmax,0.369765,0
+2026,2,vote_hard:lgbm_clf+logreg,majority,0.352383,0
+2026,2,vote_soft:tree_clf+lgbm_clf+logreg,argmax,0.371901,0
+2026,2,vote_hard:tree_clf+lgbm_clf+logreg,majority,0.369852,0
+2026,3,tree,cut points,0.408017,0
+2026,3,iso,cut points,0.411806,110
+2026,3,lgbm,cut points,0.408968,0
+2026,3,svr,cut points,0.401693,0
+2026,3,vote_reg:tree+iso,cut points,0.411806,110
+2026,3,vote_reg:tree+lgbm,cut points,0.410810,114
+2026,3,vote_reg:tree+svr,cut points,0.408017,0
+2026,3,vote_reg:iso+lgbm,cut points,0.411859,113
+2026,3,vote_reg:iso+svr,cut points,0.408017,0
+2026,3,vote_reg:lgbm+svr,cut points,0.404650,0
+2026,3,vote_reg:tree+iso+lgbm,cut points,0.411806,110
+2026,3,vote_reg:tree+iso+svr,cut points,0.409968,71
+2026,3,vote_reg:tree+lgbm+svr,cut points,0.404650,0
+2026,3,vote_reg:iso+lgbm+svr,cut points,0.407017,0
+2026,3,vote_reg:tree+iso+lgbm+svr,cut points,0.411572,75
+2026,3,tree_clf,cut points,0.408017,0
+2026,3,lgbm_clf,cut points,0.405527,0
+2026,3,logreg,cut points,0.387120,0
+2026,3,vote_soft:tree_clf+lgbm_clf,cut points,0.410715,121
+2026,3,vote_soft:tree_clf+logreg,cut points,0.404323,0
+2026,3,vote_soft:lgbm_clf+logreg,cut points,0.403576,0
+2026,3,vote_soft:tree_clf+lgbm_clf+logreg,cut points,0.405367,0
+2026,3,vote_soft:tree_clf+lgbm_clf,argmax,0.348511,0
+2026,3,vote_hard:tree_clf+lgbm_clf,majority,0.347091,0
+2026,3,vote_soft:tree_clf+logreg,argmax,0.350221,0
+2026,3,vote_hard:tree_clf+logreg,majority,0.336780,0
+2026,3,vote_soft:lgbm_clf+logreg,argmax,0.363196,0
+2026,3,vote_hard:lgbm_clf+logreg,majority,0.344159,0
+2026,3,vote_soft:tree_clf+lgbm_clf+logreg,argmax,0.351739,0
+2026,3,vote_hard:tree_clf+lgbm_clf+logreg,majority,0.355474,0
+2026,4,tree,cut points,0.425059,0
+2026,4,iso,cut points,0.425820,8
+2026,4,lgbm,cut points,0.421621,0
+2026,4,svr,cut points,0.422994,0
+2026,4,vote_reg:tree+iso,cut points,0.425059,0
+2026,4,vote_reg:tree+lgbm,cut points,0.425549,0
+2026,4,vote_reg:tree+svr,cut points,0.425059,0
+2026,4,vote_reg:iso+lgbm,cut points,0.432364,77
+2026,4,vote_reg:iso+svr,cut points,0.425052,0
+2026,4,vote_reg:lgbm+svr,cut points,0.425131,0
+2026,4,vote_reg:tree+iso+lgbm,cut points,0.433457,94
+2026,4,vote_reg:tree+iso+svr,cut points,0.425059,0
+2026,4,vote_reg:tree+lgbm+svr,cut points,0.426322,0
+2026,4,vote_reg:iso+lgbm+svr,cut points,0.425066,0
+2026,4,vote_reg:tree+iso+lgbm+svr,cut points,0.425059,0
+2026,4,tree_clf,cut points,0.428751,150
+2026,4,lgbm_clf,cut points,0.428376,46
+2026,4,logreg,cut points,0.394719,0
+2026,4,vote_soft:tree_clf+lgbm_clf,cut points,0.426741,0
+2026,4,vote_soft:tree_clf+logreg,cut points,0.425059,0
+2026,4,vote_soft:lgbm_clf+logreg,cut points,0.419789,0
+2026,4,vote_soft:tree_clf+lgbm_clf+logreg,cut points,0.425588,0
+2026,4,vote_soft:tree_clf+lgbm_clf,argmax,0.364668,0
+2026,4,vote_hard:tree_clf+lgbm_clf,majority,0.352675,0
+2026,4,vote_soft:tree_clf+logreg,argmax,0.366273,0
+2026,4,vote_hard:tree_clf+logreg,majority,0.336865,0
+2026,4,vote_soft:lgbm_clf+logreg,argmax,0.347507,0
+2026,4,vote_hard:lgbm_clf+logreg,majority,0.329400,0
+2026,4,vote_soft:tree_clf+lgbm_clf+logreg,argmax,0.358359,0
+2026,4,vote_hard:tree_clf+lgbm_clf+logreg,majority,0.354333,0
+2026,5,tree,cut points,0.416185,0
+2026,5,iso,cut points,0.423142,107
+2026,5,lgbm,cut points,0.421963,71
+2026,5,svr,cut points,0.410885,0
+2026,5,vote_reg:tree+iso,cut points,0.416185,0
+2026,5,vote_reg:tree+lgbm,cut points,0.415788,0
+2026,5,vote_reg:tree+svr,cut points,0.416185,0
+2026,5,vote_reg:iso+lgbm,cut points,0.424332,84
+2026,5,vote_reg:iso+svr,cut points,0.416185,0
+2026,5,vote_reg:lgbm+svr,cut points,0.417379,12
+2026,5,vote_reg:tree+iso+lgbm,cut points,0.415512,0
+2026,5,vote_reg:tree+iso+svr,cut points,0.416185,0
+2026,5,vote_reg:tree+lgbm+svr,cut points,0.423550,105
+2026,5,vote_reg:iso+lgbm+svr,cut points,0.416397,0
+2026,5,vote_reg:tree+iso+lgbm+svr,cut points,0.416185,0
+2026,5,tree_clf,cut points,0.416185,0
+2026,5,lgbm_clf,cut points,0.422434,60
+2026,5,logreg,cut points,0.406181,0
+2026,5,vote_soft:tree_clf+lgbm_clf,cut points,0.416403,0
+2026,5,vote_soft:tree_clf+logreg,cut points,0.414655,0
+2026,5,vote_soft:lgbm_clf+logreg,cut points,0.416049,0
+2026,5,vote_soft:tree_clf+lgbm_clf+logreg,cut points,0.422476,108
+2026,5,vote_soft:tree_clf+lgbm_clf,argmax,0.369052,0
+2026,5,vote_hard:tree_clf+lgbm_clf,majority,0.360400,0
+2026,5,vote_soft:tree_clf+logreg,argmax,0.362270,0
+2026,5,vote_hard:tree_clf+logreg,majority,0.355156,0
+2026,5,vote_soft:lgbm_clf+logreg,argmax,0.370223,0
+2026,5,vote_hard:lgbm_clf+logreg,majority,0.354564,0
+2026,5,vote_soft:tree_clf+lgbm_clf+logreg,argmax,0.365016,0
+2026,5,vote_hard:tree_clf+lgbm_clf+logreg,majority,0.365839,0
+2027,1,tree,cut points,0.416031,0
+2027,1,iso,cut points,0.415626,16
+2027,1,lgbm,cut points,0.419198,19
+2027,1,svr,cut points,0.412639,0
+2027,1,vote_reg:tree+iso,cut points,0.414980,0
+2027,1,vote_reg:tree+lgbm,cut points,0.420829,118
+2027,1,vote_reg:tree+svr,cut points,0.414980,0
+2027,1,vote_reg:iso+lgbm,cut points,0.414982,0
+2027,1,vote_reg:iso+svr,cut points,0.414980,0
+2027,1,vote_reg:lgbm+svr,cut points,0.414256,0
+2027,1,vote_reg:tree+iso+lgbm,cut points,0.420051,133
+2027,1,vote_reg:tree+iso+svr,cut points,0.414980,0
+2027,1,vote_reg:tree+lgbm+svr,cut points,0.414980,0
+2027,1,vote_reg:iso+lgbm+svr,cut points,0.424594,85
+2027,1,vote_reg:tree+iso+lgbm+svr,cut points,0.419077,124
+2027,1,tree_clf,cut points,0.416031,0
+2027,1,lgbm_clf,cut points,0.417082,52
+2027,1,logreg,cut points,0.389308,0
+2027,1,vote_soft:tree_clf+lgbm_clf,cut points,0.417016,50
+2027,1,vote_soft:tree_clf+logreg,cut points,0.416031,0
+2027,1,vote_soft:lgbm_clf+logreg,cut points,0.414870,0
+2027,1,vote_soft:tree_clf+lgbm_clf+logreg,cut points,0.421194,60
+2027,1,vote_soft:tree_clf+lgbm_clf,argmax,0.374677,0
+2027,1,vote_hard:tree_clf+lgbm_clf,majority,0.366328,0
+2027,1,vote_soft:tree_clf+logreg,argmax,0.375635,0
+2027,1,vote_hard:tree_clf+logreg,majority,0.351378,0
+2027,1,vote_soft:lgbm_clf+logreg,argmax,0.373084,0
+2027,1,vote_hard:lgbm_clf+logreg,majority,0.351379,0
+2027,1,vote_soft:tree_clf+lgbm_clf+logreg,argmax,0.375710,0
+2027,1,vote_hard:tree_clf+lgbm_clf+logreg,majority,0.374450,0
+2027,2,tree,cut points,0.407466,0
+2027,2,iso,cut points,0.407466,0
+2027,2,lgbm,cut points,0.409359,0
+2027,2,svr,cut points,0.402503,0
+2027,2,vote_reg:tree+iso,cut points,0.407466,0
+2027,2,vote_reg:tree+lgbm,cut points,0.414860,92
+2027,2,vote_reg:tree+svr,cut points,0.407466,0
+2027,2,vote_reg:iso+lgbm,cut points,0.412492,92
+2027,2,vote_reg:iso+svr,cut points,0.407466,0
+2027,2,vote_reg:lgbm+svr,cut points,0.408308,0
+2027,2,vote_reg:tree+iso+lgbm,cut points,0.406955,0
+2027,2,vote_reg:tree+iso+svr,cut points,0.407466,0
+2027,2,vote_reg:tree+lgbm+svr,cut points,0.407676,0
+2027,2,vote_reg:iso+lgbm+svr,cut points,0.407698,0
+2027,2,vote_reg:tree+iso+lgbm+svr,cut points,0.412696,115
+2027,2,tree_clf,cut points,0.405138,153
+2027,2,lgbm_clf,cut points,0.413819,73
+2027,2,logreg,cut points,0.391085,0
+2027,2,vote_soft:tree_clf+lgbm_clf,cut points,0.412221,104
+2027,2,vote_soft:tree_clf+logreg,cut points,0.407466,0
+2027,2,vote_soft:lgbm_clf+logreg,cut points,0.406112,116
+2027,2,vote_soft:tree_clf+lgbm_clf+logreg,cut points,0.407255,0
+2027,2,vote_soft:tree_clf+lgbm_clf,argmax,0.356350,0
+2027,2,vote_hard:tree_clf+lgbm_clf,majority,0.352278,0
+2027,2,vote_soft:tree_clf+logreg,argmax,0.355918,0
+2027,2,vote_hard:tree_clf+logreg,majority,0.335876,0
+2027,2,vote_soft:lgbm_clf+logreg,argmax,0.351174,0
+2027,2,vote_hard:lgbm_clf+logreg,majority,0.336542,0
+2027,2,vote_soft:tree_clf+lgbm_clf+logreg,argmax,0.353924,0
+2027,2,vote_hard:tree_clf+lgbm_clf+logreg,majority,0.352540,0
+2027,3,tree,cut points,0.415660,0
+2027,3,iso,cut points,0.421207,58
+2027,3,lgbm,cut points,0.414648,0
+2027,3,svr,cut points,0.405817,0
+2027,3,vote_reg:tree+iso,cut points,0.416401,6
+2027,3,vote_reg:tree+lgbm,cut points,0.415663,0
+2027,3,vote_reg:tree+svr,cut points,0.415660,0
+2027,3,vote_reg:iso+lgbm,cut points,0.419214,42
+2027,3,vote_reg:iso+svr,cut points,0.415868,0
+2027,3,vote_reg:lgbm+svr,cut points,0.412521,0
+2027,3,vote_reg:tree+iso+lgbm,cut points,0.419353,39
+2027,3,vote_reg:tree+iso+svr,cut points,0.415660,0
+2027,3,vote_reg:tree+lgbm+svr,cut points,0.415187,0
+2027,3,vote_reg:iso+lgbm+svr,cut points,0.415781,35
+2027,3,vote_reg:tree+iso+lgbm+svr,cut points,0.416693,33
+2027,3,tree_clf,cut points,0.415660,0
+2027,3,lgbm_clf,cut points,0.416144,0
+2027,3,logreg,cut points,0.399823,0
+2027,3,vote_soft:tree_clf+lgbm_clf,cut points,0.415179,0
+2027,3,vote_soft:tree_clf+logreg,cut points,0.416195,0
+2027,3,vote_soft:lgbm_clf+logreg,cut points,0.413172,0
+2027,3,vote_soft:tree_clf+lgbm_clf+logreg,cut points,0.416926,0
+2027,3,vote_soft:tree_clf+lgbm_clf,argmax,0.367530,0
+2027,3,vote_hard:tree_clf+lgbm_clf,majority,0.359185,0
+2027,3,vote_soft:tree_clf+logreg,argmax,0.367417,0
+2027,3,vote_hard:tree_clf+logreg,majority,0.355164,0
+2027,3,vote_soft:lgbm_clf+logreg,argmax,0.367765,0
+2027,3,vote_hard:lgbm_clf+logreg,majority,0.354876,0
+2027,3,vote_soft:tree_clf+lgbm_clf+logreg,argmax,0.366811,0
+2027,3,vote_hard:tree_clf+lgbm_clf+logreg,majority,0.370227,0
+2027,4,tree,cut points,0.417940,0
+2027,4,iso,cut points,0.421008,102
+2027,4,lgbm,cut points,0.423384,64
+2027,4,svr,cut points,0.413639,0
+2027,4,vote_reg:tree+iso,cut points,0.417875,5
+2027,4,vote_reg:tree+lgbm,cut points,0.423062,111
+2027,4,vote_reg:tree+svr,cut points,0.417940,0
+2027,4,vote_reg:iso+lgbm,cut points,0.420522,117
+2027,4,vote_reg:iso+svr,cut points,0.418240,0
+2027,4,vote_reg:lgbm+svr,cut points,0.417379,0
+2027,4,vote_reg:tree+iso+lgbm,cut points,0.421018,103
+2027,4,vote_reg:tree+iso+svr,cut points,0.417427,55
+2027,4,vote_reg:tree+lgbm+svr,cut points,0.422541,60
+2027,4,vote_reg:iso+lgbm+svr,cut points,0.419282,78
+2027,4,vote_reg:tree+iso+lgbm+svr,cut points,0.420299,73
+2027,4,tree_clf,cut points,0.417940,0
+2027,4,lgbm_clf,cut points,0.420336,45
+2027,4,logreg,cut points,0.406101,0
+2027,4,vote_soft:tree_clf+lgbm_clf,cut points,0.422754,119
+2027,4,vote_soft:tree_clf+logreg,cut points,0.417734,0
+2027,4,vote_soft:lgbm_clf+logreg,cut points,0.417284,0
+2027,4,vote_soft:tree_clf+lgbm_clf+logreg,cut points,0.416731,0
+2027,4,vote_soft:tree_clf+lgbm_clf,argmax,0.367995,0
+2027,4,vote_hard:tree_clf+lgbm_clf,majority,0.367109,0
+2027,4,vote_soft:tree_clf+logreg,argmax,0.366858,0
+2027,4,vote_hard:tree_clf+logreg,majority,0.347572,0
+2027,4,vote_soft:lgbm_clf+logreg,argmax,0.375310,0
+2027,4,vote_hard:lgbm_clf+logreg,majority,0.353668,0
+2027,4,vote_soft:tree_clf+lgbm_clf+logreg,argmax,0.368940,0
+2027,4,vote_hard:tree_clf+lgbm_clf+logreg,majority,0.370850,0
+2027,5,tree,cut points,0.426589,0
+2027,5,iso,cut points,0.427007,4
+2027,5,lgbm,cut points,0.431154,43
+2027,5,svr,cut points,0.420290,0
+2027,5,vote_reg:tree+iso,cut points,0.426889,0
+2027,5,vote_reg:tree+lgbm,cut points,0.431784,84
+2027,5,vote_reg:tree+svr,cut points,0.426175,0
+2027,5,vote_reg:iso+lgbm,cut points,0.431682,88
+2027,5,vote_reg:iso+svr,cut points,0.426476,0
+2027,5,vote_reg:lgbm+svr,cut points,0.425464,0
+2027,5,vote_reg:tree+iso+lgbm,cut points,0.429093,98
+2027,5,vote_reg:tree+iso+svr,cut points,0.427747,102
+2027,5,vote_reg:tree+lgbm+svr,cut points,0.427107,0
+2027,5,vote_reg:iso+lgbm+svr,cut points,0.431259,39
+2027,5,vote_reg:tree+iso+lgbm+svr,cut points,0.430999,54
+2027,5,tree_clf,cut points,0.426589,0
+2027,5,lgbm_clf,cut points,0.429260,107
+2027,5,logreg,cut points,0.408903,0
+2027,5,vote_soft:tree_clf+lgbm_clf,cut points,0.426506,0
+2027,5,vote_soft:tree_clf+logreg,cut points,0.423958,0
+2027,5,vote_soft:lgbm_clf+logreg,cut points,0.422793,0
+2027,5,vote_soft:tree_clf+lgbm_clf+logreg,cut points,0.426589,0
+2027,5,vote_soft:tree_clf+lgbm_clf,argmax,0.364079,0
+2027,5,vote_hard:tree_clf+lgbm_clf,majority,0.361028,0
+2027,5,vote_soft:tree_clf+logreg,argmax,0.362509,0
+2027,5,vote_hard:tree_clf+logreg,majority,0.352109,0
+2027,5,vote_soft:lgbm_clf+logreg,argmax,0.374545,0
+2027,5,vote_hard:lgbm_clf+logreg,majority,0.353307,0
+2027,5,vote_soft:tree_clf+lgbm_clf+logreg,argmax,0.362892,0
+2027,5,vote_hard:tree_clf+lgbm_clf+logreg,majority,0.364877,0
+2028,1,tree,cut points,0.435868,0
+2028,1,iso,cut points,0.443666,101
+2028,1,lgbm,cut points,0.439863,86
+2028,1,svr,cut points,0.432367,0
+2028,1,vote_reg:tree+iso,cut points,0.443666,101
+2028,1,vote_reg:tree+lgbm,cut points,0.441968,70
+2028,1,vote_reg:tree+svr,cut points,0.435868,0
+2028,1,vote_reg:iso+lgbm,cut points,0.444737,67
+2028,1,vote_reg:iso+svr,cut points,0.435868,0
+2028,1,vote_reg:lgbm+svr,cut points,0.432748,0
+2028,1,vote_reg:tree+iso+lgbm,cut points,0.442983,81
+2028,1,vote_reg:tree+iso+svr,cut points,0.439431,56
+2028,1,vote_reg:tree+lgbm+svr,cut points,0.441553,69
+2028,1,vote_reg:iso+lgbm+svr,cut points,0.441167,50
+2028,1,vote_reg:tree+iso+lgbm+svr,cut points,0.439489,84
+2028,1,tree_clf,cut points,0.435868,0
+2028,1,lgbm_clf,cut points,0.439956,50
+2028,1,logreg,cut points,0.423844,0
+2028,1,vote_soft:tree_clf+lgbm_clf,cut points,0.443434,89
+2028,1,vote_soft:tree_clf+logreg,cut points,0.434959,0
+2028,1,vote_soft:lgbm_clf+logreg,cut points,0.433229,0
+2028,1,vote_soft:tree_clf+lgbm_clf+logreg,cut points,0.435430,14
+2028,1,vote_soft:tree_clf+lgbm_clf,argmax,0.389106,0
+2028,1,vote_hard:tree_clf+lgbm_clf,majority,0.380688,0
+2028,1,vote_soft:tree_clf+logreg,argmax,0.384825,0
+2028,1,vote_hard:tree_clf+logreg,majority,0.377754,0
+2028,1,vote_soft:lgbm_clf+logreg,argmax,0.384456,0
+2028,1,vote_hard:lgbm_clf+logreg,majority,0.372050,0
+2028,1,vote_soft:tree_clf+lgbm_clf+logreg,argmax,0.381797,0
+2028,1,vote_hard:tree_clf+lgbm_clf+logreg,majority,0.383295,0
+2028,2,tree,cut points,0.425916,0
+2028,2,iso,cut points,0.424988,13
+2028,2,lgbm,cut points,0.432888,76
+2028,2,svr,cut points,0.420602,0
+2028,2,vote_reg:tree+iso,cut points,0.425834,66
+2028,2,vote_reg:tree+lgbm,cut points,0.429431,72
+2028,2,vote_reg:tree+svr,cut points,0.424835,0
+2028,2,vote_reg:iso+lgbm,cut points,0.427408,52
+2028,2,vote_reg:iso+svr,cut points,0.424835,0
+2028,2,vote_reg:lgbm+svr,cut points,0.426551,0
+2028,2,vote_reg:tree+iso+lgbm,cut points,0.429356,86
+2028,2,vote_reg:tree+iso+svr,cut points,0.427017,65
+2028,2,vote_reg:tree+lgbm+svr,cut points,0.428772,39
+2028,2,vote_reg:iso+lgbm+svr,cut points,0.427552,43
+2028,2,vote_reg:tree+iso+lgbm+svr,cut points,0.428425,53
+2028,2,tree_clf,cut points,0.425916,0
+2028,2,lgbm_clf,cut points,0.431324,84
+2028,2,logreg,cut points,0.412080,0
+2028,2,vote_soft:tree_clf+lgbm_clf,cut points,0.425437,0
+2028,2,vote_soft:tree_clf+logreg,cut points,0.425006,0
+2028,2,vote_soft:lgbm_clf+logreg,cut points,0.424558,0
+2028,2,vote_soft:tree_clf+lgbm_clf+logreg,cut points,0.426059,0
+2028,2,vote_soft:tree_clf+lgbm_clf,argmax,0.367609,0
+2028,2,vote_hard:tree_clf+lgbm_clf,majority,0.360874,0
+2028,2,vote_soft:tree_clf+logreg,argmax,0.366294,0
+2028,2,vote_hard:tree_clf+logreg,majority,0.343429,0
+2028,2,vote_soft:lgbm_clf+logreg,argmax,0.367008,0
+2028,2,vote_hard:lgbm_clf+logreg,majority,0.344711,0
+2028,2,vote_soft:tree_clf+lgbm_clf+logreg,argmax,0.368321,0
+2028,2,vote_hard:tree_clf+lgbm_clf+logreg,majority,0.364578,0
+2028,3,tree,cut points,0.407883,121
+2028,3,iso,cut points,0.408391,8
+2028,3,lgbm,cut points,0.407468,5
+2028,3,svr,cut points,0.405776,0
+2028,3,vote_reg:tree+iso,cut points,0.407883,121
+2028,3,vote_reg:tree+lgbm,cut points,0.409197,90
+2028,3,vote_reg:tree+svr,cut points,0.409033,0
+2028,3,vote_reg:iso+lgbm,cut points,0.408430,91
+2028,3,vote_reg:iso+svr,cut points,0.408391,8
+2028,3,vote_reg:lgbm+svr,cut points,0.407116,0
+2028,3,vote_reg:tree+iso+lgbm,cut points,0.409619,95
+2028,3,vote_reg:tree+iso+svr,cut points,0.407698,122
+2028,3,vote_reg:tree+lgbm+svr,cut points,0.406657,98
+2028,3,vote_reg:iso+lgbm+svr,cut points,0.407010,90
+2028,3,vote_reg:tree+iso+lgbm+svr,cut points,0.408389,0
+2028,3,tree_clf,cut points,0.409033,0
+2028,3,lgbm_clf,cut points,0.413157,41
+2028,3,logreg,cut points,0.395111,0
+2028,3,vote_soft:tree_clf+lgbm_clf,cut points,0.415509,80
+2028,3,vote_soft:tree_clf+logreg,cut points,0.408733,0
+2028,3,vote_soft:lgbm_clf+logreg,cut points,0.403968,0
+2028,3,vote_soft:tree_clf+lgbm_clf+logreg,cut points,0.406791,0
+2028,3,vote_soft:tree_clf+lgbm_clf,argmax,0.351573,0
+2028,3,vote_hard:tree_clf+lgbm_clf,majority,0.347199,0
+2028,3,vote_soft:tree_clf+logreg,argmax,0.345443,0
+2028,3,vote_hard:tree_clf+logreg,majority,0.325088,0
+2028,3,vote_soft:lgbm_clf+logreg,argmax,0.360778,0
+2028,3,vote_hard:lgbm_clf+logreg,majority,0.336664,0
+2028,3,vote_soft:tree_clf+lgbm_clf+logreg,argmax,0.347436,0
+2028,3,vote_hard:tree_clf+lgbm_clf+logreg,majority,0.353314,0
+2028,4,tree,cut points,0.417315,105
+2028,4,iso,cut points,0.417315,105
+2028,4,lgbm,cut points,0.415696,2
+2028,4,svr,cut points,0.410862,0
+2028,4,vote_reg:tree+iso,cut points,0.417315,105
+2028,4,vote_reg:tree+lgbm,cut points,0.418682,77
+2028,4,vote_reg:tree+svr,cut points,0.412513,0
+2028,4,vote_reg:iso+lgbm,cut points,0.418905,82
+2028,4,vote_reg:iso+svr,cut points,0.411514,12
+2028,4,vote_reg:lgbm+svr,cut points,0.414254,0
+2028,4,vote_reg:tree+iso+lgbm,cut points,0.418894,90
+2028,4,vote_reg:tree+iso+svr,cut points,0.416408,112
+2028,4,vote_reg:tree+lgbm+svr,cut points,0.413025,0
+2028,4,vote_reg:iso+lgbm+svr,cut points,0.413837,0
+2028,4,vote_reg:tree+iso+lgbm+svr,cut points,0.418302,100
+2028,4,tree_clf,cut points,0.414079,148
+2028,4,lgbm_clf,cut points,0.416842,66
+2028,4,logreg,cut points,0.399777,0
+2028,4,vote_soft:tree_clf+lgbm_clf,cut points,0.416058,102
+2028,4,vote_soft:tree_clf+logreg,cut points,0.411887,0
+2028,4,vote_soft:lgbm_clf+logreg,cut points,0.412306,0
+2028,4,vote_soft:tree_clf+lgbm_clf+logreg,cut points,0.412398,0
+2028,4,vote_soft:tree_clf+lgbm_clf,argmax,0.369971,0
+2028,4,vote_hard:tree_clf+lgbm_clf,majority,0.361234,0
+2028,4,vote_soft:tree_clf+logreg,argmax,0.364137,0
+2028,4,vote_hard:tree_clf+logreg,majority,0.357804,0
+2028,4,vote_soft:lgbm_clf+logreg,argmax,0.362124,0
+2028,4,vote_hard:lgbm_clf+logreg,majority,0.355790,0
+2028,4,vote_soft:tree_clf+lgbm_clf+logreg,argmax,0.363464,0
+2028,4,vote_hard:tree_clf+lgbm_clf+logreg,majority,0.363965,0
+2028,5,tree,cut points,0.400635,0
+2028,5,iso,cut points,0.400936,0
+2028,5,lgbm,cut points,0.404392,83
+2028,5,svr,cut points,0.398349,0
+2028,5,vote_reg:tree+iso,cut points,0.400635,0
+2028,5,vote_reg:tree+lgbm,cut points,0.400631,0
+2028,5,vote_reg:tree+svr,cut points,0.400635,0
+2028,5,vote_reg:iso+lgbm,cut points,0.408049,118
+2028,5,vote_reg:iso+svr,cut points,0.401033,0
+2028,5,vote_reg:lgbm+svr,cut points,0.400630,39
+2028,5,vote_reg:tree+iso+lgbm,cut points,0.400936,0
+2028,5,vote_reg:tree+iso+svr,cut points,0.400926,0
+2028,5,vote_reg:tree+lgbm+svr,cut points,0.403710,50
+2028,5,vote_reg:iso+lgbm+svr,cut points,0.403996,45
+2028,5,vote_reg:tree+iso+lgbm+svr,cut points,0.400517,0
+2028,5,tree_clf,cut points,0.400635,0
+2028,5,lgbm_clf,cut points,0.399239,125
+2028,5,logreg,cut points,0.384859,0
+2028,5,vote_soft:tree_clf+lgbm_clf,cut points,0.401129,0
+2028,5,vote_soft:tree_clf+logreg,cut points,0.400334,0
+2028,5,vote_soft:lgbm_clf+logreg,cut points,0.399603,138
+2028,5,vote_soft:tree_clf+lgbm_clf+logreg,cut points,0.400102,0
+2028,5,vote_soft:tree_clf+lgbm_clf,argmax,0.362774,0
+2028,5,vote_hard:tree_clf+lgbm_clf,majority,0.353417,0
+2028,5,vote_soft:tree_clf+logreg,argmax,0.361947,0
+2028,5,vote_hard:tree_clf+logreg,majority,0.342863,0
+2028,5,vote_soft:lgbm_clf+logreg,argmax,0.359365,0
+2028,5,vote_hard:lgbm_clf+logreg,majority,0.340339,0
+2028,5,vote_soft:tree_clf+lgbm_clf+logreg,argmax,0.359002,0
+2028,5,vote_hard:tree_clf+lgbm_clf+logreg,majority,0.361143,0

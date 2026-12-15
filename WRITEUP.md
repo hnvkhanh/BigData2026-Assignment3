@@ -10,7 +10,7 @@ of it. Add new experiments at the bottom of section 4 and new rows to the submis
 |---|---|
 | Best nested-CV QWK | 0.4215: LightGBM regression (`single:lgbm_reg`), tied with `single:lgbm_sp`. CatBoost scores 0.4200 (E08). |
 | Best interpretable-by-design model | 0.4183: an 8-leaf depth-3 tree on alcohol only (E34), five rules. It ties `lgbm_reg` on the same folds (0.4178 in that protocol). The CLM + alcohol steps (`clm_steps`, E11-E12, 14 coefficients) scores 0.4168. In the 15-fold E38 protocol: isotonic on alcohol (cap 12.65) 0.4189, the tree 0.4172, `lgbm_reg` 0.4193 (E44). |
-| Tried since E38, no change to the picks | E39 class rebalancing on the alcohol-only models (weights, SMOTE: -0.002 to -0.05). E40 total SO2 / pH on top of alcohol (a line in SO2 adds nothing once alcohol is known). E41 CORAL, calibration and QWK-cost losses (within +/-0.001, or worse for median-like losses). E42 Confidence-Aware Learning (within +/-0.001). E43 LinearSVR on alcohol (= the OLS line, 0.4165). E44 HistGradientBoosting (alcohol 0.4165; all features 0.4197, = `lgbm_reg`) and LinearSVR on all features (0.4067-0.4126, above Ridge 0.4050 but below the trees). |
+| Tried since E38, no change to the picks | E39 class rebalancing on the alcohol-only models (weights, SMOTE: -0.002 to -0.05). E40 total SO2 / pH on top of alcohol (a line in SO2 adds nothing once alcohol is known). E41 CORAL, calibration and QWK-cost losses (within +/-0.001, or worse for median-like losses). E42 Confidence-Aware Learning (within +/-0.001). E43 LinearSVR on alcohol (= the OLS line, 0.4165). E44 HistGradientBoosting (alcohol 0.4165; all features 0.4197, = `lgbm_reg`) and LinearSVR on all features (0.4067-0.4126, above Ridge 0.4050 but below the trees). E45 IsolationForest gate with fallbacks (AUC 0.53 for errors; every fixed fallback loses). E46 VotingRegressor / VotingClassifier (best vote, isotonic + `lgbm_reg`, 0.4209 vs 0.4193, +0.0016 +/- 0.004 and picked from 15 votes, so noise; argmax and hard voting lose 0.05). |
 | Best public LB | 0.4459: `alcohol_tree.csv` (S5, alcohol-only tree), level with `ens_nnls.csv` (0.4446) within noise |
 | Planned final picks | `alcohol_tree.csv` (S5: glass box, five rules, best public LB) + `ens_single_lgbm_reg.csv` (S3: best nested CV, exact TreeSHAP). `ens_nnls.csv` (S2) is the alternative hedge. |
 | Noise level | about +/-0.009 QWK between CV folds, and probably +/-0.01-0.015 on the public LB. Gaps under 0.005 are noise. |
@@ -1760,6 +1760,64 @@ predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 add
   alcohol tree's confidence is its group accuracy, and nothing else separates right from wrong predictions. S5 is
   unchanged.
 
+### E46: VotingRegressor and VotingClassifier (2026-12-15)
+- **Question:** does an equal-weight vote of the alcohol-only glass boxes and the boosted / linear models beat its
+  members? Does a vote of two glass boxes stay a glass box?
+- **Setup:** `src/voting.py` (about 2 minutes). E38 protocol: 15 outer folds, cut points from 4-fold inner OOF
+  scores, paired against the alcohol tree and against `lgbm_reg`.
+  - **VotingRegressor** members: the depth-3 alcohol tree (E34), isotonic regression on alcohol (E38; bin 0.2, cap
+    12.65), `lgbm_reg` (LGBM_BASE, 800 trees) and LinearSVR (epsilon 0.5, C 1, 11 standardised features; the best
+    linear model of E44). The average of the members' predictions gets QWK cut points.
+  - **VotingClassifier** members: a depth-3 alcohol tree classifier (min leaf 100), LightGBM multiclass (600 trees)
+    and multinomial logistic regression on the 11 standardised features. Decisions: soft vote then expected class
+    plus cut points (the repository's usual decision), soft vote then argmax, and hard (majority) vote.
+  - One VotingRegressor and one VotingClassifier with all members are fitted per fit. The smaller votes average
+    those fitted members, which is what an equal-weight Voting* of just those members returns; the script checks that
+    the full average equals `VotingRegressor.predict` and `VotingClassifier.predict_proba`. `alcohol_search.Iso` is
+    wrapped (`IsoReg`) so scikit-learn 1.9 tags it as a regressor; VotingRegressor rejects it otherwise.
+- **Results** (`results/voting_{folds,summary}.csv`):
+
+  | model | decision | QWK (15 folds) | vs tree | vs `lgbm_reg` | folds better / worse than `lgbm_reg` | class 8 per seed |
+  |---|---|---:|---:|---:|---|---:|
+  | alcohol tree | cut points | 0.4172 | | -0.0021 | 5 / 10 | 111 |
+  | isotonic | cut points | 0.4189 | +0.0018 | -0.0003 | 7 / 8 | 218 |
+  | `lgbm_reg` | cut points | 0.4193 | +0.0021 | | | 197 |
+  | LinearSVR | cut points | 0.4126 | -0.0046 | -0.0067 | 1 / 14 | 0 |
+  | vote tree + isotonic | cut points | 0.4180 | +0.0008 | -0.0013 | 7 / 8 | 248 |
+  | vote tree + `lgbm_reg` | cut points | 0.4197 | +0.0026 | +0.0005 +/- 0.003 | 10 / 5 | 339 |
+  | **vote isotonic + `lgbm_reg`** | cut points | **0.4209** | +0.0037 | **+0.0016 +/- 0.004** | 11 / 4 | 404 |
+  | vote tree + isotonic + `lgbm_reg` | cut points | 0.4199 | +0.0028 | +0.0006 +/- 0.004 | 9 / 6 | 380 |
+  | vote of all four regressors | cut points | 0.4191 | +0.0020 | -0.0002 | 7 / 8 | 293 |
+  | any vote with LinearSVR, without `lgbm_reg` | cut points | 0.4165-0.4174 | -0.0007 to +0.0002 | -0.0028 to -0.0019 | 3-5 / 10-12 | 0-231 |
+  | `lgbm_reg` + LinearSVR | cut points | 0.4161 | -0.0011 | -0.0032 | 1 / 14 | 55 |
+  | tree classifier | cut points | 0.4170 | -0.0002 | -0.0023 | 3 / 12 | 150 |
+  | LightGBM classifier | cut points | 0.4192 | +0.0020 | -0.0001 | 7 / 8 | 270 |
+  | logistic regression | cut points | 0.4005 | -0.0167 | -0.0188 | 0 / 15 | 0 |
+  | soft vote tree clf + LightGBM clf | cut points | 0.4190 | +0.0018 | -0.0003 | 7 / 8 | 235 |
+  | soft vote, all three classifiers | cut points | 0.4173 | +0.0001 | -0.0020 | 4 / 11 | 99 |
+  | soft vote, any members | argmax | 0.3651-0.3676 | -0.050 to -0.052 | -0.052 to -0.054 | 0 / 15 | 0 |
+  | hard vote, any members | majority | 0.3490-0.3657 | -0.051 to -0.068 | -0.054 to -0.070 | 0 / 15 | 0 |
+
+  - **The best vote is within noise of `lgbm_reg`.** Isotonic + `lgbm_reg` scores 0.4209, +0.0016 on 11 / 4 folds,
+    but the paired SD is 0.0039 (standard error about 0.001 over 15 overlapping folds), and it is the best of 15
+    votes, chosen after seeing the scores. It is the E06 result again: no combiner beats the best single model by
+    more than the noise.
+  - **The linear members hurt.** Every vote that includes LinearSVR or logistic regression scores below the same
+    vote without them (for example `lgbm_reg` + LinearSVR 0.4161 vs `lgbm_reg` 0.4193). The linear model is smooth in
+    alcohol, so averaging it in blurs the staircase that the cut points depend on.
+  - **Votes predict more class 8** (339-404 per seed for the tree / isotonic + `lgbm_reg` votes, against 111-218 for
+    the members). Averaging spreads the scores at the top, and the cut points place more wines above the 7|8 cut.
+  - **Argmax and hard voting lose about 0.05** on every fold. With six imbalanced classes, majority and argmax
+    follow the most frequent class and never predict class 8. The class must come from the expected class
+    and QWK cut points (finding 2), so the decision rule matters far more than the vote.
+  - **Explainability:** a vote of the alcohol tree and isotonic regression is still a glass box: the average of
+    two step functions of alcohol is one step function (0.4180, between the two members). A vote with `lgbm_reg`
+    stays explainable after the fact: SHAP values are additive, so the vote's attribution is half the exact TreeSHAP
+    of `lgbm_reg` plus half the isotonic step for alcohol. Neither is simpler than the five-rule tree.
+- **Takeaway:** equal-weight voting matches its best member within noise. Soft voting needs the expected class and
+  cut points; argmax and hard voting lose 0.05. Isotonic + `lgbm_reg` (0.4209) is the only vote worth a second
+  look, and it would need a public-LB check to beat S3, which is unlikely given the noise. S5 and S3 are unchanged.
+
 ## 5. Key findings so far
 
 1. **The noise ceiling is low.** Every reasonable model or ensemble scores 0.417-0.4215 in nested CV.
@@ -1887,6 +1945,9 @@ predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 add
 40. **An IsolationForest cannot find the wrong predictions** (E45). Its anomaly score has AUC 0.53 for "the alcohol
     tree is wrong". Replacing the flagged wines' predictions with a safer, runner-up or shifted class loses QWK on
     almost every fold; swapping them to an 11-feature boosted model is level with using that model everywhere.
+41. **Voting does not beat its best member** (E46). The best equal-weight VotingRegressor (isotonic on alcohol +
+    `lgbm_reg`, 0.4209) is +0.0016 +/- 0.004 over `lgbm_reg`, chosen from 15 votes. Linear members pull every vote
+    down. Soft argmax and hard majority voting lose about 0.05; they never predict class 8.
 
 ## 6. Next experiments / TODO
 
