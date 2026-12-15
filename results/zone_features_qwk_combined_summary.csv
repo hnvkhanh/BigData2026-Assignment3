@@ -1,0 +1,4 @@
+variant,zone,features,qwk,gain_vs_tree,gain_vs_tree_sd,folds_better,folds_worse,shuffled_vs_tree,feature_gain,feature_gain_sd,feature_folds_better,qwk_tree
+all4|best,all4,best,0.418139,0.001897,0.008160,15,10,-0.000216,0.002114,0.004027,14,0.416242
+z56+z10+z67|best,z56+z10+z67,best,0.416336,0.000093,0.007681,8,14,-0.000516,0.000609,0.004765,13,0.416242
+z78|pH,z78,pH,0.420874,0.004632,0.007267,20,2,0.000970,0.003662,0.004072,20,0.416242

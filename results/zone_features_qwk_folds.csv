@@ -1,0 +1,1351 @@
+seed,fold,variant,shuffled,qwk,qwk_tree
+2026,1,z56|fixed acidity,False,0.429303,0.429303
+2026,1,z56|fixed acidity,True,0.426825,0.429303
+2026,1,z56|volatile acidity,False,0.426825,0.429303
+2026,1,z56|volatile acidity,True,0.426825,0.429303
+2026,1,z56|citric acid,False,0.426825,0.429303
+2026,1,z56|citric acid,True,0.429303,0.429303
+2026,1,z56|residual sugar,False,0.426051,0.429303
+2026,1,z56|residual sugar,True,0.422287,0.429303
+2026,1,z56|chlorides,False,0.428055,0.429303
+2026,1,z56|chlorides,True,0.426825,0.429303
+2026,1,z56|free sulfur dioxide,False,0.426825,0.429303
+2026,1,z56|free sulfur dioxide,True,0.426825,0.429303
+2026,1,z56|total sulfur dioxide,False,0.429303,0.429303
+2026,1,z56|total sulfur dioxide,True,0.426825,0.429303
+2026,1,z56|density,False,0.426825,0.429303
+2026,1,z56|density,True,0.426825,0.429303
+2026,1,z56|pH,False,0.426825,0.429303
+2026,1,z56|pH,True,0.426825,0.429303
+2026,1,z56|sulphates,False,0.426825,0.429303
+2026,1,z56|sulphates,True,0.426825,0.429303
+2026,1,z56|all10,False,0.426907,0.429303
+2026,1,z56|all10,True,0.429303,0.429303
+2026,1,z10|fixed acidity,False,0.429303,0.429303
+2026,1,z10|fixed acidity,True,0.429303,0.429303
+2026,1,z10|volatile acidity,False,0.429303,0.429303
+2026,1,z10|volatile acidity,True,0.429303,0.429303
+2026,1,z10|citric acid,False,0.429303,0.429303
+2026,1,z10|citric acid,True,0.429303,0.429303
+2026,1,z10|residual sugar,False,0.429303,0.429303
+2026,1,z10|residual sugar,True,0.429303,0.429303
+2026,1,z10|chlorides,False,0.429303,0.429303
+2026,1,z10|chlorides,True,0.430440,0.429303
+2026,1,z10|free sulfur dioxide,False,0.429303,0.429303
+2026,1,z10|free sulfur dioxide,True,0.429303,0.429303
+2026,1,z10|total sulfur dioxide,False,0.428671,0.429303
+2026,1,z10|total sulfur dioxide,True,0.428209,0.429303
+2026,1,z10|density,False,0.429303,0.429303
+2026,1,z10|density,True,0.429303,0.429303
+2026,1,z10|pH,False,0.429303,0.429303
+2026,1,z10|pH,True,0.429303,0.429303
+2026,1,z10|sulphates,False,0.429303,0.429303
+2026,1,z10|sulphates,True,0.429303,0.429303
+2026,1,z10|all10,False,0.424466,0.429303
+2026,1,z10|all10,True,0.429288,0.429303
+2026,1,z67|fixed acidity,False,0.426825,0.429303
+2026,1,z67|fixed acidity,True,0.426825,0.429303
+2026,1,z67|volatile acidity,False,0.426914,0.429303
+2026,1,z67|volatile acidity,True,0.426825,0.429303
+2026,1,z67|citric acid,False,0.426825,0.429303
+2026,1,z67|citric acid,True,0.426825,0.429303
+2026,1,z67|residual sugar,False,0.426825,0.429303
+2026,1,z67|residual sugar,True,0.426825,0.429303
+2026,1,z67|chlorides,False,0.429303,0.429303
+2026,1,z67|chlorides,True,0.425807,0.429303
+2026,1,z67|free sulfur dioxide,False,0.422854,0.429303
+2026,1,z67|free sulfur dioxide,True,0.429303,0.429303
+2026,1,z67|total sulfur dioxide,False,0.425068,0.429303
+2026,1,z67|total sulfur dioxide,True,0.426825,0.429303
+2026,1,z67|density,False,0.426825,0.429303
+2026,1,z67|density,True,0.429303,0.429303
+2026,1,z67|pH,False,0.427331,0.429303
+2026,1,z67|pH,True,0.429303,0.429303
+2026,1,z67|sulphates,False,0.426825,0.429303
+2026,1,z67|sulphates,True,0.426825,0.429303
+2026,1,z67|all10,False,0.427583,0.429303
+2026,1,z67|all10,True,0.427576,0.429303
+2026,1,z78|fixed acidity,False,0.429428,0.429303
+2026,1,z78|fixed acidity,True,0.429303,0.429303
+2026,1,z78|volatile acidity,False,0.429303,0.429303
+2026,1,z78|volatile acidity,True,0.426825,0.429303
+2026,1,z78|citric acid,False,0.425473,0.429303
+2026,1,z78|citric acid,True,0.428794,0.429303
+2026,1,z78|residual sugar,False,0.429303,0.429303
+2026,1,z78|residual sugar,True,0.430593,0.429303
+2026,1,z78|chlorides,False,0.428964,0.429303
+2026,1,z78|chlorides,True,0.426508,0.429303
+2026,1,z78|free sulfur dioxide,False,0.429303,0.429303
+2026,1,z78|free sulfur dioxide,True,0.429303,0.429303
+2026,1,z78|total sulfur dioxide,False,0.429303,0.429303
+2026,1,z78|total sulfur dioxide,True,0.429303,0.429303
+2026,1,z78|density,False,0.429303,0.429303
+2026,1,z78|density,True,0.429538,0.429303
+2026,1,z78|pH,False,0.428850,0.429303
+2026,1,z78|pH,True,0.429331,0.429303
+2026,1,z78|sulphates,False,0.426825,0.429303
+2026,1,z78|sulphates,True,0.426885,0.429303
+2026,1,z78|all10,False,0.426383,0.429303
+2026,1,z78|all10,True,0.429746,0.429303
+2026,1,z10+z67+z78|pH,False,0.428271,0.429303
+2026,1,z10+z67+z78|pH,True,0.426825,0.429303
+2026,2,z56|fixed acidity,False,0.408209,0.407913
+2026,2,z56|fixed acidity,True,0.408209,0.407913
+2026,2,z56|volatile acidity,False,0.408771,0.407913
+2026,2,z56|volatile acidity,True,0.408209,0.407913
+2026,2,z56|citric acid,False,0.408209,0.407913
+2026,2,z56|citric acid,True,0.408209,0.407913
+2026,2,z56|residual sugar,False,0.408209,0.407913
+2026,2,z56|residual sugar,True,0.408209,0.407913
+2026,2,z56|chlorides,False,0.408209,0.407913
+2026,2,z56|chlorides,True,0.408209,0.407913
+2026,2,z56|free sulfur dioxide,False,0.408209,0.407913
+2026,2,z56|free sulfur dioxide,True,0.408771,0.407913
+2026,2,z56|total sulfur dioxide,False,0.408209,0.407913
+2026,2,z56|total sulfur dioxide,True,0.408209,0.407913
+2026,2,z56|density,False,0.408209,0.407913
+2026,2,z56|density,True,0.408209,0.407913
+2026,2,z56|pH,False,0.408209,0.407913
+2026,2,z56|pH,True,0.408771,0.407913
+2026,2,z56|sulphates,False,0.408682,0.407913
+2026,2,z56|sulphates,True,0.408209,0.407913
+2026,2,z56|all10,False,0.407801,0.407913
+2026,2,z56|all10,True,0.408209,0.407913
+2026,2,z10|fixed acidity,False,0.407913,0.407913
+2026,2,z10|fixed acidity,True,0.408506,0.407913
+2026,2,z10|volatile acidity,False,0.407913,0.407913
+2026,2,z10|volatile acidity,True,0.407913,0.407913
+2026,2,z10|citric acid,False,0.407913,0.407913
+2026,2,z10|citric acid,True,0.408506,0.407913
+2026,2,z10|residual sugar,False,0.408506,0.407913
+2026,2,z10|residual sugar,True,0.407913,0.407913
+2026,2,z10|chlorides,False,0.407913,0.407913
+2026,2,z10|chlorides,True,0.407913,0.407913
+2026,2,z10|free sulfur dioxide,False,0.407913,0.407913
+2026,2,z10|free sulfur dioxide,True,0.407913,0.407913
+2026,2,z10|total sulfur dioxide,False,0.407913,0.407913
+2026,2,z10|total sulfur dioxide,True,0.407913,0.407913
+2026,2,z10|density,False,0.407301,0.407913
+2026,2,z10|density,True,0.407463,0.407913
+2026,2,z10|pH,False,0.408202,0.407913
+2026,2,z10|pH,True,0.407469,0.407913
+2026,2,z10|sulphates,False,0.407913,0.407913
+2026,2,z10|sulphates,True,0.407801,0.407913
+2026,2,z10|all10,False,0.405896,0.407913
+2026,2,z10|all10,True,0.407393,0.407913
+2026,2,z67|fixed acidity,False,0.407913,0.407913
+2026,2,z67|fixed acidity,True,0.407913,0.407913
+2026,2,z67|volatile acidity,False,0.405898,0.407913
+2026,2,z67|volatile acidity,True,0.407913,0.407913
+2026,2,z67|citric acid,False,0.407407,0.407913
+2026,2,z67|citric acid,True,0.406905,0.407913
+2026,2,z67|residual sugar,False,0.407913,0.407913
+2026,2,z67|residual sugar,True,0.407913,0.407913
+2026,2,z67|chlorides,False,0.407913,0.407913
+2026,2,z67|chlorides,True,0.401351,0.407913
+2026,2,z67|free sulfur dioxide,False,0.407913,0.407913
+2026,2,z67|free sulfur dioxide,True,0.407913,0.407913
+2026,2,z67|total sulfur dioxide,False,0.407913,0.407913
+2026,2,z67|total sulfur dioxide,True,0.407913,0.407913
+2026,2,z67|density,False,0.407913,0.407913
+2026,2,z67|density,True,0.408506,0.407913
+2026,2,z67|pH,False,0.408506,0.407913
+2026,2,z67|pH,True,0.407913,0.407913
+2026,2,z67|sulphates,False,0.400198,0.407913
+2026,2,z67|sulphates,True,0.407913,0.407913
+2026,2,z67|all10,False,0.407710,0.407913
+2026,2,z67|all10,True,0.408412,0.407913
+2026,2,z78|fixed acidity,False,0.407913,0.407913
+2026,2,z78|fixed acidity,True,0.407913,0.407913
+2026,2,z78|volatile acidity,False,0.407913,0.407913
+2026,2,z78|volatile acidity,True,0.407913,0.407913
+2026,2,z78|citric acid,False,0.408506,0.407913
+2026,2,z78|citric acid,True,0.408506,0.407913
+2026,2,z78|residual sugar,False,0.407913,0.407913
+2026,2,z78|residual sugar,True,0.407913,0.407913
+2026,2,z78|chlorides,False,0.411113,0.407913
+2026,2,z78|chlorides,True,0.408717,0.407913
+2026,2,z78|free sulfur dioxide,False,0.407913,0.407913
+2026,2,z78|free sulfur dioxide,True,0.407913,0.407913
+2026,2,z78|total sulfur dioxide,False,0.410168,0.407913
+2026,2,z78|total sulfur dioxide,True,0.409160,0.407913
+2026,2,z78|density,False,0.409377,0.407913
+2026,2,z78|density,True,0.408506,0.407913
+2026,2,z78|pH,False,0.407768,0.407913
+2026,2,z78|pH,True,0.408077,0.407913
+2026,2,z78|sulphates,False,0.408623,0.407913
+2026,2,z78|sulphates,True,0.407969,0.407913
+2026,2,z78|all10,False,0.411966,0.407913
+2026,2,z78|all10,True,0.408077,0.407913
+2026,2,z10+z67+z78|pH,False,0.410558,0.407913
+2026,2,z10+z67+z78|pH,True,0.406760,0.407913
+2026,3,z56|fixed acidity,False,0.408017,0.408017
+2026,3,z56|fixed acidity,True,0.408017,0.408017
+2026,3,z56|volatile acidity,False,0.408017,0.408017
+2026,3,z56|volatile acidity,True,0.408017,0.408017
+2026,3,z56|citric acid,False,0.408017,0.408017
+2026,3,z56|citric acid,True,0.408017,0.408017
+2026,3,z56|residual sugar,False,0.408017,0.408017
+2026,3,z56|residual sugar,True,0.407144,0.408017
+2026,3,z56|chlorides,False,0.408017,0.408017
+2026,3,z56|chlorides,True,0.408017,0.408017
+2026,3,z56|free sulfur dioxide,False,0.411806,0.408017
+2026,3,z56|free sulfur dioxide,True,0.408017,0.408017
+2026,3,z56|total sulfur dioxide,False,0.408017,0.408017
+2026,3,z56|total sulfur dioxide,True,0.408017,0.408017
+2026,3,z56|density,False,0.408017,0.408017
+2026,3,z56|density,True,0.408017,0.408017
+2026,3,z56|pH,False,0.408017,0.408017
+2026,3,z56|pH,True,0.408017,0.408017
+2026,3,z56|sulphates,False,0.408017,0.408017
+2026,3,z56|sulphates,True,0.408017,0.408017
+2026,3,z56|all10,False,0.405602,0.408017
+2026,3,z56|all10,True,0.407830,0.408017
+2026,3,z10|fixed acidity,False,0.408017,0.408017
+2026,3,z10|fixed acidity,True,0.408017,0.408017
+2026,3,z10|volatile acidity,False,0.408017,0.408017
+2026,3,z10|volatile acidity,True,0.408017,0.408017
+2026,3,z10|citric acid,False,0.408017,0.408017
+2026,3,z10|citric acid,True,0.408017,0.408017
+2026,3,z10|residual sugar,False,0.408017,0.408017
+2026,3,z10|residual sugar,True,0.408017,0.408017
+2026,3,z10|chlorides,False,0.408017,0.408017
+2026,3,z10|chlorides,True,0.408017,0.408017
+2026,3,z10|free sulfur dioxide,False,0.408017,0.408017
+2026,3,z10|free sulfur dioxide,True,0.408017,0.408017
+2026,3,z10|total sulfur dioxide,False,0.408017,0.408017
+2026,3,z10|total sulfur dioxide,True,0.408017,0.408017
+2026,3,z10|density,False,0.407600,0.408017
+2026,3,z10|density,True,0.408017,0.408017
+2026,3,z10|pH,False,0.407786,0.408017
+2026,3,z10|pH,True,0.406255,0.408017
+2026,3,z10|sulphates,False,0.408017,0.408017
+2026,3,z10|sulphates,True,0.408017,0.408017
+2026,3,z10|all10,False,0.408807,0.408017
+2026,3,z10|all10,True,0.405748,0.408017
+2026,3,z67|fixed acidity,False,0.408525,0.408017
+2026,3,z67|fixed acidity,True,0.408017,0.408017
+2026,3,z67|volatile acidity,False,0.411806,0.408017
+2026,3,z67|volatile acidity,True,0.402346,0.408017
+2026,3,z67|citric acid,False,0.408017,0.408017
+2026,3,z67|citric acid,True,0.411806,0.408017
+2026,3,z67|residual sugar,False,0.408017,0.408017
+2026,3,z67|residual sugar,True,0.408017,0.408017
+2026,3,z67|chlorides,False,0.403829,0.408017
+2026,3,z67|chlorides,True,0.411806,0.408017
+2026,3,z67|free sulfur dioxide,False,0.408017,0.408017
+2026,3,z67|free sulfur dioxide,True,0.408017,0.408017
+2026,3,z67|total sulfur dioxide,False,0.406673,0.408017
+2026,3,z67|total sulfur dioxide,True,0.408017,0.408017
+2026,3,z67|density,False,0.408975,0.408017
+2026,3,z67|density,True,0.411806,0.408017
+2026,3,z67|pH,False,0.411806,0.408017
+2026,3,z67|pH,True,0.408017,0.408017
+2026,3,z67|sulphates,False,0.408017,0.408017
+2026,3,z67|sulphates,True,0.408017,0.408017
+2026,3,z67|all10,False,0.407096,0.408017
+2026,3,z67|all10,True,0.408527,0.408017
+2026,3,z78|fixed acidity,False,0.411102,0.408017
+2026,3,z78|fixed acidity,True,0.407868,0.408017
+2026,3,z78|volatile acidity,False,0.407568,0.408017
+2026,3,z78|volatile acidity,True,0.411699,0.408017
+2026,3,z78|citric acid,False,0.409894,0.408017
+2026,3,z78|citric acid,True,0.408017,0.408017
+2026,3,z78|residual sugar,False,0.408017,0.408017
+2026,3,z78|residual sugar,True,0.408017,0.408017
+2026,3,z78|chlorides,False,0.411796,0.408017
+2026,3,z78|chlorides,True,0.408017,0.408017
+2026,3,z78|free sulfur dioxide,False,0.407238,0.408017
+2026,3,z78|free sulfur dioxide,True,0.405235,0.408017
+2026,3,z78|total sulfur dioxide,False,0.411599,0.408017
+2026,3,z78|total sulfur dioxide,True,0.407490,0.408017
+2026,3,z78|density,False,0.411321,0.408017
+2026,3,z78|density,True,0.407552,0.408017
+2026,3,z78|pH,False,0.417266,0.408017
+2026,3,z78|pH,True,0.408923,0.408017
+2026,3,z78|sulphates,False,0.408017,0.408017
+2026,3,z78|sulphates,True,0.408017,0.408017
+2026,3,z78|all10,False,0.409589,0.408017
+2026,3,z78|all10,True,0.409388,0.408017
+2026,3,z10+z67+z78|pH,False,0.417044,0.408017
+2026,3,z10+z67+z78|pH,True,0.408296,0.408017
+2026,4,z56|fixed acidity,False,0.425059,0.425059
+2026,4,z56|fixed acidity,True,0.425059,0.425059
+2026,4,z56|volatile acidity,False,0.425059,0.425059
+2026,4,z56|volatile acidity,True,0.425059,0.425059
+2026,4,z56|citric acid,False,0.425059,0.425059
+2026,4,z56|citric acid,True,0.425059,0.425059
+2026,4,z56|residual sugar,False,0.425059,0.425059
+2026,4,z56|residual sugar,True,0.425059,0.425059
+2026,4,z56|chlorides,False,0.425059,0.425059
+2026,4,z56|chlorides,True,0.425059,0.425059
+2026,4,z56|free sulfur dioxide,False,0.425059,0.425059
+2026,4,z56|free sulfur dioxide,True,0.425059,0.425059
+2026,4,z56|total sulfur dioxide,False,0.425059,0.425059
+2026,4,z56|total sulfur dioxide,True,0.425059,0.425059
+2026,4,z56|density,False,0.425059,0.425059
+2026,4,z56|density,True,0.425059,0.425059
+2026,4,z56|pH,False,0.425059,0.425059
+2026,4,z56|pH,True,0.425059,0.425059
+2026,4,z56|sulphates,False,0.424238,0.425059
+2026,4,z56|sulphates,True,0.425059,0.425059
+2026,4,z56|all10,False,0.425997,0.425059
+2026,4,z56|all10,True,0.425143,0.425059
+2026,4,z10|fixed acidity,False,0.425059,0.425059
+2026,4,z10|fixed acidity,True,0.425059,0.425059
+2026,4,z10|volatile acidity,False,0.425059,0.425059
+2026,4,z10|volatile acidity,True,0.425059,0.425059
+2026,4,z10|citric acid,False,0.423099,0.425059
+2026,4,z10|citric acid,True,0.425059,0.425059
+2026,4,z10|residual sugar,False,0.425059,0.425059
+2026,4,z10|residual sugar,True,0.425059,0.425059
+2026,4,z10|chlorides,False,0.425059,0.425059
+2026,4,z10|chlorides,True,0.425059,0.425059
+2026,4,z10|free sulfur dioxide,False,0.425059,0.425059
+2026,4,z10|free sulfur dioxide,True,0.425059,0.425059
+2026,4,z10|total sulfur dioxide,False,0.425059,0.425059
+2026,4,z10|total sulfur dioxide,True,0.425059,0.425059
+2026,4,z10|density,False,0.425059,0.425059
+2026,4,z10|density,True,0.425059,0.425059
+2026,4,z10|pH,False,0.424516,0.425059
+2026,4,z10|pH,True,0.423488,0.425059
+2026,4,z10|sulphates,False,0.425059,0.425059
+2026,4,z10|sulphates,True,0.425059,0.425059
+2026,4,z10|all10,False,0.425417,0.425059
+2026,4,z10|all10,True,0.424313,0.425059
+2026,4,z67|fixed acidity,False,0.423346,0.425059
+2026,4,z67|fixed acidity,True,0.425059,0.425059
+2026,4,z67|volatile acidity,False,0.425059,0.425059
+2026,4,z67|volatile acidity,True,0.424243,0.425059
+2026,4,z67|citric acid,False,0.425059,0.425059
+2026,4,z67|citric acid,True,0.425059,0.425059
+2026,4,z67|residual sugar,False,0.434720,0.425059
+2026,4,z67|residual sugar,True,0.434720,0.425059
+2026,4,z67|chlorides,False,0.425059,0.425059
+2026,4,z67|chlorides,True,0.425059,0.425059
+2026,4,z67|free sulfur dioxide,False,0.425059,0.425059
+2026,4,z67|free sulfur dioxide,True,0.425059,0.425059
+2026,4,z67|total sulfur dioxide,False,0.425059,0.425059
+2026,4,z67|total sulfur dioxide,True,0.425059,0.425059
+2026,4,z67|density,False,0.425059,0.425059
+2026,4,z67|density,True,0.425059,0.425059
+2026,4,z67|pH,False,0.425059,0.425059
+2026,4,z67|pH,True,0.425101,0.425059
+2026,4,z67|sulphates,False,0.425059,0.425059
+2026,4,z67|sulphates,True,0.425059,0.425059
+2026,4,z67|all10,False,0.428203,0.425059
+2026,4,z67|all10,True,0.425094,0.425059
+2026,4,z78|fixed acidity,False,0.430289,0.425059
+2026,4,z78|fixed acidity,True,0.430223,0.425059
+2026,4,z78|volatile acidity,False,0.425059,0.425059
+2026,4,z78|volatile acidity,True,0.425059,0.425059
+2026,4,z78|citric acid,False,0.431517,0.425059
+2026,4,z78|citric acid,True,0.425059,0.425059
+2026,4,z78|residual sugar,False,0.430512,0.425059
+2026,4,z78|residual sugar,True,0.426805,0.425059
+2026,4,z78|chlorides,False,0.434088,0.425059
+2026,4,z78|chlorides,True,0.425059,0.425059
+2026,4,z78|free sulfur dioxide,False,0.425059,0.425059
+2026,4,z78|free sulfur dioxide,True,0.434720,0.425059
+2026,4,z78|total sulfur dioxide,False,0.434985,0.425059
+2026,4,z78|total sulfur dioxide,True,0.433576,0.425059
+2026,4,z78|density,False,0.429033,0.425059
+2026,4,z78|density,True,0.433445,0.425059
+2026,4,z78|pH,False,0.432155,0.425059
+2026,4,z78|pH,True,0.425059,0.425059
+2026,4,z78|sulphates,False,0.425059,0.425059
+2026,4,z78|sulphates,True,0.425059,0.425059
+2026,4,z78|all10,False,0.431277,0.425059
+2026,4,z78|all10,True,0.425059,0.425059
+2026,4,z10+z67+z78|pH,False,0.423985,0.425059
+2026,4,z10+z67+z78|pH,True,0.423526,0.425059
+2026,5,z56|fixed acidity,False,0.416185,0.416185
+2026,5,z56|fixed acidity,True,0.416185,0.416185
+2026,5,z56|volatile acidity,False,0.416185,0.416185
+2026,5,z56|volatile acidity,True,0.416185,0.416185
+2026,5,z56|citric acid,False,0.416185,0.416185
+2026,5,z56|citric acid,True,0.416185,0.416185
+2026,5,z56|residual sugar,False,0.416185,0.416185
+2026,5,z56|residual sugar,True,0.416185,0.416185
+2026,5,z56|chlorides,False,0.416185,0.416185
+2026,5,z56|chlorides,True,0.416185,0.416185
+2026,5,z56|free sulfur dioxide,False,0.416185,0.416185
+2026,5,z56|free sulfur dioxide,True,0.416185,0.416185
+2026,5,z56|total sulfur dioxide,False,0.416185,0.416185
+2026,5,z56|total sulfur dioxide,True,0.416185,0.416185
+2026,5,z56|density,False,0.416185,0.416185
+2026,5,z56|density,True,0.416185,0.416185
+2026,5,z56|pH,False,0.416185,0.416185
+2026,5,z56|pH,True,0.416185,0.416185
+2026,5,z56|sulphates,False,0.422642,0.416185
+2026,5,z56|sulphates,True,0.416185,0.416185
+2026,5,z56|all10,False,0.415693,0.416185
+2026,5,z56|all10,True,0.416185,0.416185
+2026,5,z10|fixed acidity,False,0.416185,0.416185
+2026,5,z10|fixed acidity,True,0.416185,0.416185
+2026,5,z10|volatile acidity,False,0.416185,0.416185
+2026,5,z10|volatile acidity,True,0.416185,0.416185
+2026,5,z10|citric acid,False,0.416185,0.416185
+2026,5,z10|citric acid,True,0.416185,0.416185
+2026,5,z10|residual sugar,False,0.416185,0.416185
+2026,5,z10|residual sugar,True,0.416185,0.416185
+2026,5,z10|chlorides,False,0.415615,0.416185
+2026,5,z10|chlorides,True,0.416185,0.416185
+2026,5,z10|free sulfur dioxide,False,0.416185,0.416185
+2026,5,z10|free sulfur dioxide,True,0.416185,0.416185
+2026,5,z10|total sulfur dioxide,False,0.415138,0.416185
+2026,5,z10|total sulfur dioxide,True,0.416185,0.416185
+2026,5,z10|density,False,0.416185,0.416185
+2026,5,z10|density,True,0.414610,0.416185
+2026,5,z10|pH,False,0.416185,0.416185
+2026,5,z10|pH,True,0.416185,0.416185
+2026,5,z10|sulphates,False,0.414531,0.416185
+2026,5,z10|sulphates,True,0.416185,0.416185
+2026,5,z10|all10,False,0.420592,0.416185
+2026,5,z10|all10,True,0.416793,0.416185
+2026,5,z67|fixed acidity,False,0.416185,0.416185
+2026,5,z67|fixed acidity,True,0.416185,0.416185
+2026,5,z67|volatile acidity,False,0.416185,0.416185
+2026,5,z67|volatile acidity,True,0.416185,0.416185
+2026,5,z67|citric acid,False,0.416185,0.416185
+2026,5,z67|citric acid,True,0.416185,0.416185
+2026,5,z67|residual sugar,False,0.416185,0.416185
+2026,5,z67|residual sugar,True,0.416185,0.416185
+2026,5,z67|chlorides,False,0.416185,0.416185
+2026,5,z67|chlorides,True,0.416185,0.416185
+2026,5,z67|free sulfur dioxide,False,0.421359,0.416185
+2026,5,z67|free sulfur dioxide,True,0.416185,0.416185
+2026,5,z67|total sulfur dioxide,False,0.416185,0.416185
+2026,5,z67|total sulfur dioxide,True,0.416185,0.416185
+2026,5,z67|density,False,0.416185,0.416185
+2026,5,z67|density,True,0.416208,0.416185
+2026,5,z67|pH,False,0.416185,0.416185
+2026,5,z67|pH,True,0.416185,0.416185
+2026,5,z67|sulphates,False,0.416185,0.416185
+2026,5,z67|sulphates,True,0.416185,0.416185
+2026,5,z67|all10,False,0.415704,0.416185
+2026,5,z67|all10,True,0.417780,0.416185
+2026,5,z78|fixed acidity,False,0.416185,0.416185
+2026,5,z78|fixed acidity,True,0.423142,0.416185
+2026,5,z78|volatile acidity,False,0.423550,0.416185
+2026,5,z78|volatile acidity,True,0.424019,0.416185
+2026,5,z78|citric acid,False,0.423393,0.416185
+2026,5,z78|citric acid,True,0.423142,0.416185
+2026,5,z78|residual sugar,False,0.416185,0.416185
+2026,5,z78|residual sugar,True,0.416185,0.416185
+2026,5,z78|chlorides,False,0.418792,0.416185
+2026,5,z78|chlorides,True,0.419294,0.416185
+2026,5,z78|free sulfur dioxide,False,0.420005,0.416185
+2026,5,z78|free sulfur dioxide,True,0.422909,0.416185
+2026,5,z78|total sulfur dioxide,False,0.421467,0.416185
+2026,5,z78|total sulfur dioxide,True,0.421813,0.416185
+2026,5,z78|density,False,0.423142,0.416185
+2026,5,z78|density,True,0.423142,0.416185
+2026,5,z78|pH,False,0.424634,0.416185
+2026,5,z78|pH,True,0.419727,0.416185
+2026,5,z78|sulphates,False,0.422896,0.416185
+2026,5,z78|sulphates,True,0.423428,0.416185
+2026,5,z78|all10,False,0.421955,0.416185
+2026,5,z78|all10,True,0.421226,0.416185
+2026,5,z10+z67+z78|pH,False,0.415685,0.416185
+2026,5,z10+z67+z78|pH,True,0.416185,0.416185
+2027,1,z56|fixed acidity,False,0.416031,0.416031
+2027,1,z56|fixed acidity,True,0.420862,0.416031
+2027,1,z56|volatile acidity,False,0.416031,0.416031
+2027,1,z56|volatile acidity,True,0.416031,0.416031
+2027,1,z56|citric acid,False,0.416031,0.416031
+2027,1,z56|citric acid,True,0.416031,0.416031
+2027,1,z56|residual sugar,False,0.416031,0.416031
+2027,1,z56|residual sugar,True,0.416031,0.416031
+2027,1,z56|chlorides,False,0.416031,0.416031
+2027,1,z56|chlorides,True,0.416031,0.416031
+2027,1,z56|free sulfur dioxide,False,0.416031,0.416031
+2027,1,z56|free sulfur dioxide,True,0.416031,0.416031
+2027,1,z56|total sulfur dioxide,False,0.416031,0.416031
+2027,1,z56|total sulfur dioxide,True,0.420862,0.416031
+2027,1,z56|density,False,0.416031,0.416031
+2027,1,z56|density,True,0.416031,0.416031
+2027,1,z56|pH,False,0.416031,0.416031
+2027,1,z56|pH,True,0.416031,0.416031
+2027,1,z56|sulphates,False,0.420862,0.416031
+2027,1,z56|sulphates,True,0.420862,0.416031
+2027,1,z56|all10,False,0.416031,0.416031
+2027,1,z56|all10,True,0.416119,0.416031
+2027,1,z10|fixed acidity,False,0.416031,0.416031
+2027,1,z10|fixed acidity,True,0.416031,0.416031
+2027,1,z10|volatile acidity,False,0.416031,0.416031
+2027,1,z10|volatile acidity,True,0.416031,0.416031
+2027,1,z10|citric acid,False,0.416031,0.416031
+2027,1,z10|citric acid,True,0.416031,0.416031
+2027,1,z10|residual sugar,False,0.416031,0.416031
+2027,1,z10|residual sugar,True,0.416031,0.416031
+2027,1,z10|chlorides,False,0.416031,0.416031
+2027,1,z10|chlorides,True,0.416031,0.416031
+2027,1,z10|free sulfur dioxide,False,0.416031,0.416031
+2027,1,z10|free sulfur dioxide,True,0.416031,0.416031
+2027,1,z10|total sulfur dioxide,False,0.419167,0.416031
+2027,1,z10|total sulfur dioxide,True,0.420969,0.416031
+2027,1,z10|density,False,0.420862,0.416031
+2027,1,z10|density,True,0.420862,0.416031
+2027,1,z10|pH,False,0.416031,0.416031
+2027,1,z10|pH,True,0.416031,0.416031
+2027,1,z10|sulphates,False,0.420862,0.416031
+2027,1,z10|sulphates,True,0.421127,0.416031
+2027,1,z10|all10,False,0.419425,0.416031
+2027,1,z10|all10,True,0.422708,0.416031
+2027,1,z67|fixed acidity,False,0.416031,0.416031
+2027,1,z67|fixed acidity,True,0.416031,0.416031
+2027,1,z67|volatile acidity,False,0.416031,0.416031
+2027,1,z67|volatile acidity,True,0.409410,0.416031
+2027,1,z67|citric acid,False,0.416031,0.416031
+2027,1,z67|citric acid,True,0.416031,0.416031
+2027,1,z67|residual sugar,False,0.416031,0.416031
+2027,1,z67|residual sugar,True,0.416031,0.416031
+2027,1,z67|chlorides,False,0.416031,0.416031
+2027,1,z67|chlorides,True,0.416031,0.416031
+2027,1,z67|free sulfur dioxide,False,0.416031,0.416031
+2027,1,z67|free sulfur dioxide,True,0.415552,0.416031
+2027,1,z67|total sulfur dioxide,False,0.416031,0.416031
+2027,1,z67|total sulfur dioxide,True,0.416031,0.416031
+2027,1,z67|density,False,0.413535,0.416031
+2027,1,z67|density,True,0.416031,0.416031
+2027,1,z67|pH,False,0.416031,0.416031
+2027,1,z67|pH,True,0.416031,0.416031
+2027,1,z67|sulphates,False,0.416031,0.416031
+2027,1,z67|sulphates,True,0.416031,0.416031
+2027,1,z67|all10,False,0.416571,0.416031
+2027,1,z67|all10,True,0.415534,0.416031
+2027,1,z78|fixed acidity,False,0.416031,0.416031
+2027,1,z78|fixed acidity,True,0.416031,0.416031
+2027,1,z78|volatile acidity,False,0.415924,0.416031
+2027,1,z78|volatile acidity,True,0.416031,0.416031
+2027,1,z78|citric acid,False,0.420025,0.416031
+2027,1,z78|citric acid,True,0.420957,0.416031
+2027,1,z78|residual sugar,False,0.416031,0.416031
+2027,1,z78|residual sugar,True,0.416031,0.416031
+2027,1,z78|chlorides,False,0.416031,0.416031
+2027,1,z78|chlorides,True,0.416031,0.416031
+2027,1,z78|free sulfur dioxide,False,0.417490,0.416031
+2027,1,z78|free sulfur dioxide,True,0.416031,0.416031
+2027,1,z78|total sulfur dioxide,False,0.420799,0.416031
+2027,1,z78|total sulfur dioxide,True,0.420347,0.416031
+2027,1,z78|density,False,0.420862,0.416031
+2027,1,z78|density,True,0.416662,0.416031
+2027,1,z78|pH,False,0.421580,0.416031
+2027,1,z78|pH,True,0.420633,0.416031
+2027,1,z78|sulphates,False,0.416483,0.416031
+2027,1,z78|sulphates,True,0.415977,0.416031
+2027,1,z78|all10,False,0.420637,0.416031
+2027,1,z78|all10,True,0.421506,0.416031
+2027,1,z10+z67+z78|pH,False,0.419297,0.416031
+2027,1,z10+z67+z78|pH,True,0.420189,0.416031
+2027,2,z56|fixed acidity,False,0.407466,0.407466
+2027,2,z56|fixed acidity,True,0.407466,0.407466
+2027,2,z56|volatile acidity,False,0.407466,0.407466
+2027,2,z56|volatile acidity,True,0.407466,0.407466
+2027,2,z56|citric acid,False,0.407466,0.407466
+2027,2,z56|citric acid,True,0.409273,0.407466
+2027,2,z56|residual sugar,False,0.407466,0.407466
+2027,2,z56|residual sugar,True,0.407666,0.407466
+2027,2,z56|chlorides,False,0.407466,0.407466
+2027,2,z56|chlorides,True,0.407466,0.407466
+2027,2,z56|free sulfur dioxide,False,0.409273,0.407466
+2027,2,z56|free sulfur dioxide,True,0.407466,0.407466
+2027,2,z56|total sulfur dioxide,False,0.407466,0.407466
+2027,2,z56|total sulfur dioxide,True,0.407466,0.407466
+2027,2,z56|density,False,0.407466,0.407466
+2027,2,z56|density,True,0.407466,0.407466
+2027,2,z56|pH,False,0.407466,0.407466
+2027,2,z56|pH,True,0.407466,0.407466
+2027,2,z56|sulphates,False,0.409273,0.407466
+2027,2,z56|sulphates,True,0.409273,0.407466
+2027,2,z56|all10,False,0.407161,0.407466
+2027,2,z56|all10,True,0.407466,0.407466
+2027,2,z10|fixed acidity,False,0.405248,0.407466
+2027,2,z10|fixed acidity,True,0.407466,0.407466
+2027,2,z10|volatile acidity,False,0.407466,0.407466
+2027,2,z10|volatile acidity,True,0.407466,0.407466
+2027,2,z10|citric acid,False,0.403799,0.407466
+2027,2,z10|citric acid,True,0.408755,0.407466
+2027,2,z10|residual sugar,False,0.407466,0.407466
+2027,2,z10|residual sugar,True,0.407466,0.407466
+2027,2,z10|chlorides,False,0.407466,0.407466
+2027,2,z10|chlorides,True,0.407466,0.407466
+2027,2,z10|free sulfur dioxide,False,0.407466,0.407466
+2027,2,z10|free sulfur dioxide,True,0.407466,0.407466
+2027,2,z10|total sulfur dioxide,False,0.407466,0.407466
+2027,2,z10|total sulfur dioxide,True,0.409273,0.407466
+2027,2,z10|density,False,0.407466,0.407466
+2027,2,z10|density,True,0.407466,0.407466
+2027,2,z10|pH,False,0.407466,0.407466
+2027,2,z10|pH,True,0.406719,0.407466
+2027,2,z10|sulphates,False,0.407466,0.407466
+2027,2,z10|sulphates,True,0.407466,0.407466
+2027,2,z10|all10,False,0.405578,0.407466
+2027,2,z10|all10,True,0.408147,0.407466
+2027,2,z67|fixed acidity,False,0.405878,0.407466
+2027,2,z67|fixed acidity,True,0.402219,0.407466
+2027,2,z67|volatile acidity,False,0.405354,0.407466
+2027,2,z67|volatile acidity,True,0.407893,0.407466
+2027,2,z67|citric acid,False,0.408816,0.407466
+2027,2,z67|citric acid,True,0.402276,0.407466
+2027,2,z67|residual sugar,False,0.407466,0.407466
+2027,2,z67|residual sugar,True,0.407466,0.407466
+2027,2,z67|chlorides,False,0.407466,0.407466
+2027,2,z67|chlorides,True,0.407466,0.407466
+2027,2,z67|free sulfur dioxide,False,0.407466,0.407466
+2027,2,z67|free sulfur dioxide,True,0.409273,0.407466
+2027,2,z67|total sulfur dioxide,False,0.405913,0.407466
+2027,2,z67|total sulfur dioxide,True,0.409732,0.407466
+2027,2,z67|density,False,0.402212,0.407466
+2027,2,z67|density,True,0.405394,0.407466
+2027,2,z67|pH,False,0.407466,0.407466
+2027,2,z67|pH,True,0.408816,0.407466
+2027,2,z67|sulphates,False,0.407466,0.407466
+2027,2,z67|sulphates,True,0.407466,0.407466
+2027,2,z67|all10,False,0.404831,0.407466
+2027,2,z67|all10,True,0.405912,0.407466
+2027,2,z78|fixed acidity,False,0.406398,0.407466
+2027,2,z78|fixed acidity,True,0.410213,0.407466
+2027,2,z78|volatile acidity,False,0.407466,0.407466
+2027,2,z78|volatile acidity,True,0.408648,0.407466
+2027,2,z78|citric acid,False,0.409273,0.407466
+2027,2,z78|citric acid,True,0.407466,0.407466
+2027,2,z78|residual sugar,False,0.407466,0.407466
+2027,2,z78|residual sugar,True,0.407466,0.407466
+2027,2,z78|chlorides,False,0.409273,0.407466
+2027,2,z78|chlorides,True,0.409273,0.407466
+2027,2,z78|free sulfur dioxide,False,0.407466,0.407466
+2027,2,z78|free sulfur dioxide,True,0.407466,0.407466
+2027,2,z78|total sulfur dioxide,False,0.409378,0.407466
+2027,2,z78|total sulfur dioxide,True,0.409273,0.407466
+2027,2,z78|density,False,0.407466,0.407466
+2027,2,z78|density,True,0.408037,0.407466
+2027,2,z78|pH,False,0.413730,0.407466
+2027,2,z78|pH,True,0.405886,0.407466
+2027,2,z78|sulphates,False,0.407466,0.407466
+2027,2,z78|sulphates,True,0.407466,0.407466
+2027,2,z78|all10,False,0.410764,0.407466
+2027,2,z78|all10,True,0.407708,0.407466
+2027,2,z10+z67+z78|pH,False,0.412386,0.407466
+2027,2,z10+z67+z78|pH,True,0.404867,0.407466
+2027,3,z56|fixed acidity,False,0.415660,0.415660
+2027,3,z56|fixed acidity,True,0.415660,0.415660
+2027,3,z56|volatile acidity,False,0.415660,0.415660
+2027,3,z56|volatile acidity,True,0.415660,0.415660
+2027,3,z56|citric acid,False,0.415660,0.415660
+2027,3,z56|citric acid,True,0.415660,0.415660
+2027,3,z56|residual sugar,False,0.424879,0.415660
+2027,3,z56|residual sugar,True,0.415660,0.415660
+2027,3,z56|chlorides,False,0.425199,0.415660
+2027,3,z56|chlorides,True,0.414398,0.415660
+2027,3,z56|free sulfur dioxide,False,0.415660,0.415660
+2027,3,z56|free sulfur dioxide,True,0.415660,0.415660
+2027,3,z56|total sulfur dioxide,False,0.415660,0.415660
+2027,3,z56|total sulfur dioxide,True,0.415660,0.415660
+2027,3,z56|density,False,0.425199,0.415660
+2027,3,z56|density,True,0.415660,0.415660
+2027,3,z56|pH,False,0.415660,0.415660
+2027,3,z56|pH,True,0.415660,0.415660
+2027,3,z56|sulphates,False,0.416799,0.415660
+2027,3,z56|sulphates,True,0.415660,0.415660
+2027,3,z56|all10,False,0.415386,0.415660
+2027,3,z56|all10,True,0.415837,0.415660
+2027,3,z10|fixed acidity,False,0.415660,0.415660
+2027,3,z10|fixed acidity,True,0.415660,0.415660
+2027,3,z10|volatile acidity,False,0.425199,0.415660
+2027,3,z10|volatile acidity,True,0.415660,0.415660
+2027,3,z10|citric acid,False,0.415660,0.415660
+2027,3,z10|citric acid,True,0.415660,0.415660
+2027,3,z10|residual sugar,False,0.415660,0.415660
+2027,3,z10|residual sugar,True,0.415660,0.415660
+2027,3,z10|chlorides,False,0.414209,0.415660
+2027,3,z10|chlorides,True,0.415660,0.415660
+2027,3,z10|free sulfur dioxide,False,0.415660,0.415660
+2027,3,z10|free sulfur dioxide,True,0.425199,0.415660
+2027,3,z10|total sulfur dioxide,False,0.415660,0.415660
+2027,3,z10|total sulfur dioxide,True,0.425199,0.415660
+2027,3,z10|density,False,0.415660,0.415660
+2027,3,z10|density,True,0.410967,0.415660
+2027,3,z10|pH,False,0.415660,0.415660
+2027,3,z10|pH,True,0.425199,0.415660
+2027,3,z10|sulphates,False,0.415038,0.415660
+2027,3,z10|sulphates,True,0.415544,0.415660
+2027,3,z10|all10,False,0.421652,0.415660
+2027,3,z10|all10,True,0.424784,0.415660
+2027,3,z67|fixed acidity,False,0.415162,0.415660
+2027,3,z67|fixed acidity,True,0.415162,0.415660
+2027,3,z67|volatile acidity,False,0.424319,0.415660
+2027,3,z67|volatile acidity,True,0.413652,0.415660
+2027,3,z67|citric acid,False,0.413152,0.415660
+2027,3,z67|citric acid,True,0.415660,0.415660
+2027,3,z67|residual sugar,False,0.415660,0.415660
+2027,3,z67|residual sugar,True,0.415660,0.415660
+2027,3,z67|chlorides,False,0.415660,0.415660
+2027,3,z67|chlorides,True,0.415660,0.415660
+2027,3,z67|free sulfur dioxide,False,0.413657,0.415660
+2027,3,z67|free sulfur dioxide,True,0.416217,0.415660
+2027,3,z67|total sulfur dioxide,False,0.415660,0.415660
+2027,3,z67|total sulfur dioxide,True,0.425199,0.415660
+2027,3,z67|density,False,0.422966,0.415660
+2027,3,z67|density,True,0.415184,0.415660
+2027,3,z67|pH,False,0.415660,0.415660
+2027,3,z67|pH,True,0.415660,0.415660
+2027,3,z67|sulphates,False,0.415660,0.415660
+2027,3,z67|sulphates,True,0.415660,0.415660
+2027,3,z67|all10,False,0.414656,0.415660
+2027,3,z67|all10,True,0.415162,0.415660
+2027,3,z78|fixed acidity,False,0.415764,0.415660
+2027,3,z78|fixed acidity,True,0.420876,0.415660
+2027,3,z78|volatile acidity,False,0.416364,0.415660
+2027,3,z78|volatile acidity,True,0.416921,0.415660
+2027,3,z78|citric acid,False,0.417434,0.415660
+2027,3,z78|citric acid,True,0.424596,0.415660
+2027,3,z78|residual sugar,False,0.418134,0.415660
+2027,3,z78|residual sugar,True,0.418434,0.415660
+2027,3,z78|chlorides,False,0.420335,0.415660
+2027,3,z78|chlorides,True,0.418860,0.415660
+2027,3,z78|free sulfur dioxide,False,0.416536,0.415660
+2027,3,z78|free sulfur dioxide,True,0.424655,0.415660
+2027,3,z78|total sulfur dioxide,False,0.424766,0.415660
+2027,3,z78|total sulfur dioxide,True,0.425028,0.415660
+2027,3,z78|density,False,0.418369,0.415660
+2027,3,z78|density,True,0.416323,0.415660
+2027,3,z78|pH,False,0.422730,0.415660
+2027,3,z78|pH,True,0.415660,0.415660
+2027,3,z78|sulphates,False,0.415660,0.415660
+2027,3,z78|sulphates,True,0.415660,0.415660
+2027,3,z78|all10,False,0.421075,0.415660
+2027,3,z78|all10,True,0.423351,0.415660
+2027,3,z10+z67+z78|pH,False,0.421718,0.415660
+2027,3,z10+z67+z78|pH,True,0.414121,0.415660
+2027,4,z56|fixed acidity,False,0.418057,0.417940
+2027,4,z56|fixed acidity,True,0.417940,0.417940
+2027,4,z56|volatile acidity,False,0.421008,0.417940
+2027,4,z56|volatile acidity,True,0.417940,0.417940
+2027,4,z56|citric acid,False,0.417940,0.417940
+2027,4,z56|citric acid,True,0.417940,0.417940
+2027,4,z56|residual sugar,False,0.417940,0.417940
+2027,4,z56|residual sugar,True,0.417940,0.417940
+2027,4,z56|chlorides,False,0.417940,0.417940
+2027,4,z56|chlorides,True,0.417940,0.417940
+2027,4,z56|free sulfur dioxide,False,0.417940,0.417940
+2027,4,z56|free sulfur dioxide,True,0.414097,0.417940
+2027,4,z56|total sulfur dioxide,False,0.417940,0.417940
+2027,4,z56|total sulfur dioxide,True,0.417940,0.417940
+2027,4,z56|density,False,0.421008,0.417940
+2027,4,z56|density,True,0.421008,0.417940
+2027,4,z56|pH,False,0.417940,0.417940
+2027,4,z56|pH,True,0.417940,0.417940
+2027,4,z56|sulphates,False,0.421008,0.417940
+2027,4,z56|sulphates,True,0.417940,0.417940
+2027,4,z56|all10,False,0.417777,0.417940
+2027,4,z56|all10,True,0.418236,0.417940
+2027,4,z10|fixed acidity,False,0.417940,0.417940
+2027,4,z10|fixed acidity,True,0.417940,0.417940
+2027,4,z10|volatile acidity,False,0.417940,0.417940
+2027,4,z10|volatile acidity,True,0.417940,0.417940
+2027,4,z10|citric acid,False,0.417940,0.417940
+2027,4,z10|citric acid,True,0.417940,0.417940
+2027,4,z10|residual sugar,False,0.417940,0.417940
+2027,4,z10|residual sugar,True,0.417940,0.417940
+2027,4,z10|chlorides,False,0.417940,0.417940
+2027,4,z10|chlorides,True,0.417940,0.417940
+2027,4,z10|free sulfur dioxide,False,0.417940,0.417940
+2027,4,z10|free sulfur dioxide,True,0.417940,0.417940
+2027,4,z10|total sulfur dioxide,False,0.414389,0.417940
+2027,4,z10|total sulfur dioxide,True,0.417940,0.417940
+2027,4,z10|density,False,0.417940,0.417940
+2027,4,z10|density,True,0.417940,0.417940
+2027,4,z10|pH,False,0.417940,0.417940
+2027,4,z10|pH,True,0.417940,0.417940
+2027,4,z10|sulphates,False,0.417940,0.417940
+2027,4,z10|sulphates,True,0.417940,0.417940
+2027,4,z10|all10,False,0.417712,0.417940
+2027,4,z10|all10,True,0.415961,0.417940
+2027,4,z67|fixed acidity,False,0.417940,0.417940
+2027,4,z67|fixed acidity,True,0.417940,0.417940
+2027,4,z67|volatile acidity,False,0.417940,0.417940
+2027,4,z67|volatile acidity,True,0.417940,0.417940
+2027,4,z67|citric acid,False,0.417940,0.417940
+2027,4,z67|citric acid,True,0.417940,0.417940
+2027,4,z67|residual sugar,False,0.417940,0.417940
+2027,4,z67|residual sugar,True,0.417940,0.417940
+2027,4,z67|chlorides,False,0.417940,0.417940
+2027,4,z67|chlorides,True,0.417940,0.417940
+2027,4,z67|free sulfur dioxide,False,0.417940,0.417940
+2027,4,z67|free sulfur dioxide,True,0.417940,0.417940
+2027,4,z67|total sulfur dioxide,False,0.417940,0.417940
+2027,4,z67|total sulfur dioxide,True,0.417940,0.417940
+2027,4,z67|density,False,0.417940,0.417940
+2027,4,z67|density,True,0.417940,0.417940
+2027,4,z67|pH,False,0.417940,0.417940
+2027,4,z67|pH,True,0.417940,0.417940
+2027,4,z67|sulphates,False,0.417940,0.417940
+2027,4,z67|sulphates,True,0.417940,0.417940
+2027,4,z67|all10,False,0.418010,0.417940
+2027,4,z67|all10,True,0.419482,0.417940
+2027,4,z78|fixed acidity,False,0.417940,0.417940
+2027,4,z78|fixed acidity,True,0.421008,0.417940
+2027,4,z78|volatile acidity,False,0.417940,0.417940
+2027,4,z78|volatile acidity,True,0.417940,0.417940
+2027,4,z78|citric acid,False,0.417940,0.417940
+2027,4,z78|citric acid,True,0.419327,0.417940
+2027,4,z78|residual sugar,False,0.420553,0.417940
+2027,4,z78|residual sugar,True,0.417940,0.417940
+2027,4,z78|chlorides,False,0.416010,0.417940
+2027,4,z78|chlorides,True,0.421410,0.417940
+2027,4,z78|free sulfur dioxide,False,0.417747,0.417940
+2027,4,z78|free sulfur dioxide,True,0.421008,0.417940
+2027,4,z78|total sulfur dioxide,False,0.419037,0.417940
+2027,4,z78|total sulfur dioxide,True,0.421008,0.417940
+2027,4,z78|density,False,0.420764,0.417940
+2027,4,z78|density,True,0.417940,0.417940
+2027,4,z78|pH,False,0.422864,0.417940
+2027,4,z78|pH,True,0.417940,0.417940
+2027,4,z78|sulphates,False,0.417940,0.417940
+2027,4,z78|sulphates,True,0.419411,0.417940
+2027,4,z78|all10,False,0.421568,0.417940
+2027,4,z78|all10,True,0.418963,0.417940
+2027,4,z10+z67+z78|pH,False,0.417940,0.417940
+2027,4,z10+z67+z78|pH,True,0.418466,0.417940
+2027,5,z56|fixed acidity,False,0.426889,0.426589
+2027,5,z56|fixed acidity,True,0.426889,0.426589
+2027,5,z56|volatile acidity,False,0.426889,0.426589
+2027,5,z56|volatile acidity,True,0.426889,0.426589
+2027,5,z56|citric acid,False,0.426889,0.426589
+2027,5,z56|citric acid,True,0.426889,0.426589
+2027,5,z56|residual sugar,False,0.426889,0.426589
+2027,5,z56|residual sugar,True,0.426889,0.426589
+2027,5,z56|chlorides,False,0.426889,0.426589
+2027,5,z56|chlorides,True,0.426889,0.426589
+2027,5,z56|free sulfur dioxide,False,0.426889,0.426589
+2027,5,z56|free sulfur dioxide,True,0.426889,0.426589
+2027,5,z56|total sulfur dioxide,False,0.426889,0.426589
+2027,5,z56|total sulfur dioxide,True,0.426889,0.426589
+2027,5,z56|density,False,0.426889,0.426589
+2027,5,z56|density,True,0.429093,0.426589
+2027,5,z56|pH,False,0.426889,0.426589
+2027,5,z56|pH,True,0.426889,0.426589
+2027,5,z56|sulphates,False,0.426712,0.426589
+2027,5,z56|sulphates,True,0.426889,0.426589
+2027,5,z56|all10,False,0.425148,0.426589
+2027,5,z56|all10,True,0.427099,0.426589
+2027,5,z10|fixed acidity,False,0.426589,0.426589
+2027,5,z10|fixed acidity,True,0.426589,0.426589
+2027,5,z10|volatile acidity,False,0.424307,0.426589
+2027,5,z10|volatile acidity,True,0.425540,0.426589
+2027,5,z10|citric acid,False,0.426589,0.426589
+2027,5,z10|citric acid,True,0.426589,0.426589
+2027,5,z10|residual sugar,False,0.423228,0.426589
+2027,5,z10|residual sugar,True,0.427306,0.426589
+2027,5,z10|chlorides,False,0.426589,0.426589
+2027,5,z10|chlorides,True,0.426589,0.426589
+2027,5,z10|free sulfur dioxide,False,0.426589,0.426589
+2027,5,z10|free sulfur dioxide,True,0.426589,0.426589
+2027,5,z10|total sulfur dioxide,False,0.428457,0.426589
+2027,5,z10|total sulfur dioxide,True,0.426589,0.426589
+2027,5,z10|density,False,0.426589,0.426589
+2027,5,z10|density,True,0.426589,0.426589
+2027,5,z10|pH,False,0.427068,0.426589
+2027,5,z10|pH,True,0.426589,0.426589
+2027,5,z10|sulphates,False,0.426589,0.426589
+2027,5,z10|sulphates,True,0.426589,0.426589
+2027,5,z10|all10,False,0.425644,0.426589
+2027,5,z10|all10,True,0.426664,0.426589
+2027,5,z67|fixed acidity,False,0.426114,0.426589
+2027,5,z67|fixed acidity,True,0.426589,0.426589
+2027,5,z67|volatile acidity,False,0.426589,0.426589
+2027,5,z67|volatile acidity,True,0.421794,0.426589
+2027,5,z67|citric acid,False,0.426589,0.426589
+2027,5,z67|citric acid,True,0.428818,0.426589
+2027,5,z67|residual sugar,False,0.426589,0.426589
+2027,5,z67|residual sugar,True,0.426589,0.426589
+2027,5,z67|chlorides,False,0.426589,0.426589
+2027,5,z67|chlorides,True,0.428818,0.426589
+2027,5,z67|free sulfur dioxide,False,0.426589,0.426589
+2027,5,z67|free sulfur dioxide,True,0.426086,0.426589
+2027,5,z67|total sulfur dioxide,False,0.416671,0.426589
+2027,5,z67|total sulfur dioxide,True,0.426589,0.426589
+2027,5,z67|density,False,0.426589,0.426589
+2027,5,z67|density,True,0.426589,0.426589
+2027,5,z67|pH,False,0.426589,0.426589
+2027,5,z67|pH,True,0.426589,0.426589
+2027,5,z67|sulphates,False,0.426589,0.426589
+2027,5,z67|sulphates,True,0.426589,0.426589
+2027,5,z67|all10,False,0.426618,0.426589
+2027,5,z67|all10,True,0.426618,0.426589
+2027,5,z78|fixed acidity,False,0.426321,0.426589
+2027,5,z78|fixed acidity,True,0.426589,0.426589
+2027,5,z78|volatile acidity,False,0.427092,0.426589
+2027,5,z78|volatile acidity,True,0.426589,0.426589
+2027,5,z78|citric acid,False,0.426589,0.426589
+2027,5,z78|citric acid,True,0.428818,0.426589
+2027,5,z78|residual sugar,False,0.427841,0.426589
+2027,5,z78|residual sugar,True,0.426589,0.426589
+2027,5,z78|chlorides,False,0.428877,0.426589
+2027,5,z78|chlorides,True,0.408963,0.426589
+2027,5,z78|free sulfur dioxide,False,0.427654,0.426589
+2027,5,z78|free sulfur dioxide,True,0.428818,0.426589
+2027,5,z78|total sulfur dioxide,False,0.426462,0.426589
+2027,5,z78|total sulfur dioxide,True,0.424521,0.426589
+2027,5,z78|density,False,0.428818,0.426589
+2027,5,z78|density,True,0.428818,0.426589
+2027,5,z78|pH,False,0.431725,0.426589
+2027,5,z78|pH,True,0.426589,0.426589
+2027,5,z78|sulphates,False,0.426589,0.426589
+2027,5,z78|sulphates,True,0.426589,0.426589
+2027,5,z78|all10,False,0.430544,0.426589
+2027,5,z78|all10,True,0.428619,0.426589
+2027,5,z10+z67+z78|pH,False,0.426035,0.426589
+2027,5,z10+z67+z78|pH,True,0.425235,0.426589
+2028,1,z56|fixed acidity,False,0.435868,0.435868
+2028,1,z56|fixed acidity,True,0.435868,0.435868
+2028,1,z56|volatile acidity,False,0.435868,0.435868
+2028,1,z56|volatile acidity,True,0.435868,0.435868
+2028,1,z56|citric acid,False,0.435868,0.435868
+2028,1,z56|citric acid,True,0.435868,0.435868
+2028,1,z56|residual sugar,False,0.435868,0.435868
+2028,1,z56|residual sugar,True,0.435868,0.435868
+2028,1,z56|chlorides,False,0.435868,0.435868
+2028,1,z56|chlorides,True,0.435868,0.435868
+2028,1,z56|free sulfur dioxide,False,0.435868,0.435868
+2028,1,z56|free sulfur dioxide,True,0.435868,0.435868
+2028,1,z56|total sulfur dioxide,False,0.435868,0.435868
+2028,1,z56|total sulfur dioxide,True,0.435868,0.435868
+2028,1,z56|density,False,0.435868,0.435868
+2028,1,z56|density,True,0.443666,0.435868
+2028,1,z56|pH,False,0.435868,0.435868
+2028,1,z56|pH,True,0.435868,0.435868
+2028,1,z56|sulphates,False,0.435482,0.435868
+2028,1,z56|sulphates,True,0.435868,0.435868
+2028,1,z56|all10,False,0.435640,0.435868
+2028,1,z56|all10,True,0.435868,0.435868
+2028,1,z10|fixed acidity,False,0.433340,0.435868
+2028,1,z10|fixed acidity,True,0.434867,0.435868
+2028,1,z10|volatile acidity,False,0.433164,0.435868
+2028,1,z10|volatile acidity,True,0.436729,0.435868
+2028,1,z10|citric acid,False,0.435868,0.435868
+2028,1,z10|citric acid,True,0.435833,0.435868
+2028,1,z10|residual sugar,False,0.435868,0.435868
+2028,1,z10|residual sugar,True,0.435868,0.435868
+2028,1,z10|chlorides,False,0.435868,0.435868
+2028,1,z10|chlorides,True,0.435868,0.435868
+2028,1,z10|free sulfur dioxide,False,0.435868,0.435868
+2028,1,z10|free sulfur dioxide,True,0.435868,0.435868
+2028,1,z10|total sulfur dioxide,False,0.435622,0.435868
+2028,1,z10|total sulfur dioxide,True,0.435868,0.435868
+2028,1,z10|density,False,0.435868,0.435868
+2028,1,z10|density,True,0.435868,0.435868
+2028,1,z10|pH,False,0.435868,0.435868
+2028,1,z10|pH,True,0.436255,0.435868
+2028,1,z10|sulphates,False,0.435868,0.435868
+2028,1,z10|sulphates,True,0.435868,0.435868
+2028,1,z10|all10,False,0.434726,0.435868
+2028,1,z10|all10,True,0.434630,0.435868
+2028,1,z67|fixed acidity,False,0.435868,0.435868
+2028,1,z67|fixed acidity,True,0.443666,0.435868
+2028,1,z67|volatile acidity,False,0.433732,0.435868
+2028,1,z67|volatile acidity,True,0.435868,0.435868
+2028,1,z67|citric acid,False,0.435868,0.435868
+2028,1,z67|citric acid,True,0.432970,0.435868
+2028,1,z67|residual sugar,False,0.435868,0.435868
+2028,1,z67|residual sugar,True,0.435868,0.435868
+2028,1,z67|chlorides,False,0.435868,0.435868
+2028,1,z67|chlorides,True,0.435868,0.435868
+2028,1,z67|free sulfur dioxide,False,0.435868,0.435868
+2028,1,z67|free sulfur dioxide,True,0.435868,0.435868
+2028,1,z67|total sulfur dioxide,False,0.435868,0.435868
+2028,1,z67|total sulfur dioxide,True,0.435868,0.435868
+2028,1,z67|density,False,0.435868,0.435868
+2028,1,z67|density,True,0.443479,0.435868
+2028,1,z67|pH,False,0.434903,0.435868
+2028,1,z67|pH,True,0.435868,0.435868
+2028,1,z67|sulphates,False,0.435868,0.435868
+2028,1,z67|sulphates,True,0.433101,0.435868
+2028,1,z67|all10,False,0.435925,0.435868
+2028,1,z67|all10,True,0.436958,0.435868
+2028,1,z78|fixed acidity,False,0.435868,0.435868
+2028,1,z78|fixed acidity,True,0.435868,0.435868
+2028,1,z78|volatile acidity,False,0.435868,0.435868
+2028,1,z78|volatile acidity,True,0.435868,0.435868
+2028,1,z78|citric acid,False,0.435576,0.435868
+2028,1,z78|citric acid,True,0.436818,0.435868
+2028,1,z78|residual sugar,False,0.435868,0.435868
+2028,1,z78|residual sugar,True,0.435868,0.435868
+2028,1,z78|chlorides,False,0.435868,0.435868
+2028,1,z78|chlorides,True,0.435868,0.435868
+2028,1,z78|free sulfur dioxide,False,0.435868,0.435868
+2028,1,z78|free sulfur dioxide,True,0.435868,0.435868
+2028,1,z78|total sulfur dioxide,False,0.435868,0.435868
+2028,1,z78|total sulfur dioxide,True,0.435679,0.435868
+2028,1,z78|density,False,0.436545,0.435868
+2028,1,z78|density,True,0.443666,0.435868
+2028,1,z78|pH,False,0.443331,0.435868
+2028,1,z78|pH,True,0.435868,0.435868
+2028,1,z78|sulphates,False,0.435868,0.435868
+2028,1,z78|sulphates,True,0.435868,0.435868
+2028,1,z78|all10,False,0.440964,0.435868
+2028,1,z78|all10,True,0.436144,0.435868
+2028,1,z10+z67+z78|pH,False,0.441381,0.435868
+2028,1,z10+z67+z78|pH,True,0.436706,0.435868
+2028,2,z56|fixed acidity,False,0.425916,0.425916
+2028,2,z56|fixed acidity,True,0.425916,0.425916
+2028,2,z56|volatile acidity,False,0.425916,0.425916
+2028,2,z56|volatile acidity,True,0.429123,0.425916
+2028,2,z56|citric acid,False,0.425916,0.425916
+2028,2,z56|citric acid,True,0.425916,0.425916
+2028,2,z56|residual sugar,False,0.429322,0.425916
+2028,2,z56|residual sugar,True,0.429123,0.425916
+2028,2,z56|chlorides,False,0.429123,0.425916
+2028,2,z56|chlorides,True,0.429123,0.425916
+2028,2,z56|free sulfur dioxide,False,0.425916,0.425916
+2028,2,z56|free sulfur dioxide,True,0.425916,0.425916
+2028,2,z56|total sulfur dioxide,False,0.429123,0.425916
+2028,2,z56|total sulfur dioxide,True,0.429123,0.425916
+2028,2,z56|density,False,0.425916,0.425916
+2028,2,z56|density,True,0.425916,0.425916
+2028,2,z56|pH,False,0.425916,0.425916
+2028,2,z56|pH,True,0.425916,0.425916
+2028,2,z56|sulphates,False,0.426034,0.425916
+2028,2,z56|sulphates,True,0.425916,0.425916
+2028,2,z56|all10,False,0.425916,0.425916
+2028,2,z56|all10,True,0.425916,0.425916
+2028,2,z10|fixed acidity,False,0.425916,0.425916
+2028,2,z10|fixed acidity,True,0.425916,0.425916
+2028,2,z10|volatile acidity,False,0.425916,0.425916
+2028,2,z10|volatile acidity,True,0.425916,0.425916
+2028,2,z10|citric acid,False,0.425916,0.425916
+2028,2,z10|citric acid,True,0.425916,0.425916
+2028,2,z10|residual sugar,False,0.425916,0.425916
+2028,2,z10|residual sugar,True,0.425916,0.425916
+2028,2,z10|chlorides,False,0.426190,0.425916
+2028,2,z10|chlorides,True,0.425916,0.425916
+2028,2,z10|free sulfur dioxide,False,0.425916,0.425916
+2028,2,z10|free sulfur dioxide,True,0.425916,0.425916
+2028,2,z10|total sulfur dioxide,False,0.425916,0.425916
+2028,2,z10|total sulfur dioxide,True,0.425916,0.425916
+2028,2,z10|density,False,0.425916,0.425916
+2028,2,z10|density,True,0.425916,0.425916
+2028,2,z10|pH,False,0.425916,0.425916
+2028,2,z10|pH,True,0.425916,0.425916
+2028,2,z10|sulphates,False,0.425916,0.425916
+2028,2,z10|sulphates,True,0.425916,0.425916
+2028,2,z10|all10,False,0.425485,0.425916
+2028,2,z10|all10,True,0.424461,0.425916
+2028,2,z67|fixed acidity,False,0.425916,0.425916
+2028,2,z67|fixed acidity,True,0.425916,0.425916
+2028,2,z67|volatile acidity,False,0.422910,0.425916
+2028,2,z67|volatile acidity,True,0.425916,0.425916
+2028,2,z67|citric acid,False,0.424411,0.425916
+2028,2,z67|citric acid,True,0.425444,0.425916
+2028,2,z67|residual sugar,False,0.425916,0.425916
+2028,2,z67|residual sugar,True,0.425916,0.425916
+2028,2,z67|chlorides,False,0.425916,0.425916
+2028,2,z67|chlorides,True,0.425916,0.425916
+2028,2,z67|free sulfur dioxide,False,0.425916,0.425916
+2028,2,z67|free sulfur dioxide,True,0.425916,0.425916
+2028,2,z67|total sulfur dioxide,False,0.425916,0.425916
+2028,2,z67|total sulfur dioxide,True,0.425916,0.425916
+2028,2,z67|density,False,0.425916,0.425916
+2028,2,z67|density,True,0.428036,0.425916
+2028,2,z67|pH,False,0.425916,0.425916
+2028,2,z67|pH,True,0.421540,0.425916
+2028,2,z67|sulphates,False,0.425916,0.425916
+2028,2,z67|sulphates,True,0.425916,0.425916
+2028,2,z67|all10,False,0.427569,0.425916
+2028,2,z67|all10,True,0.426579,0.425916
+2028,2,z78|fixed acidity,False,0.425831,0.425916
+2028,2,z78|fixed acidity,True,0.427282,0.425916
+2028,2,z78|volatile acidity,False,0.429131,0.425916
+2028,2,z78|volatile acidity,True,0.429123,0.425916
+2028,2,z78|citric acid,False,0.424850,0.425916
+2028,2,z78|citric acid,True,0.425916,0.425916
+2028,2,z78|residual sugar,False,0.427409,0.425916
+2028,2,z78|residual sugar,True,0.425361,0.425916
+2028,2,z78|chlorides,False,0.430115,0.425916
+2028,2,z78|chlorides,True,0.428714,0.425916
+2028,2,z78|free sulfur dioxide,False,0.429123,0.425916
+2028,2,z78|free sulfur dioxide,True,0.429123,0.425916
+2028,2,z78|total sulfur dioxide,False,0.424912,0.425916
+2028,2,z78|total sulfur dioxide,True,0.426782,0.425916
+2028,2,z78|density,False,0.426451,0.425916
+2028,2,z78|density,True,0.427404,0.425916
+2028,2,z78|pH,False,0.434484,0.425916
+2028,2,z78|pH,True,0.429123,0.425916
+2028,2,z78|sulphates,False,0.428196,0.425916
+2028,2,z78|sulphates,True,0.430697,0.425916
+2028,2,z78|all10,False,0.427525,0.425916
+2028,2,z78|all10,True,0.429156,0.425916
+2028,2,z10+z67+z78|pH,False,0.423410,0.425916
+2028,2,z10+z67+z78|pH,True,0.421540,0.425916
+2028,3,z56|fixed acidity,False,0.409033,0.407883
+2028,3,z56|fixed acidity,True,0.409033,0.407883
+2028,3,z56|volatile acidity,False,0.409033,0.407883
+2028,3,z56|volatile acidity,True,0.409033,0.407883
+2028,3,z56|citric acid,False,0.409033,0.407883
+2028,3,z56|citric acid,True,0.409033,0.407883
+2028,3,z56|residual sugar,False,0.409033,0.407883
+2028,3,z56|residual sugar,True,0.407883,0.407883
+2028,3,z56|chlorides,False,0.409033,0.407883
+2028,3,z56|chlorides,True,0.407883,0.407883
+2028,3,z56|free sulfur dioxide,False,0.409033,0.407883
+2028,3,z56|free sulfur dioxide,True,0.409033,0.407883
+2028,3,z56|total sulfur dioxide,False,0.409033,0.407883
+2028,3,z56|total sulfur dioxide,True,0.409033,0.407883
+2028,3,z56|density,False,0.409033,0.407883
+2028,3,z56|density,True,0.409033,0.407883
+2028,3,z56|pH,False,0.409033,0.407883
+2028,3,z56|pH,True,0.409033,0.407883
+2028,3,z56|sulphates,False,0.409033,0.407883
+2028,3,z56|sulphates,True,0.409033,0.407883
+2028,3,z56|all10,False,0.407800,0.407883
+2028,3,z56|all10,True,0.409033,0.407883
+2028,3,z10|fixed acidity,False,0.405037,0.407883
+2028,3,z10|fixed acidity,True,0.407883,0.407883
+2028,3,z10|volatile acidity,False,0.407081,0.407883
+2028,3,z10|volatile acidity,True,0.407883,0.407883
+2028,3,z10|citric acid,False,0.407883,0.407883
+2028,3,z10|citric acid,True,0.407883,0.407883
+2028,3,z10|residual sugar,False,0.407883,0.407883
+2028,3,z10|residual sugar,True,0.407883,0.407883
+2028,3,z10|chlorides,False,0.407883,0.407883
+2028,3,z10|chlorides,True,0.407883,0.407883
+2028,3,z10|free sulfur dioxide,False,0.407883,0.407883
+2028,3,z10|free sulfur dioxide,True,0.407883,0.407883
+2028,3,z10|total sulfur dioxide,False,0.407883,0.407883
+2028,3,z10|total sulfur dioxide,True,0.407883,0.407883
+2028,3,z10|density,False,0.404990,0.407883
+2028,3,z10|density,True,0.403810,0.407883
+2028,3,z10|pH,False,0.407883,0.407883
+2028,3,z10|pH,True,0.407883,0.407883
+2028,3,z10|sulphates,False,0.407883,0.407883
+2028,3,z10|sulphates,True,0.408569,0.407883
+2028,3,z10|all10,False,0.405760,0.407883
+2028,3,z10|all10,True,0.408482,0.407883
+2028,3,z67|fixed acidity,False,0.409033,0.407883
+2028,3,z67|fixed acidity,True,0.409033,0.407883
+2028,3,z67|volatile acidity,False,0.408013,0.407883
+2028,3,z67|volatile acidity,True,0.404419,0.407883
+2028,3,z67|citric acid,False,0.409033,0.407883
+2028,3,z67|citric acid,True,0.409033,0.407883
+2028,3,z67|residual sugar,False,0.409033,0.407883
+2028,3,z67|residual sugar,True,0.409033,0.407883
+2028,3,z67|chlorides,False,0.409033,0.407883
+2028,3,z67|chlorides,True,0.409033,0.407883
+2028,3,z67|free sulfur dioxide,False,0.409033,0.407883
+2028,3,z67|free sulfur dioxide,True,0.409033,0.407883
+2028,3,z67|total sulfur dioxide,False,0.409033,0.407883
+2028,3,z67|total sulfur dioxide,True,0.409033,0.407883
+2028,3,z67|density,False,0.409033,0.407883
+2028,3,z67|density,True,0.409033,0.407883
+2028,3,z67|pH,False,0.397215,0.407883
+2028,3,z67|pH,True,0.409033,0.407883
+2028,3,z67|sulphates,False,0.409033,0.407883
+2028,3,z67|sulphates,True,0.409033,0.407883
+2028,3,z67|all10,False,0.410054,0.407883
+2028,3,z67|all10,True,0.410052,0.407883
+2028,3,z78|fixed acidity,False,0.408255,0.407883
+2028,3,z78|fixed acidity,True,0.407883,0.407883
+2028,3,z78|volatile acidity,False,0.407883,0.407883
+2028,3,z78|volatile acidity,True,0.409033,0.407883
+2028,3,z78|citric acid,False,0.409033,0.407883
+2028,3,z78|citric acid,True,0.409192,0.407883
+2028,3,z78|residual sugar,False,0.411752,0.407883
+2028,3,z78|residual sugar,True,0.404618,0.407883
+2028,3,z78|chlorides,False,0.408460,0.407883
+2028,3,z78|chlorides,True,0.407883,0.407883
+2028,3,z78|free sulfur dioxide,False,0.407883,0.407883
+2028,3,z78|free sulfur dioxide,True,0.407883,0.407883
+2028,3,z78|total sulfur dioxide,False,0.407883,0.407883
+2028,3,z78|total sulfur dioxide,True,0.410215,0.407883
+2028,3,z78|density,False,0.407883,0.407883
+2028,3,z78|density,True,0.408000,0.407883
+2028,3,z78|pH,False,0.411053,0.407883
+2028,3,z78|pH,True,0.407883,0.407883
+2028,3,z78|sulphates,False,0.407883,0.407883
+2028,3,z78|sulphates,True,0.409033,0.407883
+2028,3,z78|all10,False,0.409977,0.407883
+2028,3,z78|all10,True,0.407528,0.407883
+2028,3,z10+z67+z78|pH,False,0.411053,0.407883
+2028,3,z10+z67+z78|pH,True,0.409033,0.407883
+2028,4,z56|fixed acidity,False,0.417315,0.417315
+2028,4,z56|fixed acidity,True,0.412513,0.417315
+2028,4,z56|volatile acidity,False,0.417315,0.417315
+2028,4,z56|volatile acidity,True,0.412513,0.417315
+2028,4,z56|citric acid,False,0.413669,0.417315
+2028,4,z56|citric acid,True,0.412513,0.417315
+2028,4,z56|residual sugar,False,0.412513,0.417315
+2028,4,z56|residual sugar,True,0.412513,0.417315
+2028,4,z56|chlorides,False,0.411567,0.417315
+2028,4,z56|chlorides,True,0.411058,0.417315
+2028,4,z56|free sulfur dioxide,False,0.417315,0.417315
+2028,4,z56|free sulfur dioxide,True,0.417315,0.417315
+2028,4,z56|total sulfur dioxide,False,0.412513,0.417315
+2028,4,z56|total sulfur dioxide,True,0.412513,0.417315
+2028,4,z56|density,False,0.417315,0.417315
+2028,4,z56|density,True,0.417315,0.417315
+2028,4,z56|pH,False,0.412513,0.417315
+2028,4,z56|pH,True,0.412513,0.417315
+2028,4,z56|sulphates,False,0.412513,0.417315
+2028,4,z56|sulphates,True,0.412513,0.417315
+2028,4,z56|all10,False,0.412421,0.417315
+2028,4,z56|all10,True,0.411912,0.417315
+2028,4,z10|fixed acidity,False,0.417315,0.417315
+2028,4,z10|fixed acidity,True,0.412513,0.417315
+2028,4,z10|volatile acidity,False,0.417315,0.417315
+2028,4,z10|volatile acidity,True,0.412513,0.417315
+2028,4,z10|citric acid,False,0.417315,0.417315
+2028,4,z10|citric acid,True,0.417315,0.417315
+2028,4,z10|residual sugar,False,0.417315,0.417315
+2028,4,z10|residual sugar,True,0.417315,0.417315
+2028,4,z10|chlorides,False,0.418003,0.417315
+2028,4,z10|chlorides,True,0.412764,0.417315
+2028,4,z10|free sulfur dioxide,False,0.417315,0.417315
+2028,4,z10|free sulfur dioxide,True,0.417315,0.417315
+2028,4,z10|total sulfur dioxide,False,0.411167,0.417315
+2028,4,z10|total sulfur dioxide,True,0.412513,0.417315
+2028,4,z10|density,False,0.417315,0.417315
+2028,4,z10|density,True,0.417315,0.417315
+2028,4,z10|pH,False,0.412280,0.417315
+2028,4,z10|pH,True,0.419878,0.417315
+2028,4,z10|sulphates,False,0.415394,0.417315
+2028,4,z10|sulphates,True,0.412513,0.417315
+2028,4,z10|all10,False,0.410557,0.417315
+2028,4,z10|all10,True,0.408491,0.417315
+2028,4,z67|fixed acidity,False,0.415662,0.417315
+2028,4,z67|fixed acidity,True,0.409984,0.417315
+2028,4,z67|volatile acidity,False,0.417315,0.417315
+2028,4,z67|volatile acidity,True,0.412513,0.417315
+2028,4,z67|citric acid,False,0.409976,0.417315
+2028,4,z67|citric acid,True,0.412513,0.417315
+2028,4,z67|residual sugar,False,0.417315,0.417315
+2028,4,z67|residual sugar,True,0.412513,0.417315
+2028,4,z67|chlorides,False,0.417315,0.417315
+2028,4,z67|chlorides,True,0.417315,0.417315
+2028,4,z67|free sulfur dioxide,False,0.412513,0.417315
+2028,4,z67|free sulfur dioxide,True,0.417315,0.417315
+2028,4,z67|total sulfur dioxide,False,0.412513,0.417315
+2028,4,z67|total sulfur dioxide,True,0.412513,0.417315
+2028,4,z67|density,False,0.417315,0.417315
+2028,4,z67|density,True,0.417315,0.417315
+2028,4,z67|pH,False,0.417315,0.417315
+2028,4,z67|pH,True,0.412513,0.417315
+2028,4,z67|sulphates,False,0.412513,0.417315
+2028,4,z67|sulphates,True,0.412513,0.417315
+2028,4,z67|all10,False,0.409464,0.417315
+2028,4,z67|all10,True,0.407918,0.417315
+2028,4,z78|fixed acidity,False,0.412513,0.417315
+2028,4,z78|fixed acidity,True,0.412513,0.417315
+2028,4,z78|volatile acidity,False,0.412513,0.417315
+2028,4,z78|volatile acidity,True,0.412513,0.417315
+2028,4,z78|citric acid,False,0.417315,0.417315
+2028,4,z78|citric acid,True,0.417115,0.417315
+2028,4,z78|residual sugar,False,0.415059,0.417315
+2028,4,z78|residual sugar,True,0.417925,0.417315
+2028,4,z78|chlorides,False,0.414445,0.417315
+2028,4,z78|chlorides,True,0.416802,0.417315
+2028,4,z78|free sulfur dioxide,False,0.417315,0.417315
+2028,4,z78|free sulfur dioxide,True,0.414249,0.417315
+2028,4,z78|total sulfur dioxide,False,0.413797,0.417315
+2028,4,z78|total sulfur dioxide,True,0.412302,0.417315
+2028,4,z78|density,False,0.417315,0.417315
+2028,4,z78|density,True,0.413189,0.417315
+2028,4,z78|pH,False,0.418459,0.417315
+2028,4,z78|pH,True,0.412513,0.417315
+2028,4,z78|sulphates,False,0.417104,0.417315
+2028,4,z78|sulphates,True,0.417315,0.417315
+2028,4,z78|all10,False,0.417027,0.417315
+2028,4,z78|all10,True,0.420940,0.417315
+2028,4,z10+z67+z78|pH,False,0.412280,0.417315
+2028,4,z10+z67+z78|pH,True,0.412513,0.417315
+2028,5,z56|fixed acidity,False,0.400936,0.400635
+2028,5,z56|fixed acidity,True,0.400936,0.400635
+2028,5,z56|volatile acidity,False,0.400936,0.400635
+2028,5,z56|volatile acidity,True,0.400936,0.400635
+2028,5,z56|citric acid,False,0.400936,0.400635
+2028,5,z56|citric acid,True,0.400936,0.400635
+2028,5,z56|residual sugar,False,0.405929,0.400635
+2028,5,z56|residual sugar,True,0.400936,0.400635
+2028,5,z56|chlorides,False,0.406361,0.400635
+2028,5,z56|chlorides,True,0.400936,0.400635
+2028,5,z56|free sulfur dioxide,False,0.400936,0.400635
+2028,5,z56|free sulfur dioxide,True,0.400936,0.400635
+2028,5,z56|total sulfur dioxide,False,0.400936,0.400635
+2028,5,z56|total sulfur dioxide,True,0.400936,0.400635
+2028,5,z56|density,False,0.400936,0.400635
+2028,5,z56|density,True,0.400936,0.400635
+2028,5,z56|pH,False,0.400936,0.400635
+2028,5,z56|pH,True,0.400936,0.400635
+2028,5,z56|sulphates,False,0.399531,0.400635
+2028,5,z56|sulphates,True,0.400936,0.400635
+2028,5,z56|all10,False,0.400936,0.400635
+2028,5,z56|all10,True,0.401143,0.400635
+2028,5,z10|fixed acidity,False,0.406096,0.400635
+2028,5,z10|fixed acidity,True,0.406096,0.400635
+2028,5,z10|volatile acidity,False,0.400635,0.400635
+2028,5,z10|volatile acidity,True,0.400635,0.400635
+2028,5,z10|citric acid,False,0.398181,0.400635
+2028,5,z10|citric acid,True,0.405545,0.400635
+2028,5,z10|residual sugar,False,0.400635,0.400635
+2028,5,z10|residual sugar,True,0.400635,0.400635
+2028,5,z10|chlorides,False,0.400635,0.400635
+2028,5,z10|chlorides,True,0.400635,0.400635
+2028,5,z10|free sulfur dioxide,False,0.400635,0.400635
+2028,5,z10|free sulfur dioxide,True,0.400635,0.400635
+2028,5,z10|total sulfur dioxide,False,0.400635,0.400635
+2028,5,z10|total sulfur dioxide,True,0.400635,0.400635
+2028,5,z10|density,False,0.400635,0.400635
+2028,5,z10|density,True,0.399140,0.400635
+2028,5,z10|pH,False,0.400199,0.400635
+2028,5,z10|pH,True,0.400635,0.400635
+2028,5,z10|sulphates,False,0.400635,0.400635
+2028,5,z10|sulphates,True,0.400635,0.400635
+2028,5,z10|all10,False,0.400654,0.400635
+2028,5,z10|all10,True,0.397624,0.400635
+2028,5,z67|fixed acidity,False,0.400635,0.400635
+2028,5,z67|fixed acidity,True,0.400635,0.400635
+2028,5,z67|volatile acidity,False,0.400635,0.400635
+2028,5,z67|volatile acidity,True,0.400635,0.400635
+2028,5,z67|citric acid,False,0.400635,0.400635
+2028,5,z67|citric acid,True,0.400635,0.400635
+2028,5,z67|residual sugar,False,0.400635,0.400635
+2028,5,z67|residual sugar,True,0.400635,0.400635
+2028,5,z67|chlorides,False,0.400635,0.400635
+2028,5,z67|chlorides,True,0.400635,0.400635
+2028,5,z67|free sulfur dioxide,False,0.400635,0.400635
+2028,5,z67|free sulfur dioxide,True,0.400635,0.400635
+2028,5,z67|total sulfur dioxide,False,0.400635,0.400635
+2028,5,z67|total sulfur dioxide,True,0.400635,0.400635
+2028,5,z67|density,False,0.400635,0.400635
+2028,5,z67|density,True,0.400635,0.400635
+2028,5,z67|pH,False,0.400635,0.400635
+2028,5,z67|pH,True,0.400635,0.400635
+2028,5,z67|sulphates,False,0.400635,0.400635
+2028,5,z67|sulphates,True,0.400635,0.400635
+2028,5,z67|all10,False,0.401140,0.400635
+2028,5,z67|all10,True,0.400114,0.400635
+2028,5,z78|fixed acidity,False,0.405976,0.400635
+2028,5,z78|fixed acidity,True,0.406096,0.400635
+2028,5,z78|volatile acidity,False,0.400635,0.400635
+2028,5,z78|volatile acidity,True,0.400635,0.400635
+2028,5,z78|citric acid,False,0.405133,0.400635
+2028,5,z78|citric acid,True,0.400635,0.400635
+2028,5,z78|residual sugar,False,0.400635,0.400635
+2028,5,z78|residual sugar,True,0.400635,0.400635
+2028,5,z78|chlorides,False,0.400635,0.400635
+2028,5,z78|chlorides,True,0.400635,0.400635
+2028,5,z78|free sulfur dioxide,False,0.400435,0.400635
+2028,5,z78|free sulfur dioxide,True,0.406104,0.400635
+2028,5,z78|total sulfur dioxide,False,0.406096,0.400635
+2028,5,z78|total sulfur dioxide,True,0.407723,0.400635
+2028,5,z78|density,False,0.406096,0.400635
+2028,5,z78|density,True,0.406096,0.400635
+2028,5,z78|pH,False,0.405424,0.400635
+2028,5,z78|pH,True,0.406096,0.400635
+2028,5,z78|sulphates,False,0.399047,0.400635
+2028,5,z78|sulphates,True,0.402066,0.400635
+2028,5,z78|all10,False,0.404392,0.400635
+2028,5,z78|all10,True,0.404847,0.400635
+2028,5,z10+z67+z78|pH,False,0.400508,0.400635
+2028,5,z10+z67+z78|pH,True,0.400199,0.400635

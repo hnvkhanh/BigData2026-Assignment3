@@ -1,0 +1,406 @@
+zone,pair,f1,f2,auc_cv,auc_cv_sd
+z56,5v6,fixed acidity,volatile acidity,0.521339,0.018744
+z56,5v6,fixed acidity,citric acid,0.513817,0.010508
+z56,5v6,fixed acidity,residual sugar,0.518189,0.010742
+z56,5v6,fixed acidity,chlorides,0.505074,0.009799
+z56,5v6,fixed acidity,free sulfur dioxide,0.522893,0.011857
+z56,5v6,fixed acidity,total sulfur dioxide,0.515891,0.012956
+z56,5v6,fixed acidity,density,0.516019,0.008343
+z56,5v6,fixed acidity,pH,0.525001,0.016584
+z56,5v6,fixed acidity,sulphates,0.526947,0.013720
+z56,5v6,volatile acidity,citric acid,0.506567,0.010631
+z56,5v6,volatile acidity,residual sugar,0.504480,0.014275
+z56,5v6,volatile acidity,chlorides,0.502527,0.010555
+z56,5v6,volatile acidity,free sulfur dioxide,0.517775,0.010363
+z56,5v6,volatile acidity,total sulfur dioxide,0.509265,0.012038
+z56,5v6,volatile acidity,density,0.508419,0.011703
+z56,5v6,volatile acidity,pH,0.507881,0.017300
+z56,5v6,volatile acidity,sulphates,0.521186,0.012390
+z56,5v6,citric acid,residual sugar,0.496324,0.015984
+z56,5v6,citric acid,chlorides,0.492296,0.003436
+z56,5v6,citric acid,free sulfur dioxide,0.505027,0.013460
+z56,5v6,citric acid,total sulfur dioxide,0.507372,0.014577
+z56,5v6,citric acid,density,0.501132,0.015033
+z56,5v6,citric acid,pH,0.500316,0.013265
+z56,5v6,citric acid,sulphates,0.523586,0.012347
+z56,5v6,residual sugar,chlorides,0.496286,0.014092
+z56,5v6,residual sugar,free sulfur dioxide,0.508889,0.015383
+z56,5v6,residual sugar,total sulfur dioxide,0.508145,0.014148
+z56,5v6,residual sugar,density,0.507902,0.015498
+z56,5v6,residual sugar,pH,0.498950,0.012736
+z56,5v6,residual sugar,sulphates,0.513879,0.010534
+z56,5v6,chlorides,free sulfur dioxide,0.505504,0.005465
+z56,5v6,chlorides,total sulfur dioxide,0.504492,0.018411
+z56,5v6,chlorides,density,0.503114,0.012511
+z56,5v6,chlorides,pH,0.499145,0.004897
+z56,5v6,chlorides,sulphates,0.504747,0.006825
+z56,5v6,free sulfur dioxide,total sulfur dioxide,0.516945,0.012275
+z56,5v6,free sulfur dioxide,density,0.512571,0.016719
+z56,5v6,free sulfur dioxide,pH,0.508986,0.012081
+z56,5v6,free sulfur dioxide,sulphates,0.518628,0.005995
+z56,5v6,total sulfur dioxide,density,0.510289,0.017242
+z56,5v6,total sulfur dioxide,pH,0.512317,0.014413
+z56,5v6,total sulfur dioxide,sulphates,0.516448,0.010163
+z56,5v6,density,pH,0.504822,0.011117
+z56,5v6,density,sulphates,0.517553,0.015262
+z56,5v6,pH,sulphates,0.517142,0.011291
+z10,5v6,fixed acidity,volatile acidity,0.499470,0.026424
+z10,5v6,fixed acidity,citric acid,0.491890,0.032918
+z10,5v6,fixed acidity,residual sugar,0.505094,0.019132
+z10,5v6,fixed acidity,chlorides,0.491159,0.012968
+z10,5v6,fixed acidity,free sulfur dioxide,0.501571,0.030406
+z10,5v6,fixed acidity,total sulfur dioxide,0.499261,0.031932
+z10,5v6,fixed acidity,density,0.514740,0.019727
+z10,5v6,fixed acidity,pH,0.510987,0.010763
+z10,5v6,fixed acidity,sulphates,0.503026,0.015193
+z10,5v6,volatile acidity,citric acid,0.486204,0.026074
+z10,5v6,volatile acidity,residual sugar,0.521650,0.007458
+z10,5v6,volatile acidity,chlorides,0.490757,0.017342
+z10,5v6,volatile acidity,free sulfur dioxide,0.510056,0.024441
+z10,5v6,volatile acidity,total sulfur dioxide,0.521566,0.025746
+z10,5v6,volatile acidity,density,0.514309,0.024705
+z10,5v6,volatile acidity,pH,0.500173,0.008616
+z10,5v6,volatile acidity,sulphates,0.508265,0.018621
+z10,5v6,citric acid,residual sugar,0.501371,0.017493
+z10,5v6,citric acid,chlorides,0.491109,0.008665
+z10,5v6,citric acid,free sulfur dioxide,0.489384,0.017467
+z10,5v6,citric acid,total sulfur dioxide,0.503882,0.022083
+z10,5v6,citric acid,density,0.517736,0.022833
+z10,5v6,citric acid,pH,0.503306,0.009383
+z10,5v6,citric acid,sulphates,0.500066,0.028458
+z10,5v6,residual sugar,chlorides,0.515758,0.018260
+z10,5v6,residual sugar,free sulfur dioxide,0.514499,0.020300
+z10,5v6,residual sugar,total sulfur dioxide,0.526173,0.015309
+z10,5v6,residual sugar,density,0.515437,0.018062
+z10,5v6,residual sugar,pH,0.511581,0.016886
+z10,5v6,residual sugar,sulphates,0.521295,0.026800
+z10,5v6,chlorides,free sulfur dioxide,0.498189,0.024628
+z10,5v6,chlorides,total sulfur dioxide,0.498940,0.015711
+z10,5v6,chlorides,density,0.504989,0.015275
+z10,5v6,chlorides,pH,0.497909,0.027401
+z10,5v6,chlorides,sulphates,0.498696,0.020769
+z10,5v6,free sulfur dioxide,total sulfur dioxide,0.526236,0.018940
+z10,5v6,free sulfur dioxide,density,0.516659,0.020360
+z10,5v6,free sulfur dioxide,pH,0.509339,0.019549
+z10,5v6,free sulfur dioxide,sulphates,0.510492,0.019977
+z10,5v6,total sulfur dioxide,density,0.518518,0.022469
+z10,5v6,total sulfur dioxide,pH,0.517617,0.008577
+z10,5v6,total sulfur dioxide,sulphates,0.516540,0.007809
+z10,5v6,density,pH,0.521407,0.011163
+z10,5v6,density,sulphates,0.514542,0.020763
+z10,5v6,pH,sulphates,0.508463,0.021631
+z10,6v7,fixed acidity,volatile acidity,0.542637,0.023363
+z10,6v7,fixed acidity,citric acid,0.558323,0.030828
+z10,6v7,fixed acidity,residual sugar,0.508117,0.026697
+z10,6v7,fixed acidity,chlorides,0.527271,0.014338
+z10,6v7,fixed acidity,free sulfur dioxide,0.503625,0.022926
+z10,6v7,fixed acidity,total sulfur dioxide,0.531038,0.029031
+z10,6v7,fixed acidity,density,0.527967,0.030069
+z10,6v7,fixed acidity,pH,0.539377,0.017481
+z10,6v7,fixed acidity,sulphates,0.520254,0.026819
+z10,6v7,volatile acidity,citric acid,0.553770,0.016240
+z10,6v7,volatile acidity,residual sugar,0.529196,0.033664
+z10,6v7,volatile acidity,chlorides,0.531437,0.024619
+z10,6v7,volatile acidity,free sulfur dioxide,0.514707,0.040753
+z10,6v7,volatile acidity,total sulfur dioxide,0.524353,0.027747
+z10,6v7,volatile acidity,density,0.522545,0.032225
+z10,6v7,volatile acidity,pH,0.547930,0.015151
+z10,6v7,volatile acidity,sulphates,0.539821,0.029291
+z10,6v7,citric acid,residual sugar,0.545873,0.025238
+z10,6v7,citric acid,chlorides,0.544212,0.016258
+z10,6v7,citric acid,free sulfur dioxide,0.522656,0.022420
+z10,6v7,citric acid,total sulfur dioxide,0.537436,0.024800
+z10,6v7,citric acid,density,0.538526,0.035579
+z10,6v7,citric acid,pH,0.554609,0.029108
+z10,6v7,citric acid,sulphates,0.538433,0.019197
+z10,6v7,residual sugar,chlorides,0.529739,0.016761
+z10,6v7,residual sugar,free sulfur dioxide,0.442163,0.022860
+z10,6v7,residual sugar,total sulfur dioxide,0.492382,0.021316
+z10,6v7,residual sugar,density,0.493778,0.023032
+z10,6v7,residual sugar,pH,0.532226,0.025176
+z10,6v7,residual sugar,sulphates,0.498441,0.014763
+z10,6v7,chlorides,free sulfur dioxide,0.474847,0.026213
+z10,6v7,chlorides,total sulfur dioxide,0.507754,0.019381
+z10,6v7,chlorides,density,0.517169,0.034562
+z10,6v7,chlorides,pH,0.531840,0.035552
+z10,6v7,chlorides,sulphates,0.519258,0.027635
+z10,6v7,free sulfur dioxide,total sulfur dioxide,0.486828,0.015126
+z10,6v7,free sulfur dioxide,density,0.465258,0.014879
+z10,6v7,free sulfur dioxide,pH,0.510196,0.025007
+z10,6v7,free sulfur dioxide,sulphates,0.488343,0.023947
+z10,6v7,total sulfur dioxide,density,0.492002,0.011198
+z10,6v7,total sulfur dioxide,pH,0.535251,0.022678
+z10,6v7,total sulfur dioxide,sulphates,0.499731,0.017430
+z10,6v7,density,pH,0.533884,0.016905
+z10,6v7,density,sulphates,0.514799,0.015899
+z10,6v7,pH,sulphates,0.527925,0.029164
+z67,6v7,fixed acidity,volatile acidity,0.519394,0.020739
+z67,6v7,fixed acidity,citric acid,0.525573,0.024881
+z67,6v7,fixed acidity,residual sugar,0.458609,0.008950
+z67,6v7,fixed acidity,chlorides,0.483286,0.021647
+z67,6v7,fixed acidity,free sulfur dioxide,0.472679,0.021731
+z67,6v7,fixed acidity,total sulfur dioxide,0.508882,0.043313
+z67,6v7,fixed acidity,density,0.508287,0.013074
+z67,6v7,fixed acidity,pH,0.495017,0.015717
+z67,6v7,fixed acidity,sulphates,0.500662,0.019374
+z67,6v7,volatile acidity,citric acid,0.509841,0.028098
+z67,6v7,volatile acidity,residual sugar,0.496542,0.019006
+z67,6v7,volatile acidity,chlorides,0.505736,0.022717
+z67,6v7,volatile acidity,free sulfur dioxide,0.494332,0.015275
+z67,6v7,volatile acidity,total sulfur dioxide,0.517344,0.042176
+z67,6v7,volatile acidity,density,0.519663,0.017637
+z67,6v7,volatile acidity,pH,0.534723,0.031161
+z67,6v7,volatile acidity,sulphates,0.524018,0.014197
+z67,6v7,citric acid,residual sugar,0.494000,0.012963
+z67,6v7,citric acid,chlorides,0.505640,0.022440
+z67,6v7,citric acid,free sulfur dioxide,0.489287,0.023808
+z67,6v7,citric acid,total sulfur dioxide,0.522867,0.042206
+z67,6v7,citric acid,density,0.519109,0.016183
+z67,6v7,citric acid,pH,0.547579,0.015490
+z67,6v7,citric acid,sulphates,0.528340,0.011159
+z67,6v7,residual sugar,chlorides,0.490695,0.027489
+z67,6v7,residual sugar,free sulfur dioxide,0.486607,0.013766
+z67,6v7,residual sugar,total sulfur dioxide,0.493147,0.029636
+z67,6v7,residual sugar,density,0.500291,0.010244
+z67,6v7,residual sugar,pH,0.501553,0.025883
+z67,6v7,residual sugar,sulphates,0.507966,0.022023
+z67,6v7,chlorides,free sulfur dioxide,0.509110,0.029354
+z67,6v7,chlorides,total sulfur dioxide,0.512517,0.037713
+z67,6v7,chlorides,density,0.508970,0.016391
+z67,6v7,chlorides,pH,0.504874,0.021927
+z67,6v7,chlorides,sulphates,0.511246,0.022214
+z67,6v7,free sulfur dioxide,total sulfur dioxide,0.494543,0.030337
+z67,6v7,free sulfur dioxide,density,0.508879,0.017428
+z67,6v7,free sulfur dioxide,pH,0.511457,0.020887
+z67,6v7,free sulfur dioxide,sulphates,0.503061,0.021758
+z67,6v7,total sulfur dioxide,density,0.525079,0.029537
+z67,6v7,total sulfur dioxide,pH,0.523242,0.033148
+z67,6v7,total sulfur dioxide,sulphates,0.515661,0.028808
+z67,6v7,density,pH,0.525294,0.014784
+z67,6v7,density,sulphates,0.524105,0.015845
+z67,6v7,pH,sulphates,0.516252,0.019334
+z78,7v8,fixed acidity,volatile acidity,0.622288,0.076549
+z78,7v8,fixed acidity,citric acid,0.507602,0.139569
+z78,7v8,fixed acidity,residual sugar,0.527008,0.220115
+z78,7v8,fixed acidity,chlorides,0.523518,0.167421
+z78,7v8,fixed acidity,free sulfur dioxide,0.437240,0.069958
+z78,7v8,fixed acidity,total sulfur dioxide,0.502643,0.085307
+z78,7v8,fixed acidity,density,0.584706,0.103428
+z78,7v8,fixed acidity,pH,0.440997,0.172989
+z78,7v8,fixed acidity,sulphates,0.632828,0.152686
+z78,7v8,volatile acidity,citric acid,0.525246,0.065738
+z78,7v8,volatile acidity,residual sugar,0.604529,0.132229
+z78,7v8,volatile acidity,chlorides,0.609433,0.172135
+z78,7v8,volatile acidity,free sulfur dioxide,0.523128,0.087415
+z78,7v8,volatile acidity,total sulfur dioxide,0.590184,0.076157
+z78,7v8,volatile acidity,density,0.638811,0.106950
+z78,7v8,volatile acidity,pH,0.496052,0.135629
+z78,7v8,volatile acidity,sulphates,0.671981,0.148917
+z78,7v8,citric acid,residual sugar,0.537015,0.165884
+z78,7v8,citric acid,chlorides,0.529809,0.215425
+z78,7v8,citric acid,free sulfur dioxide,0.366277,0.139676
+z78,7v8,citric acid,total sulfur dioxide,0.474631,0.127441
+z78,7v8,citric acid,density,0.487643,0.093982
+z78,7v8,citric acid,pH,0.353613,0.114854
+z78,7v8,citric acid,sulphates,0.547254,0.137597
+z78,7v8,residual sugar,chlorides,0.596755,0.211334
+z78,7v8,residual sugar,free sulfur dioxide,0.521100,0.136277
+z78,7v8,residual sugar,total sulfur dioxide,0.596503,0.126292
+z78,7v8,residual sugar,density,0.619447,0.116965
+z78,7v8,residual sugar,pH,0.485178,0.181841
+z78,7v8,residual sugar,sulphates,0.583723,0.099512
+z78,7v8,chlorides,free sulfur dioxide,0.458224,0.245225
+z78,7v8,chlorides,total sulfur dioxide,0.453962,0.222302
+z78,7v8,chlorides,density,0.515827,0.188270
+z78,7v8,chlorides,pH,0.420772,0.183245
+z78,7v8,chlorides,sulphates,0.555943,0.130560
+z78,7v8,free sulfur dioxide,total sulfur dioxide,0.391311,0.126730
+z78,7v8,free sulfur dioxide,density,0.532124,0.032876
+z78,7v8,free sulfur dioxide,pH,0.341482,0.080643
+z78,7v8,free sulfur dioxide,sulphates,0.486038,0.124310
+z78,7v8,total sulfur dioxide,density,0.494016,0.126688
+z78,7v8,total sulfur dioxide,pH,0.424577,0.153873
+z78,7v8,total sulfur dioxide,sulphates,0.534495,0.107947
+z78,7v8,density,pH,0.514337,0.122342
+z78,7v8,density,sulphates,0.599720,0.135764
+z78,7v8,pH,sulphates,0.533934,0.169452
+z78,6v7,fixed acidity,volatile acidity,0.569131,0.070430
+z78,6v7,fixed acidity,citric acid,0.494250,0.042625
+z78,6v7,fixed acidity,residual sugar,0.463278,0.046764
+z78,6v7,fixed acidity,chlorides,0.552253,0.041472
+z78,6v7,fixed acidity,free sulfur dioxide,0.506216,0.017111
+z78,6v7,fixed acidity,total sulfur dioxide,0.527532,0.061889
+z78,6v7,fixed acidity,density,0.530589,0.038158
+z78,6v7,fixed acidity,pH,0.568814,0.053903
+z78,6v7,fixed acidity,sulphates,0.559764,0.047184
+z78,6v7,volatile acidity,citric acid,0.537752,0.050440
+z78,6v7,volatile acidity,residual sugar,0.551896,0.074183
+z78,6v7,volatile acidity,chlorides,0.583760,0.063013
+z78,6v7,volatile acidity,free sulfur dioxide,0.538482,0.038164
+z78,6v7,volatile acidity,total sulfur dioxide,0.545082,0.068301
+z78,6v7,volatile acidity,density,0.547594,0.031732
+z78,6v7,volatile acidity,pH,0.597299,0.061175
+z78,6v7,volatile acidity,sulphates,0.519485,0.040991
+z78,6v7,citric acid,residual sugar,0.468978,0.020722
+z78,6v7,citric acid,chlorides,0.530553,0.021118
+z78,6v7,citric acid,free sulfur dioxide,0.459023,0.042014
+z78,6v7,citric acid,total sulfur dioxide,0.497487,0.050896
+z78,6v7,citric acid,density,0.495200,0.031276
+z78,6v7,citric acid,pH,0.559694,0.033071
+z78,6v7,citric acid,sulphates,0.472208,0.049615
+z78,6v7,residual sugar,chlorides,0.501618,0.068429
+z78,6v7,residual sugar,free sulfur dioxide,0.471065,0.048861
+z78,6v7,residual sugar,total sulfur dioxide,0.560984,0.076183
+z78,6v7,residual sugar,density,0.520472,0.051076
+z78,6v7,residual sugar,pH,0.540876,0.039008
+z78,6v7,residual sugar,sulphates,0.484230,0.029076
+z78,6v7,chlorides,free sulfur dioxide,0.475700,0.040533
+z78,6v7,chlorides,total sulfur dioxide,0.539596,0.079854
+z78,6v7,chlorides,density,0.522601,0.037866
+z78,6v7,chlorides,pH,0.573166,0.062721
+z78,6v7,chlorides,sulphates,0.508507,0.063619
+z78,6v7,free sulfur dioxide,total sulfur dioxide,0.502993,0.041470
+z78,6v7,free sulfur dioxide,density,0.512327,0.054953
+z78,6v7,free sulfur dioxide,pH,0.539406,0.023751
+z78,6v7,free sulfur dioxide,sulphates,0.524508,0.050664
+z78,6v7,total sulfur dioxide,density,0.521907,0.062176
+z78,6v7,total sulfur dioxide,pH,0.572605,0.057313
+z78,6v7,total sulfur dioxide,sulphates,0.524026,0.063264
+z78,6v7,density,pH,0.587746,0.022528
+z78,6v7,density,sulphates,0.499406,0.042223
+z78,6v7,pH,sulphates,0.560916,0.034927
+all,5v6,fixed acidity,volatile acidity,0.536409,0.008152
+all,5v6,fixed acidity,citric acid,0.544433,0.005651
+all,5v6,fixed acidity,residual sugar,0.543560,0.008213
+all,5v6,fixed acidity,chlorides,0.532359,0.007674
+all,5v6,fixed acidity,free sulfur dioxide,0.546336,0.005328
+all,5v6,fixed acidity,total sulfur dioxide,0.560324,0.004749
+all,5v6,fixed acidity,density,0.547406,0.005296
+all,5v6,fixed acidity,pH,0.547746,0.008347
+all,5v6,fixed acidity,sulphates,0.548165,0.004832
+all,5v6,volatile acidity,citric acid,0.513584,0.006503
+all,5v6,volatile acidity,residual sugar,0.512693,0.012456
+all,5v6,volatile acidity,chlorides,0.499723,0.003470
+all,5v6,volatile acidity,free sulfur dioxide,0.510194,0.005183
+all,5v6,volatile acidity,total sulfur dioxide,0.541684,0.006230
+all,5v6,volatile acidity,density,0.515622,0.004116
+all,5v6,volatile acidity,pH,0.519684,0.003565
+all,5v6,volatile acidity,sulphates,0.526428,0.010371
+all,5v6,citric acid,residual sugar,0.523401,0.007753
+all,5v6,citric acid,chlorides,0.518531,0.008709
+all,5v6,citric acid,free sulfur dioxide,0.523366,0.005446
+all,5v6,citric acid,total sulfur dioxide,0.549024,0.009566
+all,5v6,citric acid,density,0.528394,0.006742
+all,5v6,citric acid,pH,0.534430,0.005176
+all,5v6,citric acid,sulphates,0.533689,0.009568
+all,5v6,residual sugar,chlorides,0.513489,0.010015
+all,5v6,residual sugar,free sulfur dioxide,0.530198,0.007499
+all,5v6,residual sugar,total sulfur dioxide,0.549483,0.004130
+all,5v6,residual sugar,density,0.527146,0.004841
+all,5v6,residual sugar,pH,0.526154,0.011190
+all,5v6,residual sugar,sulphates,0.529254,0.010894
+all,5v6,chlorides,free sulfur dioxide,0.514420,0.011318
+all,5v6,chlorides,total sulfur dioxide,0.540865,0.009502
+all,5v6,chlorides,density,0.517510,0.009142
+all,5v6,chlorides,pH,0.519850,0.008744
+all,5v6,chlorides,sulphates,0.522523,0.003040
+all,5v6,free sulfur dioxide,total sulfur dioxide,0.557420,0.010085
+all,5v6,free sulfur dioxide,density,0.528851,0.003522
+all,5v6,free sulfur dioxide,pH,0.527059,0.006642
+all,5v6,free sulfur dioxide,sulphates,0.530729,0.009579
+all,5v6,total sulfur dioxide,density,0.553826,0.008062
+all,5v6,total sulfur dioxide,pH,0.550470,0.011510
+all,5v6,total sulfur dioxide,sulphates,0.555943,0.005224
+all,5v6,density,pH,0.527271,0.003639
+all,5v6,density,sulphates,0.534506,0.007983
+all,5v6,pH,sulphates,0.537382,0.007027
+all,6v7,fixed acidity,volatile acidity,0.542442,0.017350
+all,6v7,fixed acidity,citric acid,0.531772,0.013756
+all,6v7,fixed acidity,residual sugar,0.542057,0.009951
+all,6v7,fixed acidity,chlorides,0.521014,0.018372
+all,6v7,fixed acidity,free sulfur dioxide,0.539513,0.011905
+all,6v7,fixed acidity,total sulfur dioxide,0.561029,0.010204
+all,6v7,fixed acidity,density,0.548637,0.022116
+all,6v7,fixed acidity,pH,0.560601,0.015081
+all,6v7,fixed acidity,sulphates,0.542636,0.013646
+all,6v7,volatile acidity,citric acid,0.521026,0.008870
+all,6v7,volatile acidity,residual sugar,0.527547,0.009908
+all,6v7,volatile acidity,chlorides,0.488957,0.008182
+all,6v7,volatile acidity,free sulfur dioxide,0.522468,0.011408
+all,6v7,volatile acidity,total sulfur dioxide,0.554356,0.012389
+all,6v7,volatile acidity,density,0.513543,0.009934
+all,6v7,volatile acidity,pH,0.553695,0.016301
+all,6v7,volatile acidity,sulphates,0.535277,0.011997
+all,6v7,citric acid,residual sugar,0.521884,0.010247
+all,6v7,citric acid,chlorides,0.492561,0.012566
+all,6v7,citric acid,free sulfur dioxide,0.510990,0.009068
+all,6v7,citric acid,total sulfur dioxide,0.547719,0.011287
+all,6v7,citric acid,density,0.518645,0.008432
+all,6v7,citric acid,pH,0.546016,0.011993
+all,6v7,citric acid,sulphates,0.528129,0.007652
+all,6v7,residual sugar,chlorides,0.508261,0.013594
+all,6v7,residual sugar,free sulfur dioxide,0.520751,0.007997
+all,6v7,residual sugar,total sulfur dioxide,0.552262,0.010122
+all,6v7,residual sugar,density,0.521772,0.012200
+all,6v7,residual sugar,pH,0.554548,0.012054
+all,6v7,residual sugar,sulphates,0.535401,0.010888
+all,6v7,chlorides,free sulfur dioxide,0.495749,0.005915
+all,6v7,chlorides,total sulfur dioxide,0.537066,0.013238
+all,6v7,chlorides,density,0.499931,0.010854
+all,6v7,chlorides,pH,0.545629,0.016347
+all,6v7,chlorides,sulphates,0.515077,0.011204
+all,6v7,free sulfur dioxide,total sulfur dioxide,0.544776,0.012323
+all,6v7,free sulfur dioxide,density,0.515131,0.019849
+all,6v7,free sulfur dioxide,pH,0.548490,0.008529
+all,6v7,free sulfur dioxide,sulphates,0.526608,0.009134
+all,6v7,total sulfur dioxide,density,0.544139,0.016161
+all,6v7,total sulfur dioxide,pH,0.574004,0.006806
+all,6v7,total sulfur dioxide,sulphates,0.558844,0.014568
+all,6v7,density,pH,0.556004,0.011678
+all,6v7,density,sulphates,0.530161,0.015346
+all,6v7,pH,sulphates,0.554002,0.011812
+all,7v8,fixed acidity,volatile acidity,0.463963,0.025115
+all,7v8,fixed acidity,citric acid,0.487382,0.020404
+all,7v8,fixed acidity,residual sugar,0.478849,0.029401
+all,7v8,fixed acidity,chlorides,0.487332,0.034398
+all,7v8,fixed acidity,free sulfur dioxide,0.468408,0.028046
+all,7v8,fixed acidity,total sulfur dioxide,0.431579,0.033367
+all,7v8,fixed acidity,density,0.516673,0.016048
+all,7v8,fixed acidity,pH,0.449171,0.035317
+all,7v8,fixed acidity,sulphates,0.545570,0.037869
+all,7v8,volatile acidity,citric acid,0.541609,0.042824
+all,7v8,volatile acidity,residual sugar,0.492791,0.030147
+all,7v8,volatile acidity,chlorides,0.509964,0.047555
+all,7v8,volatile acidity,free sulfur dioxide,0.520940,0.067100
+all,7v8,volatile acidity,total sulfur dioxide,0.497596,0.055812
+all,7v8,volatile acidity,density,0.530903,0.024007
+all,7v8,volatile acidity,pH,0.497491,0.045487
+all,7v8,volatile acidity,sulphates,0.554252,0.020438
+all,7v8,citric acid,residual sugar,0.502928,0.037621
+all,7v8,citric acid,chlorides,0.489132,0.018502
+all,7v8,citric acid,free sulfur dioxide,0.522128,0.051569
+all,7v8,citric acid,total sulfur dioxide,0.487276,0.044657
+all,7v8,citric acid,density,0.499199,0.039217
+all,7v8,citric acid,pH,0.471814,0.038800
+all,7v8,citric acid,sulphates,0.524943,0.035127
+all,7v8,residual sugar,chlorides,0.464810,0.017614
+all,7v8,residual sugar,free sulfur dioxide,0.487298,0.041034
+all,7v8,residual sugar,total sulfur dioxide,0.475300,0.036734
+all,7v8,residual sugar,density,0.554471,0.029832
+all,7v8,residual sugar,pH,0.449927,0.030115
+all,7v8,residual sugar,sulphates,0.556305,0.033986
+all,7v8,chlorides,free sulfur dioxide,0.481614,0.021958
+all,7v8,chlorides,total sulfur dioxide,0.452216,0.041399
+all,7v8,chlorides,density,0.522298,0.007369
+all,7v8,chlorides,pH,0.410193,0.049154
+all,7v8,chlorides,sulphates,0.519059,0.031001
+all,7v8,free sulfur dioxide,total sulfur dioxide,0.473466,0.026062
+all,7v8,free sulfur dioxide,density,0.527133,0.024778
+all,7v8,free sulfur dioxide,pH,0.447877,0.046414
+all,7v8,free sulfur dioxide,sulphates,0.564810,0.035754
+all,7v8,total sulfur dioxide,density,0.493874,0.034177
+all,7v8,total sulfur dioxide,pH,0.426379,0.048224
+all,7v8,total sulfur dioxide,sulphates,0.509794,0.040647
+all,7v8,density,pH,0.495736,0.015401
+all,7v8,density,sulphates,0.563669,0.036085
+all,7v8,pH,sulphates,0.524192,0.020225
