@@ -14,7 +14,9 @@ Combiners:
     hill         greedy forward selection with replacement (Caruana et al., 2004) on standardised scores
     stack_lr     multinomial logistic regression on all class probabilities and scores, then expected class
 
-Usage:  python src/ensemble.py [--models clm rfsp ...] [--write tutz nnls ...] [--tag name] [--overwrite]
+--fitter cd fits the cut points with fit_thresholds_cd (exact coordinate descent, E52) instead of fit_thresholds.
+
+Usage:  python src/ensemble.py [--models clm rfsp ...] [--write tutz nnls ...] [--tag name] [--overwrite] [--fitter cd]
 """
 import argparse
 import sys
@@ -27,7 +29,10 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import StratifiedKFold
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import ID, ROOT, SUBMISSIONS, TARGET, apply_thresholds, fit_thresholds, load_data, qwk, qwk_fast, write_submission  # noqa: E402
+import common  # noqa: E402
+from common import ID, ROOT, SUBMISSIONS, TARGET, apply_thresholds, load_data, qwk, qwk_fast, write_submission  # noqa: E402
+
+fit_thresholds = common.fit_thresholds  # replaced by common.fit_thresholds_cd with --fitter cd
 
 OOF_DIR = ROOT / "oof"
 RESULTS = ROOT / "results"
@@ -144,7 +149,12 @@ def main():
     ap.add_argument("--tag", default="", help="suffix for the results CSV and submission names, e.g. 'with_cat'")
     ap.add_argument("--overwrite", action="store_true",
                     help="allow replacing an existing submission file (they may already be on Kaggle)")
+    ap.add_argument("--fitter", choices=["old", "cd"], default="old",
+                    help="cut-point fitter: fit_thresholds (old) or fit_thresholds_cd (E52)")
     args = ap.parse_args()
+    if args.fitter == "cd":
+        global fit_thresholds
+        fit_thresholds = common.fit_thresholds_cd
     suffix = f"_{args.tag}" if args.tag else ""
 
     train, test = load_data()

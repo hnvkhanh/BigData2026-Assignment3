@@ -2161,7 +2161,13 @@ predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 add
   isotonic and `lgbm_reg` tie at 0.4206-0.4211. Earlier comparisons between a tree or isotonic model and LightGBM
   (E34-E51) used the old fitter and undervalued the step-function models by 0.002-0.004. Comparisons within one
   model family are unaffected. S3 (`lgbm_reg`) was built with the old fitter; refitting its cut points with
-  `fit_thresholds_cd` would change its test predictions and is worth about +0.001 in CV.
+  `fit_thresholds_cd` was expected to be worth about +0.001 in CV.
+- **S3 rebuilt** (`src/ensemble.py --models lgbm_reg --write single:lgbm_reg --tag cd --fitter cd`): on the full OOF
+  scores of `lgbm_reg` the fixed fitter returns exactly the old cut points (5.074, 5.163, 5.587, 5.958, 6.411; OOF QWK
+  0.4228), so the test predictions are identical to S3 and nothing needs resubmitting. With continuous scores
+  Nelder-Mead already found the optimum on all of train; it only stuck on some smaller fold training sets. In
+  `ensemble.py`'s 5-fold nested CV the fixed fitter scores 0.4203 against 0.4215 (`results/ensemble_cv_cd.csv`), and in
+  E52's 15 folds +0.0012. Both are noise.
 
 ## 5. Key findings so far
 
