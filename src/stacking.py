@@ -19,7 +19,7 @@ Protocol (E38): outer StratifiedKFold(5) with seeds 2026-2028 = 15 folds; QWK cu
 scores of each outer training set; paired against lgbm_reg and against the vote. The stack's internal folds are
 KFold(5, shuffle=True, random_state=42).
 
-Usage:  .venv/Scripts/python src/stacking.py      (about 10 minutes)
+Usage:  .venv/Scripts/python src/stacking.py      (about 2.5 minutes)
 Writes results/stacking_{folds,summary,weights}.csv.
 """
 import sys
