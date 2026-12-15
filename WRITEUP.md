@@ -1539,6 +1539,49 @@ predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 add
   that predict integer classes or medians throw away the in-between information the cut points need. Squared error
   plus QWK-tuned cut points stays the choice; S5 is unchanged.
 
+### E42: Confidence-Aware Learning (CE + Correctness Ranking Loss) on the alcohol-only models (2026-12-15)
+- **Question:** does CAL (Moon et al., ICML 2020) help the alcohol-only tree or isotonic model? CAL adds a
+  Correctness Ranking Loss to cross-entropy, max(0, -sign(c_i - c_j)(kappa_i - kappa_j) + |c_i - c_j|), where kappa
+  is the max class probability and c_i is the fraction of training steps in which wine i was classified correctly.
+  Wines that are often right should get higher confidence than wines that are often wrong.
+- **Setup:** `src/alcohol_cal.py` (about 1 minute). c_i is a training history, so a greedy tree or PAV cannot use the
+  loss. Both models were rebuilt as gradient-trained classifiers with the same structure:
+  - **tree:** the E34 leaves (fitted on each training fold) with 6 free class logits per leaf.
+  - **monotone:** the isotonic analogue. Alcohol is floored to 0.2, and a score f(bin) can only rise up to the
+    12.65 % cap, with a free value above it. The link is cumulative-logit, P(c > k) = sigmoid(f - theta_k).
+
+  Training: lambda = 0 (CE only), 0.5, 1 (the paper's default) and 2. Adam lr 0.05 with cosine decay, batch 128,
+  30 epochs; pairs are formed by rolling the shuffled minibatch, as in the paper. Without the decay, the CE-only tree
+  missed the leaf frequencies by up to 0.067; with it, by 0.002. E38 protocol: 15 folds, nested cut points on the
+  expected class. Besides QWK, the script reports excess AURC (the risk-coverage area of argmax errors above a perfect
+  ranking; lower is better; CAL's own target) and held-out cross-entropy.
+- **Results** (`results/alcohol_cal_{folds,summary}.csv`, `figures/alcohol_cal.png`):
+
+  | model | lambda | QWK (15 folds) | vs CE | folds better / worse | excess AURC | held-out CE |
+  |---|---:|---:|---:|---|---:|---:|
+  | tree | 0 (CE) | 0.4173 | | | 0.2970 | 1.0615 |
+  | tree | 0.5 | 0.4175 | +0.0002 +/- 0.001 | 1 / 0 | 0.2971 | 1.0618 |
+  | tree | 1 | 0.4171 | -0.0002 +/- 0.001 | 0 / 1 | 0.2970 | 1.0622 |
+  | tree | 2 | 0.4174 | +0.0001 +/- 0.001 | 1 / 0 | 0.2971 | 1.0632 |
+  | monotone | 0 (CE) | 0.4192 | | | 0.3021 | 1.0787 |
+  | monotone | 0.5 | 0.4185 | -0.0007 +/- 0.002 | 3 / 6 | 0.3020 | 1.0788 |
+  | monotone | 1 | 0.4190 | -0.0003 +/- 0.002 | 4 / 5 | 0.3015 | 1.0790 |
+  | monotone | 2 | 0.4187 | -0.0005 +/- 0.003 | 2 / 6 | 0.3011 | 1.0796 |
+
+  - **QWK does not move:** every change is within +/-0.0007, with fold SDs of 0.001-0.003.
+  - **There is almost nothing for CRL to fix.** These models give one confidence per leaf or bin (8 levels for the
+    tree, about 20 for the monotone model). Every wine in a group gets the same argmax, so c_i only records whether
+    a wine's class equals its group's argmax. Under CE, each group's confidence is already the share of its wines
+    with that class, which is the group's own accuracy, so CE already ranks the groups by how often they are right.
+    The remaining excess AURC (about 0.30) comes from ties inside groups, which no loss can split without another
+    feature.
+  - CRL's only visible effect is on the monotone model: it lowers excess AURC by up to 0.001 at lambda = 2 and
+    raises held-out cross-entropy by 0.001. It trades calibration for confidence ranking, as the paper describes,
+    at a scale too small to matter.
+- **Takeaway:** CAL is designed for networks whose confidence varies wine by wine and is overconfident. A
+  one-feature, piecewise-constant model fitted by frequencies is already calibrated and already ranked by its groups'
+  accuracy, so CAL changes neither QWK nor confidence ranking in any useful way. S5 is unchanged.
+
 ## 5. Key findings so far
 
 1. **The noise ceiling is low.** Every reasonable model or ensemble scores 0.417-0.4215 in nested CV.
@@ -1659,6 +1702,10 @@ predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 add
     probabilities) lose 0.0009. QWK-cost losses that predict integer classes or medians lose 0.05-0.12, because
     they leave the cut points too few score levels. The other losses only raise the no-cut-point QWK from 0.345 to
     0.365.
+39. **Confidence-Aware Learning adds nothing to the alcohol models** (E42). CE + Correctness Ranking Loss changes
+    QWK by at most +/-0.0007 for the leaf-logit tree and the monotone cumulative-logit model. A piecewise-constant
+    model trained on CE already sets each group's confidence to that group's accuracy, so CRL has no ranking left to
+    correct.
 
 ## 6. Next experiments / TODO
 
