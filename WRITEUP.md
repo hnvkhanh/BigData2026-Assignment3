@@ -10,7 +10,7 @@ of it. Add new experiments at the bottom of section 4 and new rows to the submis
 |---|---|
 | Best nested-CV QWK | 0.4215: LightGBM regression (`single:lgbm_reg`), tied with `single:lgbm_sp`. CatBoost scores 0.4200 (E08). |
 | Best interpretable-by-design model | 0.4183: an 8-leaf depth-3 tree on alcohol only (E34), five rules. It ties `lgbm_reg` on the same folds (0.4178 in that protocol). The CLM + alcohol steps (`clm_steps`, E11-E12, 14 coefficients) scores 0.4168. In the 15-fold E38 protocol: isotonic on alcohol (cap 12.65) 0.4189, the tree 0.4172, `lgbm_reg` 0.4193 (E44). |
-| Tried since E38, no change to the picks | E39 class rebalancing on the alcohol-only models (weights, SMOTE: -0.002 to -0.05). E40 total SO2 / pH on top of alcohol (a line in SO2 adds nothing once alcohol is known). E41 CORAL, calibration and QWK-cost losses (within +/-0.001, or worse for median-like losses). E42 Confidence-Aware Learning (within +/-0.001). E43 LinearSVR on alcohol (= the OLS line, 0.4165). E44 HistGradientBoosting (alcohol 0.4165; all features 0.4197, = `lgbm_reg`) and LinearSVR on all features (0.4067-0.4126, above Ridge 0.4050 but below the trees). E45 IsolationForest gate with fallbacks (AUC 0.53 for errors; every fixed fallback loses). E46 VotingRegressor / VotingClassifier (best vote, isotonic + `lgbm_reg`, 0.4209 vs 0.4193, +0.0016 +/- 0.004 and picked from 15 votes, so noise; argmax and hard voting lose 0.05). E47 StackingRegressor of isotonic + `lgbm_reg` (learns about 49 / 51 weights; 0.4190-0.4200, below the 50/50 vote's 0.4209 and level with `lgbm_reg`). E48 IsolationForest per class on the chemistry without alcohol (AUC 0.506 for errors, chance; every fallback loses). E49 the reverse, a chemistry-only model gated by alcohol IsolationForests (the gate finds errors, AUC 0.56, but the hybrid is below the alcohol tree on 15/15 folds at every rate). |
+| Tried since E38, no change to the picks | E39 class rebalancing on the alcohol-only models (weights, SMOTE: -0.002 to -0.05). E40 total SO2 / pH on top of alcohol (a line in SO2 adds nothing once alcohol is known). E41 CORAL, calibration and QWK-cost losses (within +/-0.001, or worse for median-like losses). E42 Confidence-Aware Learning (within +/-0.001). E43 LinearSVR on alcohol (= the OLS line, 0.4165). E44 HistGradientBoosting (alcohol 0.4165; all features 0.4197, = `lgbm_reg`) and LinearSVR on all features (0.4067-0.4126, above Ridge 0.4050 but below the trees). E45 IsolationForest gate with fallbacks (AUC 0.53 for errors; every fixed fallback loses). E46 VotingRegressor / VotingClassifier (best vote, isotonic + `lgbm_reg`, 0.4209 vs 0.4193, +0.0016 +/- 0.004 and picked from 15 votes, so noise; argmax and hard voting lose 0.05). E47 StackingRegressor of isotonic + `lgbm_reg` (learns about 49 / 51 weights; 0.4190-0.4200, below the 50/50 vote's 0.4209 and level with `lgbm_reg`). E48 IsolationForest per class on the chemistry without alcohol (AUC 0.506 for errors, chance; every fallback loses). E49 the reverse, a chemistry-only model gated by alcohol IsolationForests (the gate finds errors, AUC 0.56, but the hybrid is below the alcohol tree on 15/15 folds at every rate). E50 a chemistry-only LightGBM inside each confused alcohol zone of the tree (AUC 0.53-0.55 for the confused pair; the one gain, +0.003 at 12-12.65 %, is mostly kept by shuffled scores). |
 | Best public LB | 0.4459: `alcohol_tree.csv` (S5, alcohol-only tree), level with `ens_nnls.csv` (0.4446) within noise |
 | Planned final picks | `alcohol_tree.csv` (S5: glass box, five rules, best public LB) + `ens_single_lgbm_reg.csv` (S3: best nested CV, exact TreeSHAP). `ens_nnls.csv` (S2) is the alternative hedge. S7 confirmed S5's 12-12.65 % -> 8 rule: removing it cost 0.0118 on the public LB. |
 | Noise level | about +/-0.009 QWK between CV folds, and probably +/-0.01-0.015 on the public LB. Gaps under 0.005 are noise. |
@@ -1959,6 +1959,61 @@ predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 add
   the tree, never past it. Together with E45 and E48, this shows the chemistry and alcohol do not split into "who
   predicts" and "who checks". Alcohol does the work, and the other ten features add nothing in either role. S5 is
   unchanged.
+
+### E50: re-predict the alcohol tree's confused zones from the chemistry without alcohol (2026-12-15)
+- **Question:** the E34 tree gives every wine in a leaf one class, so each leaf's class mix is its error
+  (`results/alcohol_tree_leaves.csv`). Three alcohol zones carry most of it: under 9.975 % (predicted 5, 35 % are
+  6), 10.95-11.95 % (predicted 7, 46 % are 6) and 11.95-12.65 % (predicted 8, 55 % are 7, 4 % are 8). Inside a zone
+  alcohol is used up. Can the other ten features sort the wines of a zone?
+- **Setup:** `src/alcohol_zone_chem.py` (about 1 minute). The E34 leaves are merged into five zones: `z56` (< 9.975),
+  `z10` (9.975-10.95), `z67` (10.95-11.95), `z78` (11.95-12.65), `zhigh` (>= 12.65). Each zone gets its own
+  LightGBM regression (LGBM_BASE, 800 trees) on the 10 features without alcohol, trained only on that zone's training
+  wines. Its score replaces the tree's leaf mean for the zone, and the QWK cut points are refitted per variant on
+  inner OOF scores. Variants: each zone alone, `confused` (z56 + z67 + z78) and `all`. Controls: the zone's
+  training mean (`_const`), and the zone model's scores permuted among the zone's wines (`z78_shuffled`: same spread,
+  no link to the wine). E38 protocol, 15 folds. The zone boundaries come from the E34 tree on all of train (alcohol
+  cut points only).
+- **Results** (`results/alcohol_zone_chem_{folds,zones,summary}.csv`):
+
+  | variant | QWK (15 folds) | vs alcohol tree | folds better / worse |
+  |---|---:|---:|---|
+  | alcohol tree | 0.4172 +/- 0.010 | | |
+  | z56 (5 vs 6) | 0.4164 | -0.0008 +/- 0.001 | 2 / 11 |
+  | z10 | 0.4168 | -0.0004 +/- 0.003 | 6 / 9 |
+  | z67 (6 vs 7) | 0.4167 | -0.0004 +/- 0.002 | 8 / 7 |
+  | z78 (7 vs 8) | 0.4204 | +0.0032 +/- 0.002 | 13 / 2 |
+  | z78, scores shuffled | 0.4194 | +0.0022 +/- 0.003 | 10 / 4 |
+  | z78, constant | 0.4172 | 0 | 0 / 0 |
+  | confused (z56 + z67 + z78) | 0.4182 | +0.0010 +/- 0.004 | 9 / 6 |
+  | all five zones | 0.4091 | -0.0081 +/- 0.005 | 1 / 14 |
+  | `lgbm_reg` (11 features) | 0.4193 | +0.0021 +/- 0.003 | 10 / 5 |
+  | chemistry only, no zones | 0.1424 | -0.275 | 0 / 15 |
+
+  Inside each zone, on the held-out wines (means over 15 folds):
+
+  | zone | wines / fold | accuracy, tree / zone model | Spearman, zone score vs quality | AUC, confused pair |
+  |---|---:|---|---:|---:|
+  | z56 | 1,622 | 0.587 / 0.587 | 0.058 | 0.533 (6 vs 5) |
+  | z10 | 729 | 0.507 / 0.500 | -0.004 | 0.489 (6 vs 5) |
+  | z67 | 500 | 0.332 / 0.340 | 0.055 | 0.547 (7 vs 6) |
+  | z78 | 111 | 0.449 / 0.260 | 0.120 | 0.473 (8 vs 7) |
+  | zhigh | 38 | 0.433 / 0.433 | (constant) | 0.500 |
+
+  - **The chemistry cannot sort the confused wines.** In the two big confusion zones the zone model separates the
+    confused classes at AUC 0.53 (5/6 under 10 %) and 0.55 (6/7 at 11-12 %), and its Spearman with quality is about
+    0.06. Accuracy inside the zone does not move. Re-predicting the z56 zone loses on 11 of 15 folds.
+  - **The z78 gain is not chemistry.** z78 is the only variant that gains (+0.0032, 13/15 folds), but its AUC for 8 vs
+    7 is 0.47, below chance, and its accuracy in the zone drops from 0.45 to 0.26. The same scores shuffled among the
+    zone's wines keep +0.0022 of the gain. The gain comes from spreading one leaf's wines over the 7/8 cut point
+    (a hedge between "all 7" and "all 8", which QWK rewards), not from picking the right wines. The remaining
+    +0.001 is within noise. The zone holds about 445 training wines, of which about 20 are class 8.
+  - **Re-predicting every zone costs 0.008** (14/15 folds worse): the extra noise in the zone scores blurs the steps
+    between zones.
+- **Takeaway:** the confusion the alcohol tree leaves is not something the other ten features can resolve. Inside a
+  fixed alcohol band, the chemistry carries almost no information about quality. This agrees with E14, E28 and E49
+  from a different angle: here the chemistry gets each zone's wines to itself and still finds nothing.
+  `submissions/alcohol_zone_chem_z78.csv` was written (`--submit`) but is not a candidate, because its gain is the
+  shuffle control's. S5 is unchanged.
 
 ## 5. Key findings so far
 
