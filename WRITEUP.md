@@ -1659,6 +1659,55 @@ predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 add
 - **Takeaway:** HGB is a drop-in replacement for LightGBM with the same score, and LinearSVR is a slightly better
   linear baseline than Ridge but still about 0.007 below the boosted models. Neither changes the choice of S5.
 
+### E45: IsolationForest to flag likely-wrong predictions, with a fallback (2026-12-15)
+- **Question:** can an IsolationForest find the wines the alcohol tree gets wrong? If it can, re-predicting the
+  flagged wines (a safer class, the runner-up class, or a second model) should raise QWK.
+- **Setup:** `src/alcohol_isoforest.py` (about 20 s). Base model: the E34 depth-3 alcohol tree (S5). On each outer
+  training set, an IsolationForest (300 trees) is fitted on all 11 features; the q % most anomalous held-out wines
+  (q = 2-50 %) get a fallback prediction:
+  - `to_middle`: the class of the median training score; `step_in` / `step_out`: one class toward / away from it;
+  - `second_choice`: the class on the other side of the nearest cut point (the score's runner-up class);
+  - `swap_gb`: the prediction of an 11-feature HistGradientBoostingRegressor (depth 3, lr 0.05, 200 iterations,
+    min leaf 40; a fast stand-in for `lgbm_reg`) with its own inner-OOF cut points;
+  - `swap_gb_random`: control, the same number of wines chosen at random (mean of 20 draws) and swapped to that model.
+
+  E38 protocol: 15 outer folds, cut points from 4-fold inner OOF scores, paired against the tree.
+- **Detector quality:** AUC of the anomaly score is 0.526 for "prediction wrong", 0.576 for "off by 2+ classes" and
+  0.523 for "true class 3, 4 or 8". The flagged wines are hardly more often wrong than the rest:
+
+  | flagged | error rate, flagged | error rate, rest |
+  |---:|---:|---:|
+  | 2 % | 0.472 | 0.483 |
+  | 10 % | 0.508 | 0.480 |
+  | 20 % | 0.513 | 0.475 |
+  | 50 % | 0.502 | 0.463 |
+
+- **Results** (`results/alcohol_isoforest_{folds,summary}.csv`; tree 0.4172, boosted model on all wines 0.4177).
+  Change in QWK over the tree, folds better / worse out of 15:
+
+  | flagged | to_middle | step_in | step_out | second_choice | swap_gb | swap_gb_random | hybrid vs boosted |
+  |---:|---:|---:|---:|---:|---:|---:|---:|
+  | 2 % | -0.0104 (0/15) | -0.0025 (3/12) | -0.0039 (1/14) | -0.0038 (1/14) | +0.0001 (7/7) | +0.0000 | -0.0003 +/- 0.003 |
+  | 5 % | -0.0315 (0/15) | -0.0091 (0/15) | -0.0077 (0/15) | -0.0108 (0/15) | +0.0004 (8/6) | -0.0000 | -0.0001 +/- 0.003 |
+  | 10 % | -0.0658 (0/15) | -0.0195 (0/15) | -0.0152 (0/15) | -0.0219 (0/15) | +0.0006 (9/6) | +0.0000 | +0.0001 +/- 0.002 |
+  | 20 % | -0.1287 (0/15) | -0.0406 (0/15) | -0.0268 (0/15) | -0.0429 (0/15) | +0.0011 (10/5) | +0.0000 | +0.0006 +/- 0.003 |
+  | 50 % | -0.2797 (0/15) | -0.0951 (0/15) | -0.0548 (0/15) | -0.1010 (0/15) | +0.0006 (9/6) | +0.0003 | +0.0001 +/- 0.001 |
+
+  - **Anomalous is not the same as wrong.** The errors come from label noise among ordinary wines (E13, E16): the
+    rare classes look like the middle classes, so an outlier detector has nothing to find. The AUC of 0.58 for
+    2-class misses is the only trace of signal, and those wines are too few to move QWK.
+  - **Every fixed fallback loses on almost every fold.** The tree's classes are already the QWK-best choice given
+    alcohol, and the flag does not say in which direction a prediction is wrong, so moving it (toward the middle,
+    away from it, or to the runner-up class) only adds error. The loss grows with q.
+  - **Swapping to the boosted model gains a little more than a random swap** (up to +0.0011 vs +0.0000 at 20 %,
+    paired difference +0.0011 +/- 0.0021). This makes sense: unusual chemistry is where the other ten features say
+    something. But the gain is within noise, the best q was picked after seeing the results, and the hybrid is level
+    with simply using the boosted model on every wine (+0.0006 +/- 0.0027, 8 / 7 folds). The gate adds a third
+    component to explain and buys nothing.
+- **Takeaway:** there is no learnable "this prediction is likely wrong" signal to gate on. This matches E42: the
+  alcohol tree's confidence is its group accuracy, and nothing else separates right from wrong predictions. S5 is
+  unchanged.
+
 ## 5. Key findings so far
 
 1. **The noise ceiling is low.** Every reasonable model or ensemble scores 0.417-0.4215 in nested CV.
@@ -1783,6 +1832,9 @@ predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 add
     QWK by at most +/-0.0007 for the leaf-logit tree and the monotone cumulative-logit model. A piecewise-constant
     model trained on CE already sets each group's confidence to that group's accuracy, so CRL has no ranking left to
     correct.
+40. **An IsolationForest cannot find the wrong predictions** (E45). Its anomaly score has AUC 0.53 for "the alcohol
+    tree is wrong". Replacing the flagged wines' predictions with a safer, runner-up or shifted class loses QWK on
+    almost every fold; swapping them to an 11-feature boosted model is level with using that model everywhere.
 
 ## 6. Next experiments / TODO
 
