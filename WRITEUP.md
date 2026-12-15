@@ -1950,8 +1950,10 @@ predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 add
     (the alcohol percentiles tie), and there it equals the tree exactly. The best rate is "swap everything".
   - **`best_fit` peaks at 0.24.** Picking the class whose alcohol forest fits best is a crude alcohol classifier, far
     below the alcohol tree, which uses alcohol directly.
-  - The fixed fallbacks of E45 mostly lose. To-middle and step-in gain up to +0.07 over the chemistry model with the
-    per-class detector (0.21 at 20-30 %), only because a 0.14 model is close to guessing the majority class.
+  - **Unlike E45 and E48, some fixed fallbacks gain here.** With the per-class detector, to-middle and step-in reach
+    0.21 at 20-30 % flagged (+0.07 over the chemistry model) and second-choice 0.16; step-out loses. The flagged
+    wines really are wrong, and a 0.14 model is close to guessing, so almost any change helps. All stay far below the
+    alcohol tree.
 - **Takeaway:** when the detector has the strong feature, it finds the errors, and the best fix is to hand every
   wine to a model of that feature. The gate is a weak version of the alcohol tree: it can only move the hybrid toward
   the tree, never past it. Together with E45 and E48, this shows the chemistry and alcohol do not split into "who
