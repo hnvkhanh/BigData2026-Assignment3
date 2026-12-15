@@ -1486,6 +1486,59 @@ predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 add
   nothing once alcohol is known. No second feature separates 5 from 6. The 5-vs-6 confusion is overlap in the data,
   not a model that is missing a shape.
 
+### E41: other losses for the alcohol-only tree and isotonic regression (2026-12-15)
+- **Question:** E34-E39 train both alcohol-only models on squared error, and QWK enters only through the cut points.
+  Does an ordinal, calibration or QWK-cost loss give a better score?
+- **Setup:** `src/alcohol_losses.py` (about 10 s). All trees are depth 3 with min leaf 100. All isotonic fits use the
+  E38 floor 0.2 and cap 12.65. E38 protocol: 15 outer folds, cut points on 4-fold inner OOF scores, each variant
+  paired against the MSE model of its own family. `qwk_direct` is each loss's own decision with no cut points.
+  - **1, CORAL:** five targets 1[quality > k]. `tree_coral` fits one log-loss classifier tree per target.
+    `tree_cum_brier` fits one multi-output tree on all five, which minimises the summed cumulative Brier score
+    (= squared EMD); its leaves are rank-consistent by construction. `iso_coral` fits one isotonic fit per target.
+    The score is sum_k P(c > k).
+  - **2, calibration:** a classifier tree on log loss (`tree_logloss`) or Gini (= Brier; `tree_gini`), scored by its
+    expected class. For isotonic regression, option 2 is the same model as option 1: PAV gives the minimiser of every
+    proper scoring rule at once, so per-threshold isotonic fits are already the calibrated P(c > k).
+  - **3, QWK cost:** `tree_cost` is a hand-written one-feature tree whose impurity is the QWK numerator cost of the
+    node's best single class, min_j sum (c - j)^2. `iso_cost` is the best monotone step function from alcohol onto
+    integer classes under that cost, solved exactly by dynamic programming (checked against brute force).
+    `tree_mae` and `iso_l1` use the cost |c - j|. `tree_qwk_w` and `iso_qwk_w` refit MSE with class weights
+    E_J[(c - J)^2], the cost each class carries in the QWK denominator (classes 3 and 8 weigh about 4-8x class 5).
+- **Results** (`results/alcohol_losses_{folds,summary,rules}.csv`, `figures/alcohol_losses.png`):
+
+  | variant | loss | QWK (15 folds) | vs MSE | folds better / worse | QWK direct |
+  |---|---|---:|---:|---|---:|
+  | tree_mse (E34) | squared error | 0.4172 | | | 0.345 |
+  | tree_coral | 1 CORAL | 0.4170 | -0.0002 +/- 0.002 | 3 / 2 | 0.356 |
+  | tree_cum_brier | 1 CORAL (shared tree) | 0.4171 | -0.0001 +/- 0.002 | 3 / 4 | 0.364 |
+  | tree_logloss | 2 log loss | 0.4171 | -0.0001 +/- 0.002 | 3 / 3 | 0.365 |
+  | tree_gini | 2 Brier | 0.4170 | -0.0002 +/- 0.002 | 2 / 3 | 0.365 |
+  | tree_qwk_w | 3 QWK weights | 0.4135 | -0.0037 +/- 0.006 | 0 / 5 | 0.358 |
+  | tree_mae | 3 absolute cost | 0.3696 | -0.048 | 0 / 15 | 0.357 |
+  | tree_cost | 3 squared cost, integer leaves | 0.2980 | -0.119 | 0 / 15 | 0.313 |
+  | iso_mse (E38) | squared error | 0.4189 | | | 0.341 |
+  | iso_coral | 1 CORAL = 2 calibration | 0.4180 | -0.0009 +/- 0.002 | 3 / 6 | 0.357 |
+  | iso_qwk_w | 3 QWK weights | 0.4190 | +0.0000 +/- 0.003 | 4 / 4 | 0.358 |
+  | iso_l1 | 3 absolute cost | 0.3702 | -0.049 | 0 / 15 | 0.357 |
+  | iso_cost | 3 squared cost, integer classes | 0.3440 | -0.075 | 0 / 15 | 0.341 |
+
+  - **Losses 1 and 2 change nothing.** On all of train, the CORAL, shared-cumulative, log-loss and Gini trees choose
+    the same splits as the MSE tree and give the same rule (5 / 6 from 9.98 % / 7 from 10.96 %). Their 15-fold
+    differences, at most 0.0002, are noise. With one feature and 60 distinct alcohol values, every reasonable loss
+    finds the same steps. The isotonic CORAL fit adds a class-4 region below 8.8 % and is 0.0009 worse.
+  - **These losses do improve the direct decision** (0.345 to 0.356-0.365 without cut points). This matches E18:
+    the gain from an ordinal loss is the gain that the QWK cut points already provide.
+  - **Integer-valued fits lose badly.** A node impurity that charges the cost of one class per leaf is flat: the
+    cost tree stops after a single split (5 below 9.95 %, 6 above), because further splits do not change any leaf's
+    best class. `iso_cost` keeps its steps (5 / 7 from 10 % / 8 from 12.2 %), but a 2-4 level score leaves the cut
+    points nothing to rank. Absolute cost (medians) cannot express the means' 0.3-step staircase and loses 0.05.
+  - **QWK-denominator weights** act as a mild rebalancing (cf. E39 `w_sqrt`): they cost the tree 0.004 and leave
+    isotonic unchanged, moving the class-8 band down from 12.6 % to 12.4 %.
+- **Takeaway:** for a one-feature model, the loss only matters through the score it leaves for the cut points. Any
+  loss that gives a continuous, mean-like score (MSE, CORAL, log loss, Brier) lands on the same staircase. Losses
+  that predict integer classes or medians throw away the in-between information the cut points need. Squared error
+  plus QWK-tuned cut points stays the choice; S5 is unchanged.
+
 ## 5. Key findings so far
 
 1. **The noise ceiling is low.** Every reasonable model or ensemble scores 0.417-0.4215 in nested CV.
@@ -1601,6 +1654,11 @@ predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 add
     0.179 for alcohol), and most of that slope is shared with alcohol. Adding it to the alcohol model changes QWK by
     -0.0009 as a regression input and -0.0003 as a blend with a learned weight (w = 0.98 on alcohol); both are
     better on only 4/15 folds. pH has no trend (R^2 0.000).
+38. **The loss does not matter for the alcohol models; the cut points do** (E41). CORAL, log-loss and Brier trees
+    pick the same splits as the MSE tree (within 0.0002 QWK). Per-threshold isotonic fits (CORAL = calibrated
+    probabilities) lose 0.0009. QWK-cost losses that predict integer classes or medians lose 0.05-0.12, because
+    they leave the cut points too few score levels. The other losses only raise the no-cut-point QWK from 0.345 to
+    0.365.
 
 ## 6. Next experiments / TODO
 

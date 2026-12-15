@@ -92,6 +92,7 @@ submissions/        generated CSVs (gitignored)
 .venv/Scripts/python src/feature_trees.py         # E37: one tree per feature, then a final tree on their outputs
 .venv/Scripts/python src/alcohol_search.py        # E38: configuration search, alcohol-only tree and isotonic
 .venv/Scripts/python src/tsd_linear.py            # E40: shape of total SO2 and pH; linear TSD on top of alcohol
+.venv/Scripts/python src/alcohol_losses.py        # E41: CORAL, calibration and QWK-cost losses, alcohol-only models
 uv run --no-project --python 3.10 --with "tensorflow==2.10.*" --with "numpy<1.24" --with "pandas<2.1" \
     --with "scikit-learn<1.4" --with "scipy<1.12" --with "matplotlib<3.9" python src/mlp_face.py  # E27, ~3 min
 uv run --no-project --python 3.10 --with "tensorflow==2.10.*" --with "numpy<1.24" --with "pandas<2.1" \

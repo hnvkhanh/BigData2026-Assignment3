@@ -1,0 +1,196 @@
+variant,family,loss,seed,fold,qwk_cuts,qwk_direct,n_pred_8,n_pred_4
+tree_mse,tree,0 reference (MSE),2026,1,0.429303,0.366702,108,0
+tree_mse,tree,0 reference (MSE),2026,2,0.407913,0.355986,0,0
+tree_mse,tree,0 reference (MSE),2026,3,0.408017,0.340079,0,0
+tree_mse,tree,0 reference (MSE),2026,4,0.425059,0.309932,0,0
+tree_mse,tree,0 reference (MSE),2026,5,0.416185,0.360831,0,0
+tree_mse,tree,0 reference (MSE),2027,1,0.416031,0.366686,0,0
+tree_mse,tree,0 reference (MSE),2027,2,0.407466,0.354466,0,0
+tree_mse,tree,0 reference (MSE),2027,3,0.415660,0.307914,0,0
+tree_mse,tree,0 reference (MSE),2027,4,0.417940,0.360646,0,0
+tree_mse,tree,0 reference (MSE),2027,5,0.426589,0.348522,0,0
+tree_mse,tree,0 reference (MSE),2028,1,0.435868,0.331275,0,0
+tree_mse,tree,0 reference (MSE),2028,2,0.425916,0.312574,0,0
+tree_mse,tree,0 reference (MSE),2028,3,0.407883,0.340342,121,0
+tree_mse,tree,0 reference (MSE),2028,4,0.417315,0.357113,105,0
+tree_mse,tree,0 reference (MSE),2028,5,0.400635,0.356602,0,0
+tree_coral,tree,1 CORAL,2026,1,0.427341,0.366702,52,0
+tree_coral,tree,1 CORAL,2026,2,0.408305,0.357483,128,0
+tree_coral,tree,1 CORAL,2026,3,0.408017,0.340079,0,0
+tree_coral,tree,1 CORAL,2026,4,0.425059,0.365315,0,0
+tree_coral,tree,1 CORAL,2026,5,0.416185,0.360995,0,0
+tree_coral,tree,1 CORAL,2027,1,0.416031,0.367506,0,0
+tree_coral,tree,1 CORAL,2027,2,0.407466,0.347740,0,0
+tree_coral,tree,1 CORAL,2027,3,0.415660,0.358675,0,0
+tree_coral,tree,1 CORAL,2027,4,0.417940,0.360646,0,0
+tree_coral,tree,1 CORAL,2027,5,0.426589,0.348522,0,0
+tree_coral,tree,1 CORAL,2028,1,0.435868,0.377824,0,0
+tree_coral,tree,1 CORAL,2028,2,0.429123,0.356958,116,0
+tree_coral,tree,1 CORAL,2028,3,0.407883,0.340342,121,0
+tree_coral,tree,1 CORAL,2028,4,0.412513,0.357950,0,0
+tree_coral,tree,1 CORAL,2028,5,0.401260,0.329361,77,0
+tree_cum_brier,tree,1 CORAL,2026,1,0.426825,0.378175,0,0
+tree_cum_brier,tree,1 CORAL,2026,2,0.407913,0.359110,0,0
+tree_cum_brier,tree,1 CORAL,2026,3,0.409494,0.348697,149,0
+tree_cum_brier,tree,1 CORAL,2026,4,0.425059,0.365863,0,0
+tree_cum_brier,tree,1 CORAL,2026,5,0.419536,0.363479,132,0
+tree_cum_brier,tree,1 CORAL,2027,1,0.420719,0.373721,160,0
+tree_cum_brier,tree,1 CORAL,2027,2,0.405138,0.347761,153,0
+tree_cum_brier,tree,1 CORAL,2027,3,0.415660,0.366065,0,0
+tree_cum_brier,tree,1 CORAL,2027,4,0.417940,0.366353,0,0
+tree_cum_brier,tree,1 CORAL,2027,5,0.426589,0.362483,0,0
+tree_cum_brier,tree,1 CORAL,2028,1,0.435868,0.386329,0,0
+tree_cum_brier,tree,1 CORAL,2028,2,0.425916,0.365577,0,0
+tree_cum_brier,tree,1 CORAL,2028,3,0.405392,0.344582,147,0
+tree_cum_brier,tree,1 CORAL,2028,4,0.414079,0.365474,148,0
+tree_cum_brier,tree,1 CORAL,2028,5,0.400635,0.361220,0,0
+tree_logloss,tree,2 calibration,2026,1,0.426825,0.378175,0,0
+tree_logloss,tree,2 calibration,2026,2,0.407913,0.366858,0,0
+tree_logloss,tree,2 calibration,2026,3,0.409494,0.348697,149,0
+tree_logloss,tree,2 calibration,2026,4,0.428751,0.365863,150,0
+tree_logloss,tree,2 calibration,2026,5,0.416185,0.363479,0,0
+tree_logloss,tree,2 calibration,2027,1,0.416031,0.373721,0,0
+tree_logloss,tree,2 calibration,2027,2,0.405138,0.354413,153,0
+tree_logloss,tree,2 calibration,2027,3,0.415660,0.366065,0,0
+tree_logloss,tree,2 calibration,2027,4,0.417940,0.366353,0,0
+tree_logloss,tree,2 calibration,2027,5,0.426589,0.362483,0,0
+tree_logloss,tree,2 calibration,2028,1,0.435868,0.386329,0,0
+tree_logloss,tree,2 calibration,2028,2,0.425916,0.365577,0,0
+tree_logloss,tree,2 calibration,2028,3,0.409033,0.344582,0,0
+tree_logloss,tree,2 calibration,2028,4,0.414079,0.365474,148,0
+tree_logloss,tree,2 calibration,2028,5,0.400635,0.361220,0,0
+tree_gini,tree,2 calibration,2026,1,0.426825,0.378175,0,0
+tree_gini,tree,2 calibration,2026,2,0.407913,0.366858,0,0
+tree_gini,tree,2 calibration,2026,3,0.408017,0.348697,0,0
+tree_gini,tree,2 calibration,2026,4,0.428751,0.365863,150,0
+tree_gini,tree,2 calibration,2026,5,0.416185,0.363479,0,0
+tree_gini,tree,2 calibration,2027,1,0.416031,0.373721,0,0
+tree_gini,tree,2 calibration,2027,2,0.405138,0.354413,153,0
+tree_gini,tree,2 calibration,2027,3,0.415660,0.366065,0,0
+tree_gini,tree,2 calibration,2027,4,0.417940,0.366353,0,0
+tree_gini,tree,2 calibration,2027,5,0.426589,0.362483,0,0
+tree_gini,tree,2 calibration,2028,1,0.435868,0.386329,0,0
+tree_gini,tree,2 calibration,2028,2,0.425916,0.365577,0,0
+tree_gini,tree,2 calibration,2028,3,0.409033,0.344582,0,0
+tree_gini,tree,2 calibration,2028,4,0.414079,0.365474,148,0
+tree_gini,tree,2 calibration,2028,5,0.400635,0.361220,0,0
+tree_cost,tree,3 QWK cost,2026,1,0.310541,0.326268,0,1602
+tree_cost,tree,3 QWK cost,2026,2,0.300624,0.315867,0,1590
+tree_cost,tree,3 QWK cost,2026,3,0.283734,0.298056,0,1631
+tree_cost,tree,3 QWK cost,2026,4,0.295116,0.309932,0,1681
+tree_cost,tree,3 QWK cost,2026,5,0.300105,0.315148,0,1603
+tree_cost,tree,3 QWK cost,2027,1,0.299800,0.314958,0,1617
+tree_cost,tree,3 QWK cost,2027,2,0.294007,0.308911,0,1592
+tree_cost,tree,3 QWK cost,2027,3,0.293103,0.307914,0,1621
+tree_cost,tree,3 QWK cost,2027,4,0.306786,0.322284,0,1624
+tree_cost,tree,3 QWK cost,2027,5,0.296319,0.311092,0,1653
+tree_cost,tree,3 QWK cost,2028,1,0.315348,0.331275,0,1627
+tree_cost,tree,3 QWK cost,2028,2,0.297635,0.312574,0,1683
+tree_cost,tree,3 QWK cost,2028,3,0.287493,0.302040,0,1609
+tree_cost,tree,3 QWK cost,2028,4,0.300585,0.315726,0,1650
+tree_cost,tree,3 QWK cost,2028,5,0.288901,0.303485,0,1538
+tree_qwk_w,tree,3 QWK cost,2026,1,0.429303,0.366702,108,0
+tree_qwk_w,tree,3 QWK cost,2026,2,0.396870,0.355986,0,27
+tree_qwk_w,tree,3 QWK cost,2026,3,0.395797,0.343140,121,0
+tree_qwk_w,tree,3 QWK cost,2026,4,0.422485,0.365863,0,30
+tree_qwk_w,tree,3 QWK cost,2026,5,0.416185,0.360831,0,0
+tree_qwk_w,tree,3 QWK cost,2027,1,0.416031,0.366686,0,0
+tree_qwk_w,tree,3 QWK cost,2027,2,0.407466,0.354466,0,0
+tree_qwk_w,tree,3 QWK cost,2027,3,0.415660,0.354259,0,0
+tree_qwk_w,tree,3 QWK cost,2027,4,0.417940,0.366353,0,0
+tree_qwk_w,tree,3 QWK cost,2027,5,0.411342,0.348522,0,35
+tree_qwk_w,tree,3 QWK cost,2028,1,0.435868,0.377824,0,0
+tree_qwk_w,tree,3 QWK cost,2028,2,0.425916,0.356958,0,0
+tree_qwk_w,tree,3 QWK cost,2028,3,0.407883,0.344582,121,0
+tree_qwk_w,tree,3 QWK cost,2028,4,0.403012,0.357113,0,27
+tree_qwk_w,tree,3 QWK cost,2028,5,0.400635,0.356602,0,0
+tree_mae,tree,3 QWK cost,2026,1,0.376911,0.366702,108,0
+tree_mae,tree,3 QWK cost,2026,2,0.357953,0.349554,128,0
+tree_mae,tree,3 QWK cost,2026,3,0.352938,0.340079,110,0
+tree_mae,tree,3 QWK cost,2026,4,0.383636,0.365315,127,0
+tree_mae,tree,3 QWK cost,2026,5,0.374905,0.360995,113,0
+tree_mae,tree,3 QWK cost,2027,1,0.379523,0.367506,143,0
+tree_mae,tree,3 QWK cost,2027,2,0.358314,0.347740,133,0
+tree_mae,tree,3 QWK cost,2027,3,0.377533,0.358675,110,0
+tree_mae,tree,3 QWK cost,2027,4,0.370954,0.360646,102,0
+tree_mae,tree,3 QWK cost,2027,5,0.359762,0.348522,98,0
+tree_mae,tree,3 QWK cost,2028,1,0.394200,0.377824,101,0
+tree_mae,tree,3 QWK cost,2028,2,0.369461,0.356958,116,0
+tree_mae,tree,3 QWK cost,2028,3,0.347729,0.340342,121,0
+tree_mae,tree,3 QWK cost,2028,4,0.369647,0.357950,111,0
+tree_mae,tree,3 QWK cost,2028,5,0.369908,0.356602,142,0
+iso_mse,isotonic,0 reference (MSE),2026,1,0.427181,0.354365,12,0
+iso_mse,isotonic,0 reference (MSE),2026,2,0.408665,0.356383,10,0
+iso_mse,isotonic,0 reference (MSE),2026,3,0.411806,0.326466,110,0
+iso_mse,isotonic,0 reference (MSE),2026,4,0.425820,0.313904,8,0
+iso_mse,isotonic,0 reference (MSE),2026,5,0.423142,0.346108,107,0
+iso_mse,isotonic,0 reference (MSE),2027,1,0.415626,0.349744,16,1
+iso_mse,isotonic,0 reference (MSE),2027,2,0.407466,0.343023,0,0
+iso_mse,isotonic,0 reference (MSE),2027,3,0.421207,0.335945,58,0
+iso_mse,isotonic,0 reference (MSE),2027,4,0.421008,0.339972,102,0
+iso_mse,isotonic,0 reference (MSE),2027,5,0.427007,0.329148,4,0
+iso_mse,isotonic,0 reference (MSE),2028,1,0.443666,0.360774,101,0
+iso_mse,isotonic,0 reference (MSE),2028,2,0.424988,0.337196,13,1
+iso_mse,isotonic,0 reference (MSE),2028,3,0.408391,0.340342,8,0
+iso_mse,isotonic,0 reference (MSE),2028,4,0.417315,0.335059,105,0
+iso_mse,isotonic,0 reference (MSE),2028,5,0.400936,0.353047,0,0
+iso_coral,isotonic,1 CORAL = 2 calibration,2026,1,0.429303,0.366702,108,0
+iso_coral,isotonic,1 CORAL = 2 calibration,2026,2,0.408665,0.356383,10,0
+iso_coral,isotonic,1 CORAL = 2 calibration,2026,3,0.410334,0.340079,74,0
+iso_coral,isotonic,1 CORAL = 2 calibration,2026,4,0.425820,0.361597,8,0
+iso_coral,isotonic,1 CORAL = 2 calibration,2026,5,0.417823,0.360831,9,0
+iso_coral,isotonic,1 CORAL = 2 calibration,2027,1,0.415626,0.366686,16,1
+iso_coral,isotonic,1 CORAL = 2 calibration,2027,2,0.411242,0.354884,125,0
+iso_coral,isotonic,1 CORAL = 2 calibration,2027,3,0.416401,0.354259,6,0
+iso_coral,isotonic,1 CORAL = 2 calibration,2027,4,0.418085,0.360646,51,0
+iso_coral,isotonic,1 CORAL = 2 calibration,2027,5,0.427089,0.348921,4,1
+iso_coral,isotonic,1 CORAL = 2 calibration,2028,1,0.443666,0.377824,101,0
+iso_coral,isotonic,1 CORAL = 2 calibration,2028,2,0.424988,0.357416,13,1
+iso_coral,isotonic,1 CORAL = 2 calibration,2028,3,0.407883,0.340342,121,0
+iso_coral,isotonic,1 CORAL = 2 calibration,2028,4,0.412769,0.357113,6,0
+iso_coral,isotonic,1 CORAL = 2 calibration,2028,5,0.400936,0.353047,0,0
+iso_cost,isotonic,3 QWK cost,2026,1,0.359073,0.354365,76,0
+iso_cost,isotonic,3 QWK cost,2026,2,0.363831,0.356383,122,0
+iso_cost,isotonic,3 QWK cost,2026,3,0.336383,0.326466,74,0
+iso_cost,isotonic,3 QWK cost,2026,4,0.295875,0.313904,8,1681
+iso_cost,isotonic,3 QWK cost,2026,5,0.350296,0.346108,68,0
+iso_cost,isotonic,3 QWK cost,2027,1,0.352136,0.349744,80,0
+iso_cost,isotonic,3 QWK cost,2027,2,0.353409,0.343023,90,0
+iso_cost,isotonic,3 QWK cost,2027,3,0.344668,0.335945,58,0
+iso_cost,isotonic,3 QWK cost,2027,4,0.355700,0.339972,51,0
+iso_cost,isotonic,3 QWK cost,2027,5,0.348868,0.329148,44,0
+iso_cost,isotonic,3 QWK cost,2028,1,0.320588,0.360774,64,1627
+iso_cost,isotonic,3 QWK cost,2028,2,0.345163,0.337196,66,0
+iso_cost,isotonic,3 QWK cost,2028,3,0.347729,0.340342,121,0
+iso_cost,isotonic,3 QWK cost,2028,4,0.352492,0.335059,54,0
+iso_cost,isotonic,3 QWK cost,2028,5,0.334186,0.353047,121,0
+iso_l1,isotonic,3 QWK cost,2026,1,0.376911,0.366702,108,0
+iso_l1,isotonic,3 QWK cost,2026,2,0.363831,0.356383,122,0
+iso_l1,isotonic,3 QWK cost,2026,3,0.352938,0.340079,110,0
+iso_l1,isotonic,3 QWK cost,2026,4,0.381186,0.361597,110,0
+iso_l1,isotonic,3 QWK cost,2026,5,0.376023,0.360831,107,0
+iso_l1,isotonic,3 QWK cost,2027,1,0.379690,0.366686,136,0
+iso_l1,isotonic,3 QWK cost,2027,2,0.366546,0.354884,125,0
+iso_l1,isotonic,3 QWK cost,2027,3,0.373070,0.354259,96,0
+iso_l1,isotonic,3 QWK cost,2027,4,0.370954,0.360646,102,0
+iso_l1,isotonic,3 QWK cost,2027,5,0.360118,0.348921,98,0
+iso_l1,isotonic,3 QWK cost,2028,1,0.394200,0.377824,101,0
+iso_l1,isotonic,3 QWK cost,2028,2,0.371865,0.357416,109,0
+iso_l1,isotonic,3 QWK cost,2028,3,0.347729,0.340342,121,0
+iso_l1,isotonic,3 QWK cost,2028,4,0.369540,0.357113,105,0
+iso_l1,isotonic,3 QWK cost,2028,5,0.368146,0.353047,121,0
+iso_qwk_w,isotonic,3 QWK cost,2026,1,0.427181,0.366702,12,0
+iso_qwk_w,isotonic,3 QWK cost,2026,2,0.408771,0.356383,122,0
+iso_qwk_w,isotonic,3 QWK cost,2026,3,0.411806,0.340079,110,0
+iso_qwk_w,isotonic,3 QWK cost,2026,4,0.425820,0.365863,8,0
+iso_qwk_w,isotonic,3 QWK cost,2026,5,0.423142,0.360831,107,0
+iso_qwk_w,isotonic,3 QWK cost,2027,1,0.419923,0.366686,136,1
+iso_qwk_w,isotonic,3 QWK cost,2027,2,0.411242,0.354413,125,0
+iso_qwk_w,isotonic,3 QWK cost,2027,3,0.416401,0.354259,6,0
+iso_qwk_w,isotonic,3 QWK cost,2027,4,0.417875,0.366353,5,0
+iso_qwk_w,isotonic,3 QWK cost,2027,5,0.427007,0.348921,4,0
+iso_qwk_w,isotonic,3 QWK cost,2028,1,0.443666,0.377824,101,0
+iso_qwk_w,isotonic,3 QWK cost,2028,2,0.430062,0.357416,109,1
+iso_qwk_w,isotonic,3 QWK cost,2028,3,0.407883,0.344582,121,0
+iso_qwk_w,isotonic,3 QWK cost,2028,4,0.412769,0.357113,6,0
+iso_qwk_w,isotonic,3 QWK cost,2028,5,0.400936,0.353047,0,0
