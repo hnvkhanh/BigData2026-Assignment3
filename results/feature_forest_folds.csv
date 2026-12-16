@@ -1,0 +1,106 @@
+variant,seed,fold,qwk
+alc3 (control),0,0,0.42930314374466594
+alc3 (control),0,1,0.40877145325696995
+alc3 (control),0,2,0.4118056302218063
+alc3 (control),0,3,0.42505919113336366
+alc3 (control),0,4,0.42188887419470655
+alc3 (control),1,0,0.42930314374466594
+alc3 (control),1,1,0.4085061129262656
+alc3 (control),1,2,0.4118056302218063
+alc3 (control),1,3,0.4347199302666036
+alc3 (control),1,4,0.4231417547977874
+alc3 (control),2,0,0.42930314374466594
+alc3 (control),2,1,0.40877145325696995
+alc3 (control),2,2,0.41154967297108047
+alc3 (control),2,3,0.43345311359850214
+alc3 (control),2,4,0.4231417547977874
+alc3 + 9 (1 per feature),0,0,0.4239501470197199
+alc3 + 9 (1 per feature),0,1,0.406081989372827
+alc3 + 9 (1 per feature),0,2,0.4111330850340018
+alc3 + 9 (1 per feature),0,3,0.4235656062552031
+alc3 + 9 (1 per feature),0,4,0.4180499756843238
+alc3 + 9 (1 per feature),1,0,0.42559366411829147
+alc3 + 9 (1 per feature),1,1,0.40418336855042325
+alc3 + 9 (1 per feature),1,2,0.41171729088599174
+alc3 + 9 (1 per feature),1,3,0.4254500008547025
+alc3 + 9 (1 per feature),1,4,0.41753924488878214
+alc3 + 9 (1 per feature),2,0,0.4230758397868932
+alc3 + 9 (1 per feature),2,1,0.40476805960231854
+alc3 + 9 (1 per feature),2,2,0.40755473755900284
+alc3 + 9 (1 per feature),2,3,0.4286938994483289
+alc3 + 9 (1 per feature),2,4,0.41628251698131646
+alc3 + 27 (3 per feature),0,0,0.39174267283865893
+alc3 + 27 (3 per feature),0,1,0.37651126168400295
+alc3 + 27 (3 per feature),0,2,0.38420234125356867
+alc3 + 27 (3 per feature),0,3,0.407058902952246
+alc3 + 27 (3 per feature),0,4,0.381764748046735
+alc3 + 27 (3 per feature),1,0,0.3951063249727371
+alc3 + 27 (3 per feature),1,1,0.37237582220001775
+alc3 + 27 (3 per feature),1,2,0.37786594342682844
+alc3 + 27 (3 per feature),1,3,0.40338789746474035
+alc3 + 27 (3 per feature),1,4,0.3998945760741751
+alc3 + 27 (3 per feature),2,0,0.3911235703259911
+alc3 + 27 (3 per feature),2,1,0.36915518150225124
+alc3 + 27 (3 per feature),2,2,0.3877761441210805
+alc3 + 27 (3 per feature),2,3,0.40369246792010116
+alc3 + 27 (3 per feature),2,4,0.37992572109218814
+alc3 + 9 random features,0,0,0.42877990337974203
+alc3 + 9 random features,0,1,0.401885232286467
+alc3 + 9 random features,0,2,0.409280430396772
+alc3 + 9 random features,0,3,0.4243461726576796
+alc3 + 9 random features,0,4,0.4203070780054191
+alc3 + 9 random features,1,0,0.43209389008467136
+alc3 + 9 random features,1,1,0.4043063317643276
+alc3 + 9 random features,1,2,0.40438472866693276
+alc3 + 9 random features,1,3,0.43204742985441613
+alc3 + 9 random features,1,4,0.41773499151412874
+alc3 + 9 random features,2,0,0.42387205812873885
+alc3 + 9 random features,2,1,0.40019150916380297
+alc3 + 9 random features,2,2,0.4071180497048348
+alc3 + 9 random features,2,3,0.42550166217597074
+alc3 + 9 random features,2,4,0.4163014723565722
+alc9 + 9 (alcohol 50 %),0,0,0.429983777172005
+alc9 + 9 (alcohol 50 %),0,1,0.4072683073145972
+alc9 + 9 (alcohol 50 %),0,2,0.4118056302218063
+alc9 + 9 (alcohol 50 %),0,3,0.43278632597774436
+alc9 + 9 (alcohol 50 %),0,4,0.42253266788506394
+alc9 + 9 (alcohol 50 %),1,0,0.42930314374466594
+alc9 + 9 (alcohol 50 %),1,1,0.4086504582137631
+alc9 + 9 (alcohol 50 %),1,2,0.4127452622544825
+alc9 + 9 (alcohol 50 %),1,3,0.4343317409427303
+alc9 + 9 (alcohol 50 %),1,4,0.4231417547977874
+alc9 + 9 (alcohol 50 %),2,0,0.42892877695463894
+alc9 + 9 (alcohol 50 %),2,1,0.41012030338639804
+alc9 + 9 (alcohol 50 %),2,2,0.41134589664151333
+alc9 + 9 (alcohol 50 %),2,3,0.42875097684033125
+alc9 + 9 (alcohol 50 %),2,4,0.42208063440209964
+"9 one-feature trees, no alcohol",0,0,0.11474774389634934
+"9 one-feature trees, no alcohol",0,1,0.087342949161064
+"9 one-feature trees, no alcohol",0,2,0.11622079307152278
+"9 one-feature trees, no alcohol",0,3,0.12811304232876997
+"9 one-feature trees, no alcohol",0,4,0.10963136620341907
+"9 one-feature trees, no alcohol",1,0,0.1101627383966991
+"9 one-feature trees, no alcohol",1,1,0.07995928745181102
+"9 one-feature trees, no alcohol",1,2,0.1004670796460917
+"9 one-feature trees, no alcohol",1,3,0.10143271128431897
+"9 one-feature trees, no alcohol",1,4,0.11278856345164545
+"9 one-feature trees, no alcohol",2,0,0.1079373085885198
+"9 one-feature trees, no alcohol",2,1,0.07928175856168984
+"9 one-feature trees, no alcohol",2,2,0.1114587305474235
+"9 one-feature trees, no alcohol",2,3,0.11741409140359382
+"9 one-feature trees, no alcohol",2,4,0.08673918247185841
+S5-style single alcohol tree,0,0,0.42930314374466594
+S5-style single alcohol tree,0,1,0.4085061129262656
+S5-style single alcohol tree,0,2,0.4118056302218063
+S5-style single alcohol tree,0,3,0.4347199302666036
+S5-style single alcohol tree,0,4,0.4231417547977874
+S5-style single alcohol tree,1,0,0.42930314374466594
+S5-style single alcohol tree,1,1,0.4085061129262656
+S5-style single alcohol tree,1,2,0.4118056302218063
+S5-style single alcohol tree,1,3,0.4347199302666036
+S5-style single alcohol tree,1,4,0.4231417547977874
+S5-style single alcohol tree,2,0,0.42930314374466594
+S5-style single alcohol tree,2,1,0.4085061129262656
+S5-style single alcohol tree,2,2,0.4118056302218063
+S5-style single alcohol tree,2,3,0.4347199302666036
+S5-style single alcohol tree,2,4,0.4231417547977874

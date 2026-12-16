@@ -56,7 +56,7 @@ predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 add
 ## 4. Experiments
 
 Kept in full: the experiments behind the final picks (E06, E34, E38, E52), the explainability story (E08, E10,
-E13, E15) and the latest analysis (E51, E53-E57). The rest are indexed at the end of this
+E13, E15) and the latest analysis (E51, E53-E59). The rest are indexed at the end of this
 section and archived.
 
 ### E06: regularised LightGBM + ensembles (current best) (2026-11-30)
@@ -796,6 +796,56 @@ section and archived.
   35 % chance of a 6, whichever wine it is. This is why E54-E56 find nothing: no feature, and no output of the model,
   separates the two. A different model's class probabilities (S3 or a multiclass classifier) were not checked. No
   change to the picks.
+
+### E58: a random forest where every tree sees one feature, 3 on alcohol (2026-12-16)
+- **Question:** if alcohol gets only a few trees and each other tree is limited to one of the nine next-ranked features
+  (by TreeSHAP share, E15), does the forest use the other features better than a joint model does?
+- **Setup:** `src/feature_forest.py` (under a minute). Each tree is a depth-3, min-leaf-100 regression tree (S5's settings)
+  on a bootstrap sample and sees one feature. The score is the mean of the trees; QWK cut points are fitted on 4-fold inner
+  OOF scores inside each outer training part (outer 5-fold, seed 2026). The nine features: total SO2, sulphates, free SO2,
+  fixed acidity, chlorides, citric acid, volatile acidity, pH, density (residual sugar, 0.5 %, left out). Mean of 3 forest
+  seeds; seed SD is 0.0003-0.0015.
+- **Results** (`results/feature_forest.csv`, `results/feature_forest_folds.csv`):
+
+  | forest | trees | QWK | vs 3 alcohol trees | folds better |
+  |---|---:|---:|---:|---:|
+  | 3 alcohol trees only (control) | 3 | 0.4207 | | |
+  | **3 alcohol + 9 (one per feature)** | 12 | 0.4165 | -0.0042 | 0/5 |
+  | 3 alcohol + 9 on randomly drawn features | 12 | 0.4165 | -0.0042 | 0/5 |
+  | 3 alcohol + 27 (three per feature) | 30 | 0.3881 | -0.0326 | 0/5 |
+  | 9 alcohol + 9 (alcohol weight 50 %) | 18 | 0.4209 | +0.0002 | 3/5 |
+  | the 9 one-feature trees, no alcohol | 9 | 0.1042 | -0.3165 | 0/5 |
+  | single alcohol tree (S5 recipe) | 1 | 0.4215 | +0.0008 | 3/5 |
+
+- **Takeaway:** the other features do not help, and the more weight they get the worse it is: 0.4207 with none, 0.4165 at
+  25 % of the trees (9 of 12), 0.3881 at 90 % (27 of 30). Averaging in a one-feature tree for a feature that carries almost no
+  signal adds noise to the score, which moves wines across cut points. Raising alcohol's share back to 50 % restores
+  the score to 0.4209, level with the control. The nine trees alone score 0.104, so together they hold little signal that
+  is not alcohol's proxy. A forest of single-feature trees is a glass box (each tree is a step function of one feature),
+  but it scores no better than the alcohol tree. No change to the picks.
+
+### E59: seed bagging of the decision tree on alcohol (2026-12-16)
+- **Question:** a tree is deterministic, so what does averaging many alcohol trees, each on its own bootstrap sample, do?
+  Does it beat the single S5 tree?
+- **Setup:** `src/alcohol_bagging.py` (under a minute). N bootstrap trees on alcohol only, scores averaged. Protocol as in
+  E58 (outer 5-fold seed 2026, cut points from inner OOF scores of the same bagged model, mean of 3 bagging seeds).
+  Grid: (depth, min leaf) in {(3,100) = S5's, (4,50), (6,50), (6,100)} x N in {1, 3, 10, 30, 100}. N = 1 here is one
+  *bootstrap* tree; the S5 recipe (one tree on all rows) scores 0.4215 in this protocol (E58).
+- **Results** (`results/alcohol_bagging.csv`, `results/alcohol_bagging_folds.csv`; QWK, with the number of distinct score
+  values the model gives):
+
+  | depth, min leaf | N=1 | N=3 | N=10 | N=30 | N=100 | distinct scores at N=100 |
+  |---|---:|---:|---:|---:|---:|---:|
+  | 3, 100 (S5's) | 0.4196 | 0.4207 | 0.4205 | 0.4214 | **0.4215** | 42 (N=1: 8) |
+  | 4, 50 | 0.4193 | 0.4205 | 0.4208 | 0.4206 | 0.4204 | 46 |
+  | 6, 50 | 0.4165 | 0.4189 | 0.4193 | 0.4194 | 0.4194 | 47 |
+  | 6, 100 | 0.4170 | 0.4197 | 0.4210 | 0.4211 | 0.4208 | 45 |
+
+  Against one bootstrap tree, bagging depth 3 gains +0.0020 at N=100 (5/5 folds); deeper trees gain more (+0.003 to +0.004
+  at depth 6) but never pass depth 3.
+- **Takeaway:** bagging repairs the noise of a bootstrap tree and nothing more. The bagged depth-3 forest (0.4215) equals
+  the single S5 tree fitted on all rows (0.4215), and no setting is above it. Bagging smooths the 8 steps into about 40
+  fine ones, so it is a less readable model with the same score. S5 stays as the glass box. No change to the picks.
 
 ### Archived experiments
 
