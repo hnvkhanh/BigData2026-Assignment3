@@ -10,7 +10,7 @@ of it. Add new experiments at the bottom of section 4 and new rows to the submis
 |---|---|
 | Best nested-CV QWK | 0.4215: LightGBM regression (`single:lgbm_reg`), tied with `single:lgbm_sp`. CatBoost scores 0.4200 (E08). |
 | Best interpretable-by-design model | 0.4183: an 8-leaf depth-3 tree on alcohol only (E34), five rules. It ties `lgbm_reg` on the same folds (0.4178 in that protocol). The CLM + alcohol steps (`clm_steps`, E11-E12, 14 coefficients) scores 0.4168. In the 15-fold E38 protocol: isotonic on alcohol (cap 12.65) 0.4189, the tree 0.4172, `lgbm_reg` 0.4193 (E44). **With the fixed cut-point fitter (E52, `fit_thresholds_cd`): tree 0.4207, isotonic 0.4211, `lgbm_reg` 0.4206, a three-way tie; the CV tree now gives the 12-12.65 % band class 8 as S5 does (14 of 15 folds), and the same fitter on all of train reproduces S5 exactly.** |
-| Tried since E38, no change to the picks | E39 class rebalancing on the alcohol-only models (weights, SMOTE: -0.002 to -0.05). E40 total SO2 / pH on top of alcohol (a line in SO2 adds nothing once alcohol is known). E41 CORAL, calibration and QWK-cost losses (within +/-0.001, or worse for median-like losses). E42 Confidence-Aware Learning (within +/-0.001). E43 LinearSVR on alcohol (= the OLS line, 0.4165). E44 HistGradientBoosting (alcohol 0.4165; all features 0.4197, = `lgbm_reg`) and LinearSVR on all features (0.4067-0.4126, above Ridge 0.4050 but below the trees). E45 IsolationForest gate with fallbacks (AUC 0.53 for errors; every fixed fallback loses). E46 VotingRegressor / VotingClassifier (best vote, isotonic + `lgbm_reg`, 0.4209 vs 0.4193, +0.0016 +/- 0.004 and picked from 15 votes, so noise; argmax and hard voting lose 0.05). E47 StackingRegressor of isotonic + `lgbm_reg` (learns about 49 / 51 weights; 0.4190-0.4200, below the 50/50 vote's 0.4209 and level with `lgbm_reg`). E48 IsolationForest per class on the chemistry without alcohol (AUC 0.506 for errors, chance; every fallback loses). E49 the reverse, a chemistry-only model gated by alcohol IsolationForests (the gate finds errors, AUC 0.56, but the hybrid is below the alcohol tree on 15/15 folds at every rate). E50 a chemistry-only LightGBM inside each confused alcohol zone of the tree (AUC 0.53-0.55 for the confused pair; the one gain, +0.003 at 12-12.65 %, is mostly kept by shuffled scores). E51 feature by feature and in pairs inside those zones (best CV AUC 0.52-0.55, at the shuffled-label chance level; the one consistent effect, lower pH for 7s than 6s, is about 0.2 SD). In QWK, single features in z56 / z10 / z67 are within +/-0.0014 of the tree; pH in the 12-12.65 % zone gains +0.0052 (13/15 folds; +0.0046, 20/2 on 25 fresh folds), about 0.003-0.004 beyond its shuffle control: but that was against fold trees that mostly give that band class 7; against S5's all-8 band the pH split gains -0.0004 (13/12 folds). Submitted as S8 (`alcohol_tree_ph.csv`): public LB 0.4441, -0.0018 vs S5. Every zone's best feature at once: +0.0019 vs the CV tree. No change to the picks. E52 fixed the CV protocol's cut-point fitter (see the interpretable-model row). E53 broke S5's QWK loss down: 22 % is 6 -> 5 under 10 % alcohol, the 11-12 % zone costs most per wine, classes 3/4/8 are 5 % of wines and 25 % of the cost; no feature separates them (only pH, pooled, at about 0.3 SD). E60 compared the models' mistakes: models with alcohol share 97-99 % of their errors, full LightGBM vs the alcohol tree differ on 2.5 % of wines, a per-zone hybrid gains nothing. E61 Weighted Kappa Loss on the MLP: raw argmax QWK 0.414, but 0.411-0.416 once cut points are fitted, below `lgbm_reg`. E62 LightGBM LambdaRank and XGBoost pairwise rankers: 0.4189-0.4205 vs `lgbm_reg` 0.4203, 97-98 % the same classes. E63 re-ran the alcohol tree's CV search with the fixed fitter on 81 settings: S5's depth-3 / min-leaf-100 setting is still the best, nested selection is -0.0015. E64 nested random search of LightGBM (81 settings): E06 is near the flat top, best +0.0011, nested +0.0003 +/- 0.0028. |
+| Tried since E38, no change to the picks | E39 class rebalancing on the alcohol-only models (weights, SMOTE: -0.002 to -0.05). E40 total SO2 / pH on top of alcohol (a line in SO2 adds nothing once alcohol is known). E41 CORAL, calibration and QWK-cost losses (within +/-0.001, or worse for median-like losses). E42 Confidence-Aware Learning (within +/-0.001). E43 LinearSVR on alcohol (= the OLS line, 0.4165). E44 HistGradientBoosting (alcohol 0.4165; all features 0.4197, = `lgbm_reg`) and LinearSVR on all features (0.4067-0.4126, above Ridge 0.4050 but below the trees). E45 IsolationForest gate with fallbacks (AUC 0.53 for errors; every fixed fallback loses). E46 VotingRegressor / VotingClassifier (best vote, isotonic + `lgbm_reg`, 0.4209 vs 0.4193, +0.0016 +/- 0.004 and picked from 15 votes, so noise; argmax and hard voting lose 0.05). E47 StackingRegressor of isotonic + `lgbm_reg` (learns about 49 / 51 weights; 0.4190-0.4200, below the 50/50 vote's 0.4209 and level with `lgbm_reg`). E48 IsolationForest per class on the chemistry without alcohol (AUC 0.506 for errors, chance; every fallback loses). E49 the reverse, a chemistry-only model gated by alcohol IsolationForests (the gate finds errors, AUC 0.56, but the hybrid is below the alcohol tree on 15/15 folds at every rate). E50 a chemistry-only LightGBM inside each confused alcohol zone of the tree (AUC 0.53-0.55 for the confused pair; the one gain, +0.003 at 12-12.65 %, is mostly kept by shuffled scores). E51 feature by feature and in pairs inside those zones (best CV AUC 0.52-0.55, at the shuffled-label chance level; the one consistent effect, lower pH for 7s than 6s, is about 0.2 SD). In QWK, single features in z56 / z10 / z67 are within +/-0.0014 of the tree; pH in the 12-12.65 % zone gains +0.0052 (13/15 folds; +0.0046, 20/2 on 25 fresh folds), about 0.003-0.004 beyond its shuffle control: but that was against fold trees that mostly give that band class 7; against S5's all-8 band the pH split gains -0.0004 (13/12 folds). Submitted as S8 (`alcohol_tree_ph.csv`): public LB 0.4441, -0.0018 vs S5. Every zone's best feature at once: +0.0019 vs the CV tree. No change to the picks. E52 fixed the CV protocol's cut-point fitter (see the interpretable-model row). E53 broke S5's QWK loss down: 22 % is 6 -> 5 under 10 % alcohol, the 11-12 % zone costs most per wine, classes 3/4/8 are 5 % of wines and 25 % of the cost; no feature separates them (only pH, pooled, at about 0.3 SD). E60 compared the models' mistakes: models with alcohol share 97-99 % of their errors, full LightGBM vs the alcohol tree differ on 2.5 % of wines, a per-zone hybrid gains nothing. E61 Weighted Kappa Loss on the MLP: raw argmax QWK 0.414, but 0.411-0.416 once cut points are fitted, below `lgbm_reg`. E62 LightGBM LambdaRank and XGBoost pairwise rankers: 0.4189-0.4205 vs `lgbm_reg` 0.4203, 97-98 % the same classes. E63 re-ran the alcohol tree's CV search with the fixed fitter on 81 settings: S5's depth-3 / min-leaf-100 setting is still the best, nested selection is -0.0015. E64 nested random search of LightGBM (81 settings): E06 is near the flat top, best +0.0011, nested +0.0003 +/- 0.0028. E67 majority vote over the base models (PS S3E5 3rd place): best +0.0010, within noise. E68 CatBoost + LightGBM + XGBoost + MLP + tree + ridge on 11 features: 6,037 wines wrong for all six (209 if independent), best blend 0.4217 vs 0.4215. E69 the MLP differs from the trees only in the 12-12.65 % band (fewer 8s), which QWK penalises; blending it loses. E70 a gate tree choosing between the alcohol tree and a total-SO2 tree: which wines the SO2 tree alone gets right is chance level; the unweighted gate keeps the alcohol tree on 98 % of wines (-0.005), the squared-error-weighted one loses 0.07. E71 polynomial regression on all 11 features: degree 1 0.4045 (= Ridge), degree 2 0.398, degree 3 overfits; same mistakes as the trees and no class 8, so blended with `lgbm_reg` it loses 0.0017. |
 | Best public LB | 0.4459: `alcohol_tree.csv` (S5, alcohol-only tree), level with `ens_nnls.csv` (0.4446) within noise |
 | Planned final picks | `alcohol_tree.csv` (S5: glass box, five rules, best public LB) + `ens_single_lgbm_reg.csv` (S3: best nested CV, exact TreeSHAP). `ens_nnls.csv` (S2) is the alternative hedge. S7 confirmed S5's 12-12.65 % -> 8 rule: removing it cost 0.0118 on the public LB. |
 | Noise level | about +/-0.009 QWK between CV folds, and probably +/-0.01-0.015 on the public LB. Gaps under 0.005 are noise. |
@@ -1073,6 +1073,219 @@ section and archived.
   matches E15 (sugar / acid ratio = its shuffle), E21 (alcohol interactions) and E51 (pairs inside the alcohol
   zones): the ten non-alcohol features carry almost no signal, so rearranging them cannot add any. No change to the picks.
 
+### E67: majority (mode) vote over the base models (the PS S3E5 3rd place recipe) (2026-12-16)
+- **Question:** the Playground S3E5 3rd place solution took the final classes of 6 public notebooks and kept, per row, the
+  most frequent class (one notebook counted twice; tiny class weights 1.01-1.06 only broke ties, towards the middle
+  classes). Does a mode vote over our base models beat the best single model?
+- **Setup:** `src/mode_vote.py`, all 31 models in `oof/` with an `oof_score`. Outer 5-fold of `ensemble.py` (seed 2026):
+  in each outer fold every model gets its own cut points on the 4/5 fitting rows and predicts classes on the held-out
+  1/5; the vote combines those classes, so no held-out label is used. Voter sets: all 31, top-k (k = 3, 5, 7, 9, 15)
+  ranked by QWK on the fitting rows, and a hand-picked "diverse" 9 (one or two per family). Rules: mode with ties to
+  the more common class (the S3E5 rule), mode with ties to the median vote, and the median class.
+- **Results** (`results/mode_vote_cv.csv`, `results/mode_vote_agreement.csv`):
+
+  | voter | nested-CV QWK | rows that differ from `lgbm_reg` |
+  |---|---|---|
+  | top-5 | **0.4225** +/- 0.008 | 1.7 % |
+  | top-7 | 0.4224 +/- 0.009 | 1.8 % |
+  | `single:lgbm_reg` | 0.4215 +/- 0.009 | - |
+  | top-3 | 0.4214 | 2.0 % |
+  | top-9 | 0.4210 | 1.9 % |
+  | diverse 9 | 0.4196 | 2.4 % |
+  | top-15 | 0.4192 | 2.7 % |
+  | all 31 | <= 0.4170 | - |
+
+  - The three vote rules agree within 0.0002 (S3E5 also found that `scipy.stats.mode` gave the same result as their
+    weighted mode).
+  - More voters is worse: the weak models (CLM, ONTRAM, MCC) start to outvote the good ones.
+  - Held-out classes of CatBoost, RF, EBM, CLM-steps and the ordinal forests agree with `lgbm_reg` on 95-97 % of wines;
+    only the MLP is lower (84 %), and it is weaker.
+- **Takeaway:** the best vote is +0.0010 over `lgbm_reg`, about half the seed-to-seed SD of 0.0018 (E13), and it changes
+  only 1.7 % of the classes. The S3E5 vote worked because its six inputs were very different models; ours agree on
+  almost every wine. Not submitted; no change to the picks.
+
+### E68: six model families on all 11 features, together (2026-12-16)
+- **Question:** do CatBoost, LightGBM, an MLP, a decision tree, ridge regression and XGBoost, all on the 11 features,
+  make different mistakes, and does an ensemble of the six beat `lgbm_reg`?
+- **Setup:** `src/six_families.py`. Existing OOF: `cat_reg`, `lgbm_reg`, `mlp_face` (11 -> 30 -> 20 -> 5 -> 1, no step
+  inputs). New OOF on the same base folds (`base_models.run_cv`): `xgb_reg` (E65's `--final` Optuna parameters, tuned
+  on all train rows, so slightly optimistic), `ridge` (StandardScaler + RidgeCV, alphas 1e-3..1e3) and `dtree_all`
+  (DecisionTreeRegressor, depth 6, min leaf 100, set a priori). Error analysis on held-out classes (cut points from the
+  other 4/5, outer seed 2026). Blends: `ensemble.py --models cat_reg lgbm_reg mlp_face dtree_all ridge xgb_reg --tag
+  six_families` (avg, NNLS, hill; no probabilistic members, so no tutz / stack_lr) and the E67 majority vote.
+- **Results** (`results/six_families_{summary,pairs}.csv`, `results/ensemble_cv_six_families.csv`):
+
+  | | nested-CV QWK |
+  |---|---|
+  | NNLS of the six | **0.4217** +/- 0.009 |
+  | `lgbm_reg` | 0.4215 +/- 0.009 |
+  | `xgb_reg` | 0.4207 |
+  | `cat_reg` | 0.4200 |
+  | hill | 0.4198 |
+  | avg | 0.4191 |
+  | majority vote | 0.4189 |
+  | `dtree_all` | 0.4126 |
+  | `ridge` | 0.4015 |
+  | `mlp_face` | 0.3850 |
+
+  - NNLS weights (all rows, z-scored scores): LightGBM 0.13, CatBoost 0.10, XGBoost 0.06, tree 0.06, MLP 0.01, ridge 0.
+  - **Boosted models:** LightGBM / CatBoost / XGBoost agree on 95-97 % of wines; when one is wrong the other is wrong
+    96-97 % of the time and picks the same wrong class 97-98 % of the time; score residuals correlate at 0.99.
+  - **MLP, tree, ridge vs the boosted models:** agreement 84-92 %, P(wrong | LightGBM wrong) 0.88-0.93, same wrong class
+    92-95 %, residual correlation 0.94-0.97.
+  - **All six:** 6,037 wines wrong for every model (independent errors would give about 209) and 6,034 right for every
+    model (independent: about 262). An oracle that always picks a right model would reach 59.8 % accuracy against 51.6 %
+    for the best single model, but nothing in the features says which model to trust.
+  - Of the 7,007 wines all three boosted models get wrong, the MLP gets 9.3 % right, the tree 4.7 %, ridge 4.1 %. They
+    lose more than that on the wines the boosted models get right.
+- **Takeaway:** six families, one set of mistakes. NNLS gives the three weak members almost no weight and lands level
+  with `lgbm_reg` (+0.0002). Same conclusion as E06, E08 and E60. Not submitted; no change to the picks.
+
+### E69: does the MLP make the same mistakes as the tree and boosted models? (2026-12-16)
+- **Question:** E68's MLP was the most different member. Is that a different error pattern or just a weaker model?
+- **Setup:** `src/mlp_vs_trees.py` (prints only). Held-out classes as in E68 for `mlp_face`, `mlp_face_wide` (2 x 64 +
+  alcohol step inputs, E27), `lgbm_reg`, `cat_reg`, `xgb_reg`, `rf_clf` and `dtree_all`. Blend: `ensemble.py --models
+  lgbm_reg mlp_face_wide --tag lgbm_mlpwide`.
+- **Results:**
+
+  | vs the tree / boosted models | agreement | P(MLP wrong \| tree wrong) | same wrong class |
+  |---|---|---|---|
+  | `mlp_face` (QWK 0.385) | 82-85 % | 0.87-0.89 | 91-93 % |
+  | `mlp_face_wide` (QWK 0.414) | 91-96 % | 0.93-0.97 | 96-98 % |
+  | for scale: LightGBM vs CatBoost | 97 % | 0.97 | 98 % |
+
+  - `mlp_face` disagrees more because it is worse: where it and `lgbm_reg` disagree it is right on 882 wines and
+    LightGBM on 991.
+  - `mlp_face_wide` and `lgbm_reg` disagree on 708 wines, and 187 of them (47 % of that band) are in 12-12.65 % alcohol,
+    against 3-5 % of wines below 11.5 %. LightGBM sends the band to 8, the MLP keeps it at 7: the biggest cell is 174
+    wines with truth 7, MLP 7, LightGBM 8. LightGBM predicts 361 eights (204 true), the MLP 68.
+  - So on the disagreements the MLP is right more often (336 vs 176 wines), yet it scores lower on QWK (0.414 vs 0.4215):
+    QWK rewards the extra 8s despite the misses (the same trade-off as S5's 12-12.65 % -> 8 rule, S7).
+  - Blend `lgbm_reg` + `mlp_face_wide` (`results/ensemble_cv_lgbm_mlpwide.csv`): NNLS 0.4208, hill 0.4203, avg 0.4199,
+    all below `lgbm_reg` alone.
+- **Takeaway:** the MLP learns the same alcohol curve and makes the same mistakes as the trees. Its one systematic
+  difference, fewer 8s in the 12-12.65 % band, is the choice that QWK penalises, so it cannot help an ensemble. No
+  change to the picks.
+
+### E70: a gate tree that chooses between the alcohol tree and the total-SO2 tree (2026-12-16)
+- **Question:** the alcohol tree and a total-SO2 tree are right on different wines (only the alcohol tree right
+  33.5 %, only the SO2 tree right 20.1 %, both right 16.7 %; oracle QWK 0.66). Can a tree that sees alcohol, total SO2
+  and both trees' predicted labels learn which one to believe?
+- **Setup:** `src/gate_tree.py`. Base trees: depth 3, min leaf 100, one feature each; OOF scores from the base folds,
+  cut points fitted on each outer training set, so the gate sees predicted labels (not scores). Gate =
+  DecisionTreeClassifier, target "SO2 tree's label is closer to the truth than the alcohol tree's" (ties -> alcohol
+  tree); the output is the chosen tree's label. Inputs: full (alcohol, total SO2, both labels), labels only, raw only;
+  weighted (by |squared-error difference|) or unweighted. Depth 1-4 and min leaf 50-400 chosen by 4-fold inner CV.
+  Scored on 3 x 5 outer folds over the OOF rows.
+- **Results** (`results/gate_tree_summary.csv`, `_folds.csv`, `_leaves.csv`; QWK, 15 folds):
+
+  | model | QWK | vs alcohol tree | folds better / worse | SO2 tree used on |
+  |---|---:|---:|---:|---:|
+  | alcohol tree | 0.4215 | 0 | | |
+  | SO2 tree | 0.1079 | -0.314 | 0 / 15 | |
+  | oracle (pick the better label per wine, not a model) | 0.6622 | +0.241 | 15 / 0 | |
+  | gate, full inputs, unweighted | 0.4169 | -0.0046 | 0 / 2 (13 equal) | 1.8 % |
+  | gate, labels only / raw only, unweighted | 0.4165 / 0.4163 | -0.005 | 0 / 2 | 1.7-1.9 % |
+  | gate, full inputs, weighted | 0.3493 | -0.0722 | 0 / 15 | 15.7 % |
+  | gate, labels only / raw only, weighted | 0.3482 / 0.3475 | -0.073 / -0.074 | 0 / 15 | 15.6-16.0 % |
+
+  - The unweighted gate almost never routes (depth about 1.3, SO2 tree on 2 % of wines): no input predicts when the
+    SO2 tree is closer. In 13 of 15 folds it equals the alcohol tree.
+  - The weighted gate has a real signal in squared error: one leaf (total SO2 <= 62.5, alcohol-tree label >= 7,
+    SO2-tree label >= 6, 2,369 wines) cuts MSE from 1.66 to 0.81 in sample. But that is shrinking 7s and 8s towards 6,
+    which QWK penalises: held-out QWK falls 0.07 on 15/15 folds.
+  - **Chance check** (ad hoc script, not saved): the "only the SO2 tree is right" share is 20.09 % for the real tree
+    and 20.41 % +/- 0.22 with its labels shuffled (same class mix). The tree predicts 6 for 63 % of wines, so it is
+    right whenever the truth is 6 and the alcohol tree says 5 or 7 (86 % of those wines are 6s). Its accuracy (36.8 %)
+    is below always-6 (40.4 %), but its QWK is 0.106-0.110 against 0.0005 shuffled: accuracy hides the ordinal signal.
+  - **The SO2 tree is not empty:** corr(score, quality) = 0.108, and lower total SO2 goes with higher quality (E40).
+    But inside each alcohol band the correlation is only 0.02-0.06 (-0.035 above 12 %), so most of it is shared with
+    alcohol (the two features correlate at -0.18).
+- **Takeaway:** the SO2 tree learned a weak, real, ordinal signal (QWK 0.11, one-feature trees: alcohol 0.42, fixed
+  acidity 0.08, sulphates 0.06, pH about 0). Which wines it alone gets right is chance level, so a gate has nothing to
+  select on, and the oracle's 0.66 is only the best-of-two ceiling of two weakly related predictors. Routing by squared
+  error is worse than not routing (it shrinks 7s and 8s towards 6). No change to the picks.
+
+### E71: polynomial regression, and the mean of every feature per quality label (2026-12-16)
+- **Question:** E35 fitted polynomials to alcohol alone. Does a polynomial of all 11 features (squares, cubes and
+  pairwise products, which a linear model cannot build itself) catch curvature or interactions that the plain linear
+  model misses, and does it make different mistakes from the trees?
+- **Setup:** five short scripts, run in this order.
+  - `src/feature_by_label.py`: every feature z-scored on all of train, then its mean per quality label
+    (`figures/feature_by_label_zscore.png`; `figures/feature_by_label.png` is an earlier min-max-scaled version of the
+    same plot).
+  - `src/poly_total_so2.py`: quality ~ polynomial of z-scored total SO2 (the second-largest mover in that plot),
+    degrees 1-6, `KFold(5, seed 2026)` (`figures/poly_total_so2.png`).
+  - `src/poly_all_features.py`: StandardScaler -> PolynomialFeatures(d) -> OLS for d = 1, 2, 3 (11, 77 and 363 terms)
+    and Ridge for d = 3, the whole pipeline fitted inside each fold of `StratifiedKFold(5, seed 2026)`; cut points
+    fitted on each fold's training predictions. Ridge alpha 30,000 was picked from a sweep on the same folds, so that
+    row is slightly optimistic.
+  - `src/poly_oof.py`: degree-1 OOF scores on the base folds (`oof/poly1.npz`), then `ensemble.py --models lgbm_reg
+    poly1 --tag lgbm_poly1`.
+  - `src/poly_vs_trees.py` (prints only): held-out classes as in E68 / E69 for degree 1, ridge degree 3, `lgbm_reg`
+    and `dtree_all`.
+- **Results:**
+  - **Mean z-score per label.** The standard error of a class mean is 0.11 SD for class 3 (n = 87) and 0.07 SD for
+    class 8 (n = 204).
+
+    | feature | 3 | 4 | 5 | 6 | 7 | 8 |
+    |---|---:|---:|---:|---:|---:|---:|
+    | alcohol | +0.16 | -0.01 | -0.42 | +0.08 | +1.05 | +0.68 |
+    | total SO2 | -0.07 | -0.05 | +0.13 | -0.06 | -0.22 | -0.23 |
+    | largest of the other nine | +0.20 (citric acid) | +0.12 (residual sugar) | -0.06 (sulphates) | +0.07 (pH) | -0.12 (pH) | +0.14 (sulphates) |
+
+    - Alcohol is the only feature that moves more than 0.25 SD between labels, and it is not monotone at the ends:
+      class 3 sits above classes 4-6, and class 8 sits 0.37 SD below class 7 (about 5 standard errors). On alcohol the
+      rare classes look like middle classes, which is why every model gets 0-1 % of the 3s and 4s right and why 8 is
+      hard (E17, E53).
+    - Total SO2 is the second mover (+0.13 for class 5, -0.22 for classes 7 and 8), as in E40 and E70.
+    - Every other feature stays within about +/-0.2 SD, and the largest values are in classes 3 and 8, whose means are
+      the noisiest.
+  - **Total SO2 alone:** CV R^2 0.0104 at degree 1, 0.0073-0.0112 at degrees 2-5 and -4.07 at degree 6. The line is
+    -0.084 quality per SD (SD 23.9 mg/L). Degrees 1 and 2 overlap in the figure; the degree-3 upturn lies beyond
+    z = 5, where there are 3 wines (one at z = 10.1), and degree 6 extrapolates wildly on them. Same as E40: a straight
+    line, about 1 % of the variance.
+  - **All 11 features** (`results/poly_all_features.csv`):
+
+    | model | terms | CV R^2 | RMSE | QWK |
+    |---|---:|---:|---:|---:|
+    | OLS, degree 1 | 11 | 0.163 | 0.741 | **0.4045** |
+    | OLS, degree 2 | 77 | 0.163 | 0.740 | 0.3981 |
+    | OLS, degree 3 | 363 | -0.008 | 0.812 | 0.3703 |
+    | Ridge (alpha 30,000), degree 3 | 363 | 0.119 | 0.760 | 0.3832 |
+
+    - Squares and pairwise products add 0.0005 R^2 and cost 0.006 QWK. Degree 3 overfits (R^2 below zero), and a ridge
+      strong enough to tame it still loses 0.02 QWK against the straight line.
+    - Degree 1 matches the Ridge baselines: 0.4050 in E44, 0.4015 under the ensemble protocol in E68.
+  - **Blend with `lgbm_reg`** (`results/ensemble_cv_lgbm_poly1.csv`, nested CV): `lgbm_reg` 0.4215 +/- 0.009, hill
+    0.4198, NNLS 0.4193, avg 0.4159, degree 1 alone 0.4010 +/- 0.010. Every blend is below LightGBM alone.
+  - **Mistakes against the trees** (`poly_vs_trees.py`; QWK and accuracy on held-out classes):
+
+    | model | QWK | accuracy | agrees with `lgbm_reg` | P(wrong \| `lgbm_reg` wrong) | same wrong class |
+    |---|---:|---:|---:|---:|---:|
+    | `lgbm_reg` | 0.4217 | 50.8 % | | | |
+    | `dtree_all` | 0.4126 | 51.6 % | | | |
+    | degree 1 | 0.4024 | 51.3 % | 91.5 % | 0.93 | 95.3 % |
+    | degree 3, ridge | 0.3848 | 49.6 % | 85.7 % | 0.90 | 92.2 % |
+
+    Against `dtree_all` degree 1 agrees on 88.3 %, is wrong 91 % of the times the tree is wrong, and picks the same
+    wrong class 94.5 % of the time.
+    - Degree 1 is more accurate than LightGBM (51.3 % vs 50.8 %) and still 0.019 lower on QWK. The difference is the
+      class mix: it predicts 3,112 sevens (1,884 true) and no 8; LightGBM predicts 2,849 sevens and 361 eights.
+      Accuracy on true 7s is 61.8 % vs 52.9 %, on true 8s 0 vs 5.4 %.
+    - The gap is at the top of the alcohol range. Below 11.5 % the two are within 3 points of accuracy in every
+      alcohol band; above it degree 1 is ahead: 38.1 % vs 32.2 % at 11.5-12 %, 54.9 % vs 25.8 % at 12-12.65 % and
+      43.4 % vs 31.2 % above 12.65 %. Mean quality peaks in the 12-12.65 % band (6.51, n = 399, against 6.27 above
+      12.65 %, n = 189). The trees model the band as a step and send much of it to 8 (S5 all of it); a model linear
+      in alcohol ranks the wines above 12.65 % higher still, so it cannot single the band out, and the cut-point
+      fitter gives no wine class 8.
+    - Same pattern as the MLP (E69) and the isotonic probe (S7): more right answers in the top band, lower QWK.
+- **Takeaway:** a polynomial of the features is a linear model with more ways to overfit: degree 2 adds nothing,
+  degree 3 overfits, and degree 1 is the Ridge baseline. It makes the same mistakes as the trees, and its one systematic
+  difference (no class 8, more 7s at the top of the alcohol range) is the trade-off that QWK penalises, so it cannot
+  help a blend. The per-label means show why the feature set is exhausted: only alcohol moves, and it does not separate
+  the rare classes from the middle ones. No change to the picks.
+
 ### Archived experiments
 
 These 42 entries are kept verbatim in [WRITEUP_ARCHIVE.md](WRITEUP_ARCHIVE.md). They are superseded or
@@ -1264,6 +1477,20 @@ side branches that did not change the picks; the E-numbers cited in this file an
     products of the features that correlate with quality gain at most +0.0004 over their shuffled controls on fresh
     folds, for LightGBM and for a linear model. Pruning one member of each correlated pair costs as much as dropping
     random features.
+45. **A majority vote over the base models matches the best single model** (E67). The best vote (top-5 by fitting-row
+    QWK) is +0.0010 over `lgbm_reg`, within seed noise, and changes 1.7 % of classes; adding more voters makes it worse.
+46. **Six model families make one set of mistakes** (E68). CatBoost, LightGBM, XGBoost, an MLP, a decision tree and
+    ridge, all on 11 features: 6,037 wines are wrong for all six against about 209 for independent errors. The best
+    blend (NNLS, 0.4217) is level with `lgbm_reg`.
+47. **The MLP differs from the trees only in the 12-12.65 % band** (E69). The wide MLP agrees with LightGBM on 95 % of
+    wines; most disagreements are LightGBM's class 8 against the MLP's 7 in that band. The MLP is more accurate there
+    but lower on QWK, and blending it with LightGBM loses 0.0007-0.0016.
+48. **A gate between the alcohol tree and a total-SO2 tree has nothing to select on** (E70). Which wines the SO2 tree
+    alone gets right is chance level (20.1 % vs 20.4 % with its labels shuffled); the unweighted gate keeps the alcohol
+    tree on 98 % of wines, and a gate weighted by squared error loses 0.07 QWK. The oracle's 0.66 is not reachable.
+49. **Polynomial features add nothing, and only alcohol moves between labels** (E71). Degree 1 on all 11 features is
+    the Ridge baseline (0.4045); degree 2 adds no R^2 and costs 0.006 QWK, degree 3 overfits. Like the MLP, it predicts
+    no class 8. Per label, only alcohol moves more than 0.25 SD, and on it classes 3 and 8 look like middle classes.
 
 ## 6. Next experiments / TODO
 
