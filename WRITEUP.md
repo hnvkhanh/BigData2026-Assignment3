@@ -987,6 +987,92 @@ section and archived.
 - **Takeaway:** E06 was already at the flat top of the search: the best of 81 gains +0.0011, and the honest nested gain is +0.0003 +/- 0.0028, which is zero within noise. Tuning cannot be the route to a better
   score. LightGBM's ceiling is the same 0.42 as the alcohol tree's (E34, E63). Submitted the best setting as S11 (`lgbm_searched.csv`): public LB 0.4440, +0.0031 vs S3 and -0.0019 vs S5, both inside LB noise. No change to the picks.
 
+### E65: XGBoost regression + optimised cut points + Optuna (the PS S3E5 1st place recipe) (2026-12-16)
+
+- **Question:** the Playground S3E5 (wine quality, QWK) winner used a single "RAPIDS XGBoost" model: XGBoost regression, class cut points
+  optimised for QWK, hyperparameters tuned with Optuna. Does that recipe beat `lgbm_reg` here?
+- **Setup:** `src/xgb_optuna.py`. `XGBRegressor` (squared error, hist), Optuna TPE over n_estimators 100-2000, lr 1e-3-0.1, depth 2-8,
+  min_child_weight 1-300, subsample 0.4-1, colsample 0.3-1, lambda 1e-3-100, alpha 1e-3-10, gamma 1e-3-5 (log scales where wide).
+  Same nested protocol as E64: 10 outer folds (5-fold, seeds 2026/2027); in each outer training set a 60-trial study maximises
+  inner 4-fold OOF QWK (`fit_thresholds_cd` cut points); the best trial is refitted and scored on the held-out fold. E06 LightGBM is scored on
+  the same folds. GPU (`--gpu`, `device="cuda"`) works, but on 15k rows a CUDA fit takes 1.1 s vs 0.23 s on CPU, so the runs used the CPU
+  (about 3 minutes for the nested search). RAPIDS cuDF does not run natively on Windows and would not help at this size anyway.
+- **Results** (`results/xgb_optuna_folds.csv`, `results/xgb_optuna_trials.csv`):
+
+  | | QWK (10 folds) |
+  |---|---:|
+  | XGBoost + Optuna, nested | 0.4204 +/- 0.008 |
+  | E06 LightGBM, same folds | 0.4216 +/- 0.008 |
+  | difference | -0.0012 +/- 0.0029 (4 better, 6 worse) |
+  | Optuna's own inner score (optimistic) | 0.4244 |
+
+  - Optuna overfits its own CV by 0.004 (inner 0.4244 vs outer 0.4204): with 60 trials on noisy labels it picks settings that
+    win the inner folds by chance. The 10 picks vary widely (depth 3-8, 152-1296 trees, lr 0.0015-0.045), the same flat optimum as E64.
+  - `--final` (150 trials on the standard 5 folds, 3 seeds): lr 0.003, 132 trees, depth 8, min_child_weight 48, alpha 3, gamma 1.3; OOF QWK
+    0.4251 (optimistic). With lr x trees = 0.4 the score is shrunk towards the mean (cut points 5.53-5.86), but only the order matters for
+    cut-point rounding. Writes `submissions/xgb_optuna.csv`: 97.2 % of test classes equal S3's, 96.9 % S5's, 98.3 % S11's; no class 3.
+- **Takeaway:** the 1st place recipe gives the same 0.42 ceiling as every other model here (E06, E34, E64); the swap from LightGBM to XGBoost
+  and the Optuna search add nothing in nested CV (-0.0012 +/- 0.003). `xgb_optuna.csv` is generated but not submitted. No change to the picks.
+
+### E66: simple feature engineering guided by correlation (2026-12-16)
+- **Question:** E15 tested one hand-picked ratio (sugar / fixed acidity). Do features built systematically from the
+  correlation structure (ratios, sums and differences of correlated pairs, products of the features that track
+  quality, or pruning one member of each correlated pair) add QWK?
+- **Correlations** (all of train, `results/corr_features_corr.csv`). This is synthetic data: density and alcohol are
+  uncorrelated here (unlike the UCI wines). The strong pairs are free / total SO2 (Pearson +0.71), volatile acidity /
+  citric acid (-0.66), fixed acidity / citric acid (+0.61), citric acid / pH (-0.45) and fixed acidity / pH (-0.41).
+  With quality (Spearman) only alcohol matters (0.39); next are total SO2 (-0.09), sulphates (0.06) and residual sugar
+  (0.04). Every other feature is within +/-0.04.
+- **Setup:** `src/corr_features.py` (about 40 s on 28 cores). Feature sets added to the 11 inputs:
+  - `pairs` (15 columns): for each pair with |r| > 0.4, z_a + z_b, z_a - z_b and a ratio.
+  - `chem` (4): bound SO2 (total - free), free / total SO2, total acidity (fixed + volatile + citric), fixed / volatile
+    acidity. Also each one alone.
+  - `target` (9): pairwise products of the four features most correlated with quality, and alcohol / each of the other three.
+  - `prune`: drop the member less correlated with quality from each pair with |r| > 0.6 (free SO2, volatile acidity,
+    fixed acidity). Control: drop three random non-alcohol features.
+
+  Each added set has a shuffled control (every new column permuted), as in E15: an extra column changes LightGBM's
+  column sampling, so a set has to beat its shuffled copy. Two models: `lgbm_reg`, and a linear model that cannot build
+  ratios or products itself (Ridge on standardised features + E11's three alcohol steps). E15 Q3 protocol: OOF scores
+  on the standard 5 folds, cut points nested in StratifiedKFold(5, seed 2026), 6 seeds. Then `--confirm` re-ran the
+  candidates on fresh splits (seeds 2029-2033, each with its own OOF folds, outer folds and model seed; 25 outer folds).
+- **Results** (`results/corr_features_{runs,summary}.csv`, `results/corr_features_confirm_{runs,summary}.csv`;
+  "vs shuffled" = QWK minus the shuffled control, for `prune` minus the random drop):
+
+  | model | variant | QWK | vs base | vs shuffled | confirm: vs base | confirm: vs shuffled |
+  |---|---|---:|---:|---:|---:|---:|
+  | `lgbm_reg` | base | 0.4197 | | | (0.4194) | |
+  | | + pairs (15) | 0.4203 | +0.0006 | +0.0031 | | |
+  | | **+ chem (4)** | 0.4212 | +0.0015 +/- 0.0016 (19 / 11 folds) | +0.0014 | +0.0010 +/- 0.0025 | **+0.0004** |
+  | | + bound SO2 | 0.4204 | +0.0006 | +0.0010 | +0.0011 | +0.0004 |
+  | | + free / total SO2 | 0.4205 | +0.0008 | -0.0006 | +0.0002 | +0.0002 |
+  | | + total acidity | 0.4202 | +0.0005 | -0.0003 | | |
+  | | + fixed / volatile acidity | 0.4202 | +0.0004 | +0.0001 | | |
+  | | + target (9) | 0.4190 | -0.0008 | +0.0005 | | |
+  | | prune (3 dropped) | 0.4181 | -0.0017 | +0.0002 | | |
+  | linear | base | 0.4169 | | | (0.4162) | |
+  | | + pairs | 0.4179 | +0.0010 | +0.0019 | | |
+  | | + chem | 0.4181 | +0.0013 | +0.0018 | +0.0002 | -0.0005 |
+  | | **+ free / total SO2** | 0.4181 | +0.0012 (4 / 5 folds) | +0.0020 | -0.0001 | **-0.0001** |
+  | | + target | 0.4163 | -0.0005 | -0.0000 | | |
+  | | prune | 0.4157 | -0.0011 | -0.0003 | | |
+
+  - **No set survives fresh folds.** In the main grid the best candidates were `chem` for LightGBM (+0.0014 beyond its
+    shuffle) and free / total SO2 for the linear model (+0.0020; the linear model is deterministic, so its 6 seeds are
+    one split and "24 / 6 folds" is really 4 / 5). On 25 fresh folds they fall to +0.0004 and -0.0001. They were the
+    winners of about 20 variants on one split.
+  - Within `chem`, no single feature carries the set's gain: each one alone is within +/-0.001 of its shuffle.
+  - The 15-column `pairs` set looks good against its shuffle (+0.0031) only because 15 noise columns hurt LightGBM
+    (-0.0025). Against the base it is +0.0006.
+  - Pruning correlated features costs 0.0017, the same as dropping three random ones (0.0019). The correlated members
+    are not redundant noise to remove, and they are not useful either: they cost about what any three features do.
+  - Products and ratios of the features that correlate with quality (`target`) add nothing. Apart from alcohol, those
+    correlations are 0.04-0.09, and alcohol's effect is a step function of alcohol alone (E34, E36), which no product
+    with another feature improves.
+- **Takeaway:** correlation-guided feature engineering does not move QWK, for the tree model or the linear one. That
+  matches E15 (sugar / acid ratio = its shuffle), E21 (alcohol interactions) and E51 (pairs inside the alcohol
+  zones): the ten non-alcohol features carry almost no signal, so rearranging them cannot add any. No change to the picks.
+
 ### Archived experiments
 
 These 42 entries are kept verbatim in [WRITEUP_ARCHIVE.md](WRITEUP_ARCHIVE.md). They are superseded or
@@ -1173,6 +1259,11 @@ side branches that did not change the picks; the E-numbers cited in this file an
     alcohol IsolationForest per class as the gate, flagged wines are wrong 77-82 % of the time and swapping them to
     the alcohol tree beats random swaps by up to +0.095. But the hybrid is below the alcohol tree on 15 / 15 folds at
     every flag rate: the best gate is to swap every wine.
+44. **Correlation-guided feature engineering adds nothing** (E66). Ratios, sums and differences of the correlated
+    pairs (free / total SO2, the acids, pH), wine chemistry features (bound SO2, free / total SO2, total acidity) and
+    products of the features that correlate with quality gain at most +0.0004 over their shuffled controls on fresh
+    folds, for LightGBM and for a linear model. Pruning one member of each correlated pair costs as much as dropping
+    random features.
 
 ## 6. Next experiments / TODO
 

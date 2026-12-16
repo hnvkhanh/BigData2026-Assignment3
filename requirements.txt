@@ -14,3 +14,4 @@ dash==4.5.2           # EDA dashboard (dashboard/app.py)
 plotly==7.2.0
 ipykernel==7.4.0
 xgboost>=3.0
+optuna>=4.0         # E65 hyperparameter search (src/xgb_optuna.py)
