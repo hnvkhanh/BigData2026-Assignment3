@@ -845,7 +845,7 @@ section and archived.
   at depth 6) but never pass depth 3.
 - **Takeaway:** bagging repairs the noise of a bootstrap tree and nothing more. The bagged depth-3 forest (0.4215) equals
   the single S5 tree fitted on all rows (0.4215), and no setting is above it. Bagging smooths the 8 steps into about 40
-  fine ones, so it is a less readable model with the same score. S5 stays as the glass box. No change to the picks.
+  fine ones, so it is a less readable model with the same score. S5 stays as the glass box. No change to the picks. `submissions/alcohol_tree_bagged.csv` (`--submit`: 100 trees, fitted on all of train) predicts exactly the same class as S5 for all test wines (classes 5/6/7/8: 5,368 / 2,376 / 1,877 / 379), so it is not worth a submission.
 
 ### Archived experiments
 

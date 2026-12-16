@@ -9,7 +9,8 @@ same bagged model inside each outer training part (fit_thresholds_cd). Mean over
 Grid: tree (depth, min leaf) in {(3,100) = S5, (4,50), (6,50), (6,100)} x N in {1, 3, 10, 30, 100}.
 N = 1 with no bootstrap is the S5 recipe.
 
-Usage:  .venv/Scripts/python src/alcohol_bagging.py
+Usage:  .venv/Scripts/python src/alcohol_bagging.py [--submit]
+--submit writes submissions/alcohol_tree_bagged.csv (100 trees, depth 3, min leaf 100) instead of running the grid.
 Writes results/alcohol_bagging.csv and results/alcohol_bagging_folds.csv.
 """
 import sys
@@ -84,5 +85,29 @@ def main():
     pd.DataFrame(fold_rows).to_csv(RESULTS / "alcohol_bagging_folds.csv", index=False)
 
 
+
+
+def make_submission(name="alcohol_tree_bagged", n=100, seed=0):
+    """Bag n depth-3 / min-leaf-100 alcohol trees on all of train, cut points from 5-fold OOF scores of the same model."""
+    from common import ID, SUBMISSIONS, write_submission
+    path = SUBMISSIONS / f"{name}.csv"
+    if path.exists():
+        sys.exit(f"{path} exists; refusing to overwrite")
+    train, test = load_data()
+    x, y = train[["alcohol"]].to_numpy(), train[TARGET].to_numpy()
+    labels = np.arange(3, 9)
+    make = lambda: BagAlcohol(n, 3, 100, seed)
+    s = np.zeros(len(y))
+    for tr, va in StratifiedKFold(5, shuffle=True, random_state=42).split(x, y):
+        s[va] = make().fit(x[tr], y[tr]).predict(x[va])
+    thr = fit_thresholds_cd(y, s, labels)
+    print("OOF QWK (optimistic):", round(qwk(y, apply_thresholds(s, thr, labels)), 4), "cuts:", np.round(thr, 3))
+    pred = apply_thresholds(make().fit(x, y).predict(test[["alcohol"]].to_numpy()), thr, labels)
+    write_submission(test[ID], pred, name)
+    ref = pd.read_csv(SUBMISSIONS / "alcohol_tree.csv")[TARGET].to_numpy()
+    print("class counts:", dict(zip(*np.unique(pred, return_counts=True))))
+    print("agrees with S5 on", (pred == ref).mean().round(4), "of test wines;", (pred != ref).sum(), "differ")
+
+
 if __name__ == "__main__":
-    main()
+    make_submission() if "--submit" in sys.argv else main()
