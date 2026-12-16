@@ -1,0 +1,2 @@
+search,qwk_mean,qwk_sd,minus_s5,minus_s5_sd,folds_better,folds_worse,configs_chosen
+nested selection,0.41958,0.01176,-0.00154,0.00239,3,8,"depth=3, leaf=50, crit=mse (3); depth=4, leaf=50, crit=mse (2); depth=3, leaf=100, crit=mse (2); depth=3, leaf=25, crit=mse (2); depth=5, leaf=25, crit=mse (1); depth=6, leaf=25, crit=mse (1); max_leaves=10, leaf=100, crit=mse (1); depth=4, leaf=100, crit=mse (1); max_leaves=8, leaf=50, crit=mse (1); depth=4, leaf=25, crit=mse (1)"

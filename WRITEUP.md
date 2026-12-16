@@ -10,7 +10,7 @@ of it. Add new experiments at the bottom of section 4 and new rows to the submis
 |---|---|
 | Best nested-CV QWK | 0.4215: LightGBM regression (`single:lgbm_reg`), tied with `single:lgbm_sp`. CatBoost scores 0.4200 (E08). |
 | Best interpretable-by-design model | 0.4183: an 8-leaf depth-3 tree on alcohol only (E34), five rules. It ties `lgbm_reg` on the same folds (0.4178 in that protocol). The CLM + alcohol steps (`clm_steps`, E11-E12, 14 coefficients) scores 0.4168. In the 15-fold E38 protocol: isotonic on alcohol (cap 12.65) 0.4189, the tree 0.4172, `lgbm_reg` 0.4193 (E44). **With the fixed cut-point fitter (E52, `fit_thresholds_cd`): tree 0.4207, isotonic 0.4211, `lgbm_reg` 0.4206, a three-way tie; the CV tree now gives the 12-12.65 % band class 8 as S5 does (14 of 15 folds), and the same fitter on all of train reproduces S5 exactly.** |
-| Tried since E38, no change to the picks | E39 class rebalancing on the alcohol-only models (weights, SMOTE: -0.002 to -0.05). E40 total SO2 / pH on top of alcohol (a line in SO2 adds nothing once alcohol is known). E41 CORAL, calibration and QWK-cost losses (within +/-0.001, or worse for median-like losses). E42 Confidence-Aware Learning (within +/-0.001). E43 LinearSVR on alcohol (= the OLS line, 0.4165). E44 HistGradientBoosting (alcohol 0.4165; all features 0.4197, = `lgbm_reg`) and LinearSVR on all features (0.4067-0.4126, above Ridge 0.4050 but below the trees). E45 IsolationForest gate with fallbacks (AUC 0.53 for errors; every fixed fallback loses). E46 VotingRegressor / VotingClassifier (best vote, isotonic + `lgbm_reg`, 0.4209 vs 0.4193, +0.0016 +/- 0.004 and picked from 15 votes, so noise; argmax and hard voting lose 0.05). E47 StackingRegressor of isotonic + `lgbm_reg` (learns about 49 / 51 weights; 0.4190-0.4200, below the 50/50 vote's 0.4209 and level with `lgbm_reg`). E48 IsolationForest per class on the chemistry without alcohol (AUC 0.506 for errors, chance; every fallback loses). E49 the reverse, a chemistry-only model gated by alcohol IsolationForests (the gate finds errors, AUC 0.56, but the hybrid is below the alcohol tree on 15/15 folds at every rate). E50 a chemistry-only LightGBM inside each confused alcohol zone of the tree (AUC 0.53-0.55 for the confused pair; the one gain, +0.003 at 12-12.65 %, is mostly kept by shuffled scores). E51 feature by feature and in pairs inside those zones (best CV AUC 0.52-0.55, at the shuffled-label chance level; the one consistent effect, lower pH for 7s than 6s, is about 0.2 SD). In QWK, single features in z56 / z10 / z67 are within +/-0.0014 of the tree; pH in the 12-12.65 % zone gains +0.0052 (13/15 folds; +0.0046, 20/2 on 25 fresh folds), about 0.003-0.004 beyond its shuffle control: but that was against fold trees that mostly give that band class 7; against S5's all-8 band the pH split gains -0.0004 (13/12 folds). Submitted as S8 (`alcohol_tree_ph.csv`): public LB 0.4441, -0.0018 vs S5. Every zone's best feature at once: +0.0019 vs the CV tree. No change to the picks. E52 fixed the CV protocol's cut-point fitter (see the interpretable-model row). E53 broke S5's QWK loss down: 22 % is 6 -> 5 under 10 % alcohol, the 11-12 % zone costs most per wine, classes 3/4/8 are 5 % of wines and 25 % of the cost; no feature separates them (only pH, pooled, at about 0.3 SD). |
+| Tried since E38, no change to the picks | E39 class rebalancing on the alcohol-only models (weights, SMOTE: -0.002 to -0.05). E40 total SO2 / pH on top of alcohol (a line in SO2 adds nothing once alcohol is known). E41 CORAL, calibration and QWK-cost losses (within +/-0.001, or worse for median-like losses). E42 Confidence-Aware Learning (within +/-0.001). E43 LinearSVR on alcohol (= the OLS line, 0.4165). E44 HistGradientBoosting (alcohol 0.4165; all features 0.4197, = `lgbm_reg`) and LinearSVR on all features (0.4067-0.4126, above Ridge 0.4050 but below the trees). E45 IsolationForest gate with fallbacks (AUC 0.53 for errors; every fixed fallback loses). E46 VotingRegressor / VotingClassifier (best vote, isotonic + `lgbm_reg`, 0.4209 vs 0.4193, +0.0016 +/- 0.004 and picked from 15 votes, so noise; argmax and hard voting lose 0.05). E47 StackingRegressor of isotonic + `lgbm_reg` (learns about 49 / 51 weights; 0.4190-0.4200, below the 50/50 vote's 0.4209 and level with `lgbm_reg`). E48 IsolationForest per class on the chemistry without alcohol (AUC 0.506 for errors, chance; every fallback loses). E49 the reverse, a chemistry-only model gated by alcohol IsolationForests (the gate finds errors, AUC 0.56, but the hybrid is below the alcohol tree on 15/15 folds at every rate). E50 a chemistry-only LightGBM inside each confused alcohol zone of the tree (AUC 0.53-0.55 for the confused pair; the one gain, +0.003 at 12-12.65 %, is mostly kept by shuffled scores). E51 feature by feature and in pairs inside those zones (best CV AUC 0.52-0.55, at the shuffled-label chance level; the one consistent effect, lower pH for 7s than 6s, is about 0.2 SD). In QWK, single features in z56 / z10 / z67 are within +/-0.0014 of the tree; pH in the 12-12.65 % zone gains +0.0052 (13/15 folds; +0.0046, 20/2 on 25 fresh folds), about 0.003-0.004 beyond its shuffle control: but that was against fold trees that mostly give that band class 7; against S5's all-8 band the pH split gains -0.0004 (13/12 folds). Submitted as S8 (`alcohol_tree_ph.csv`): public LB 0.4441, -0.0018 vs S5. Every zone's best feature at once: +0.0019 vs the CV tree. No change to the picks. E52 fixed the CV protocol's cut-point fitter (see the interpretable-model row). E53 broke S5's QWK loss down: 22 % is 6 -> 5 under 10 % alcohol, the 11-12 % zone costs most per wine, classes 3/4/8 are 5 % of wines and 25 % of the cost; no feature separates them (only pH, pooled, at about 0.3 SD). E60 compared the models' mistakes: models with alcohol share 97-99 % of their errors, full LightGBM vs the alcohol tree differ on 2.5 % of wines, a per-zone hybrid gains nothing. E61 Weighted Kappa Loss on the MLP: raw argmax QWK 0.414, but 0.411-0.416 once cut points are fitted, below `lgbm_reg`. E62 LightGBM LambdaRank and XGBoost pairwise rankers: 0.4189-0.4205 vs `lgbm_reg` 0.4203, 97-98 % the same classes. E63 re-ran the alcohol tree's CV search with the fixed fitter on 81 settings: S5's depth-3 / min-leaf-100 setting is still the best, nested selection is -0.0015. E64 nested random search of LightGBM (81 settings): E06 is near the flat top, best +0.0011, nested +0.0003 +/- 0.0028. |
 | Best public LB | 0.4459: `alcohol_tree.csv` (S5, alcohol-only tree), level with `ens_nnls.csv` (0.4446) within noise |
 | Planned final picks | `alcohol_tree.csv` (S5: glass box, five rules, best public LB) + `ens_single_lgbm_reg.csv` (S3: best nested CV, exact TreeSHAP). `ens_nnls.csv` (S2) is the alternative hedge. S7 confirmed S5's 12-12.65 % -> 8 rule: removing it cost 0.0118 on the public LB. |
 | Noise level | about +/-0.009 QWK between CV folds, and probably +/-0.01-0.015 on the public LB. Gaps under 0.005 are noise. |
@@ -40,8 +40,11 @@ of it. Add new experiments at the bottom of section 4 and new rows to the submis
 | S6 | 2026-12-14 | `ens_single_ontram_hybrid_steps_alcohol.csv` | ONTRAM hybrid + alcohol steps: shape network for alcohol, linear terms for the rest (E12) | 0.4165 +/- 0.009 | 0.4375 | logged late (submitted with E12, before S5); within LB noise of S3 |
 | S7 | 2026-12-15 | `alcohol_isotonic.csv` | isotonic regression on alcohol, no cap (E36) | 0.4168 (E36 protocol) | 0.4341 | probe of S5's class-8 band: identical to S5 except the 379 test wines at 12.0-12.6 % alcohol, which get 7 instead of 8. -0.0118 against S5, so the band helps on the public LB too |
 | S8 | 2026-12-15 | `alcohol_tree_ph.csv` | S5 + pH rule: at 12-12.65 % alcohol, a pH-only LightGBM splits the band (E51) | +0.0046 vs the CV tree, but -0.0004 vs S5's all-8 band (E51 `--vs-s5`) | 0.4441 | identical to S5 except 128 of the 379 band wines (pH 3.33-3.61) moved 8 -> 7. -0.0018 against S5, as the corrected CV predicts: no gain over S5. Not a final pick |
+| S9 | 2026-12-16 | `alcohol_tree_bagged.csv` | 100 bootstrap depth-3 alcohol trees, averaged (E59) | 0.4215 (E59 protocol) | 0.4459 | identical predictions to S5 on every test wine, so the identical LB score is expected; confirms the file matches S5. Not a new pick |
+| S10 | 2026-12-16 | `ens_single_cat_reg.csv` | CatBoost regression (E08) | 0.4200 +/- 0.009 | 0.4367 | -0.0092 against S5 and -0.0042 against S3 (`lgbm_reg`); within LB noise of the other boosted models, but the lowest public score of the submitted regression models. Not a pick |
+| S11 | 2026-12-16 | `lgbm_searched.csv` | best LightGBM setting of the E64 nested random search (lr 0.005, 400 trees, 15 leaves, min leaf 100, subsample 0.9, colsample 1.0, lambda 1; 3 seeds; `python src/lgbm_search.py --submit`) | 0.4224 (E64 per-setting mean; 0.4216 nested) | 0.4440 | +0.0031 against S3 (`lgbm_reg`, 0.4409) and -0.0019 against S5 (0.4459). Both gaps are within the +/-0.01 LB noise, and E64's nested gain over E06 is only +0.0003, so the LB gap to S3 is most likely noise. 98 % of its test classes equal S3's. Not a new pick |
 
-Generated but not submitted: `ens_single_lgbm_sp.csv` (0.4215), `ens_hill.csv` (0.4208), `ens_tutz.csv`
+Generated but not submitted: `lambdarank_lgbm.csv` (E62, best LightGBM LambdaRank: groups of 200, default gain; nested CV 0.4205 vs `lgbm_reg` 0.4203; `python src/rankers.py --submit`), `ens_single_lgbm_sp.csv` (0.4215), `ens_hill.csv` (0.4208), `ens_tutz.csv`
 (0.4173), and the E01 baselines `lgbm.csv` and `ridge.csv`. E08 added `ens_single_cat_reg.csv` (0.4200),
 `ens_avg_with_cat.csv` (0.4210) and `ens_nnls_with_cat.csv` (0.4186). The last one predicts only 29 wines as
 class 8, so its cut points look unstable; do not submit it. E32 added `residual_lgbm.csv`, which in effect is the
@@ -56,7 +59,7 @@ predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 add
 ## 4. Experiments
 
 Kept in full: the experiments behind the final picks (E06, E34, E38, E52), the explainability story (E08, E10,
-E13, E15) and the latest analysis (E51, E53-E59). The rest are indexed at the end of this
+E13, E15) and the latest analysis (E51, E53-E64). The rest are indexed at the end of this
 section and archived.
 
 ### E06: regularised LightGBM + ensembles (current best) (2026-11-30)
@@ -846,6 +849,143 @@ section and archived.
 - **Takeaway:** bagging repairs the noise of a bootstrap tree and nothing more. The bagged depth-3 forest (0.4215) equals
   the single S5 tree fitted on all rows (0.4215), and no setting is above it. Bagging smooths the 8 steps into about 40
   fine ones, so it is a less readable model with the same score. S5 stays as the glass box. No change to the picks. `submissions/alcohol_tree_bagged.csv` (`--submit`: 100 trees, fitted on all of train) predicts exactly the same class as S5 for all test wines (classes 5/6/7/8: 5,368 / 2,376 / 1,877 / 379), so it is not worth a submission.
+
+### E60: do different models and different feature sets make the same mistakes? (2026-12-16)
+- **Question:** the models all score 0.42. Do they get the same wines wrong? If not, an ensemble or a per-zone switch could help.
+- **Setup:** `src/error_overlap.py` (modes `models`, `features`, `disagree`, `tree`, `hybrid`; prints only). Train OOF predictions
+  (test labels are unknown), cut points from `fit_thresholds_cd` fitted on all OOF rows (the same small optimism for every model).
+  Models: `lgbm_reg`, `cat_reg`, `ebm`, `rf_clf`, `clm_steps`, `ontram_hybrid_steps` from `oof/`, plus a CV alcohol tree (`models`
+  mode: min leaf 50; `tree` and `hybrid` modes: min leaf 100, S5's). Feature test: the same LightGBM (E06 settings) on feature subsets.
+- **Results:**
+  - **Different models, same features:** QWK 0.4196-0.4232, accuracy 50.0-51.4 %. When one model is wrong the others are wrong on
+    the same wine 97-99 % of the time (Jaccard of error sets 0.93-0.99). Across 7 models, 7,145 wines are right for all and 6,948
+    wrong for all (independence would give about 110 all-wrong). When two models are both wrong they choose the same wrong class
+    96-99 % of the time. Every model has the same error mix: 6->5 38 %, 5->6 15-16 %, 6->7 15-18 %, 7->6 6-7 %, 7->8 2-5 %.
+    The wines all models get wrong carry 96 % of the squared-error cost. Classes 3, 4 and 8 are wrong for all models on 100 %,
+    99.8 % and 88 % of wines; 5: 24 %, 6: 65 %, 7: 40 %.
+  - **Same model, different features** (LightGBM, QWK / accuracy): all 11 features 0.4228 / 50.5 %; alcohol only 0.4214 / 50.2 %;
+    alcohol + total SO2 0.4214; alcohol + sulphates + volatile acidity 0.4195; **no alcohol** 0.157 / 37.9 %; acids + pH only
+    0.079; SO2 + sulphates + chlorides only 0.128. Every set with alcohol shares its errors (Jaccard 0.95-1.00; predictions agree
+    on 96-100 % of wines). Sets without alcohol are a different, much worse model (Jaccard with all-features 0.41-0.46; they
+    predict 3s and 4s). The no-alcohol model is right on 2,297 wines the full model misses and wrong on 4,196 it gets right.
+  - **Wines where exactly one of full-LGBM / alcohol-only-LGBM is right:** 129 (full right) and 86 (alcohol-only right). They sit
+    next to a cut (median distance to the nearest cut 0.03-0.04, against 0.16-0.17 for the rest) and have high alcohol (+1.4 to +1.7 SD). The
+    net +43 wines is all in 12-13 % alcohol (81 gained, 30 lost; -8 elsewhere, spread over 9 bins). The biggest cell: 80 wines
+    where the alcohol-only model says 8, the full model says 7 and the truth is 7. The full model's wins have lower fixed acidity (7.4 vs
+    8.9), lower citric acid, higher pH (3.40 vs 3.30) and lower sulphates than its losses (p <= 0.002; alcohol, SO2, sugar, volatile acidity do not differ).
+  - **Full LightGBM vs the alcohol tree** (S5 settings, CV): QWK 0.4228 vs 0.4214 (fold SD of the difference 0.0021; the tree wins 2 of 5
+    folds), MAE 0.590 vs 0.598, predictions identical on 97.5 % of wines; 130 wines only LightGBM gets right, 86 only the tree. Same
+    confusion matrix (6->5: 2,814 vs 2,815). Per-bin error is equal below 12 %. In 12-12.65 % the tree has 96 % error (it
+    gives the band class 8) vs 83 % for LightGBM; above 12.65 % the tree has 57 % vs 70 % (189 wines).
+  - **Hybrid** (tree or LightGBM per alcohol zone, whichever has the lower error): zones chosen on the other 4 folds, QWK 0.4226
+    (squared error) / 0.4222 (0/1 error) against 0.4228 for LightGBM, mean per-fold gain -0.0001 / -0.0005. Zones chosen on all rows:
+    0.4226 (optimistic). Which zones win changes from fold to fold, except 10-11 % and above 12.65 %. The hand rule "tree above
+    12.65 %, LightGBM elsewhere" scores 0.4231 (+0.0004, bootstrap 95 % CI -0.0005 to +0.0015; 53 of the 189 wines differ).
+- **Takeaway:** the model family does not matter, and the features only matter through alcohol. Every model that has alcohol
+  makes the same mistakes, so there is no error pattern for an ensemble or a switch to exploit (E46-E47 agree). The 11-feature model
+  differs from the alcohol tree by 0.0014 QWK, and all of it is acidity and pH sorting the high-alcohol band (E51, S8). Per-zone switching
+  gains nothing once the zones are chosen without peeking. No change to the picks.
+
+### E61: Weighted Kappa Loss (WKL) for the MLP (2026-12-16)
+- **Question:** WKL is a differentiable QWK, so it trains for the competition metric directly. Does it beat the losses of E18 (MSE, CE,
+  CORAL, SORD, EMD)?
+- **Setup:** `src/wkl.py` (about 1 minute). The E18 network, preprocessing, optimiser, early stopping on 10 % of the rows (with the
+  loss itself), nested-CV scoring and 10 seeds are reused from `src/ordinal_losses.py`. Loss: log(N / D), with N the soft expected quadratic
+  disagreement and D its chance level from the batch (formula in the file). Variants: batch 512, batch 2048, and WKL + 0.5 CE.
+- **Results** (`results/wkl.csv`, `results/wkl_summary.csv`; nested QWK, mean of 10 seeds; direct = the loss's argmax, no cut points):
+
+  | loss | QWK with cuts | direct QWK | direct accuracy | 10-seed ensemble |
+  |---|---:|---:|---:|---:|
+  | WKL, batch 512 | 0.4110 | 0.4144 | 0.522 | 0.4124 |
+  | WKL, batch 2048 | 0.4114 | 0.4141 | 0.522 | 0.4072 |
+  | WKL + 0.5 CE | 0.4162 | 0.4133 | 0.527 | 0.4178 |
+  | MSE (E18) | 0.4110 | 0.3175 | 0.530 | 0.4150 |
+  | CE (E18) | 0.4133 | 0.3684 | 0.539 | 0.4145 |
+  | EMD (E18, best of the others) | 0.4144 | 0.3677 | 0.539 | 0.4181 |
+  | `lgbm_reg` (E06 protocol) | 0.4215 | | | |
+
+- **Takeaway:** WKL does what it says on its own: its raw argmax scores 0.414 without any cut points (the other losses score 0.32-0.37
+  that way), because it already optimises the decision for QWK and it predicts no 3, 4 or 8. Once QWK cut points are fitted it
+  is no better than MSE (0.4110, level) and is below CE / SORD / EMD (0.413-0.415). The mixed loss WKL + CE is the best of the three at 0.4162
+  (single seed SD 0.001) but sits under `lgbm_reg` (0.4215) and level with the E18 losses. The cut points repair the other losses'
+  calibration, which is all WKL's direct loss buys. A bigger batch does not help (0.4114; its 10-seed ensemble is lower, 0.4072). No change to the picks.
+
+### E62: LightGBM LambdaRank and XGBoost pairwise rankers as ordinal regressors (2026-12-16)
+- **Question:** a ranker learns only the order of the wines, which is what QWK cut points need. Does (A) `LGBMRanker` with
+  LambdaRank or (B) `XGBRanker` with `rank:pairwise` beat `LGBMRegressor`?
+- **Setup:** `src/rankers.py` (about 5 minutes; installs `xgboost` 3.4.1 into the venv, not in `requirements.txt` yet). Rankers need
+  query groups and the wines have none, so each fold's training rows are shuffled and cut into random groups of 200, 1,000 or
+  6,000 rows (LightGBM allows at most 10,000 rows per query, so "one group" is impossible for 12,000 rows; XGBoost
+  can do one group). Label gain for A: linear (0..5) or LightGBM's default 2^l - 1. B uses `lambdarank_pair_method="mean"`, 8 pairs per row.
+  Same trees as `lgbm_reg` (E06: 800 trees, lr 0.01, 7 leaves; XGBoost: depth 3, min child weight 20). Protocol: 5-fold OOF, `fit_thresholds_cd` on 4/5 of the OOF
+  rows, scored on the other 1/5 (outer seed 2026), mean of 3 model seeds.
+- **Results** (`results/rankers.csv`, `results/rankers_summary.csv`):
+
+  | model | QWK | SD over seeds | accuracy | agrees with `lgbm_reg` |
+  |---|---:|---:|---:|---:|
+  | `lgbm_reg` (reference; 0.4215 in the E06 protocol) | 0.4203 | 0.0004 | 0.506 | |
+  | A LambdaRank, groups 200, linear gain | 0.4197 | 0.0013 | 0.505 | 97.9 % |
+  | A LambdaRank, groups 200, default gain | 0.4205 | 0.0010 | 0.507 | 97.9 % |
+  | A LambdaRank, groups 1,000, linear gain | 0.4195 | 0.0005 | 0.506 | 97.8 % |
+  | A LambdaRank, groups 6,000, linear gain | 0.4162 | 0.0008 | 0.519 | 96.0 % |
+  | B pairwise, groups 200 | 0.4196 | 0.0012 | 0.505 | 97.3 % |
+  | B pairwise, groups 1,000 | 0.4189 | 0.0012 | 0.505 | 97.3 % |
+  | B pairwise, one group | 0.4205 | 0.0003 | 0.504 | 97.2 % |
+
+- **Takeaway:** neither ranker beats the regressor. They score 0.4189-0.4205, level with `lgbm_reg` at 0.4203 (the gaps are
+  inside the +/-0.009 fold noise). Only the 6,000-row LightGBM groups are lower, at 0.4162, with higher accuracy and lower QWK:
+  two huge groups make the rank loss focus on the extremes. Their scores are 0.987-0.993 correlated with the regressor's
+  and the final classes agree on 97-98 % of the wines (seed-to-seed the regressor agrees with itself on 99.3 %). The
+  rankers get about 100-145 wines right that the regressor misses, and miss about as many (107-136) that it gets right. That is the
+  same set of hard wines as in E60, not a new pattern. The group size, the label gain and the XGBoost-vs-LightGBM choice change nothing. Ranking
+  losses are a different route to the same ordering, so no change to the picks.
+
+### E63: CV search of the alcohol tree with the fixed cut-point fitter (2026-12-16)
+- **Question:** E38 searched the tree's settings with the old Nelder-Mead fitter. After E52 fixed the fitter, is depth 3 / min leaf 100
+  still the best setting, and does a wider grid (split criterion, leaf counts) find a better one?
+- **Setup:** `src/alcohol_search_cd.py` (10 seconds). E38's protocol (outer seeds 2026-2028 x 5 folds = 15 folds, cut points from 4-fold inner OOF scores) with
+  `fit_thresholds_cd`. 81 settings: depth 2-6 / unlimited x min leaf 25-400 x criterion (squared error, absolute error), and max leaf nodes 4-10 x min leaf 50/100/200.
+  Scored as each setting's mean outer QWK, and as nested selection (each outer fold picks the setting with the best inner QWK).
+- **Results** (`results/alcohol_search_cd_configs.csv`, `results/alcohol_search_cd_selection.csv`):
+
+  | | QWK (15 folds) | vs S5's setting |
+  |---|---:|---:|
+  | **S5 setting (depth 3, min leaf 100, squared error)** | 0.4211 +/- 0.011 | |
+  | best of 81 settings | 0.4211 (the same tree: 5 or 6 max leaves, min leaf 100, give identical trees) | 0.0000 |
+  | next best (5 leaves / leaf 50; depth 3 / leaf 50) | 0.4207 / 0.4205 | -0.0004 / -0.0006 |
+  | deeper (depth 5-6, 9-10 leaves) | 0.4200-0.4203 | -0.0008 to -0.0011 |
+  | nested selection | 0.4196 +/- 0.012 | -0.0015 +/- 0.0024 (better on 3 folds, worse on 8) |
+  | absolute-error criterion, best (depth 2, min leaf 25) | 0.3748 | -0.0463 |
+  | absolute-error criterion, worst (unlimited depth, min leaf 25) | 0.3256 | -0.0955 |
+
+- **Takeaway:** S5's setting is the best of the grid, and no setting beats it on any fold. The nested search lands 0.0015 below it (it chose 10 different
+  settings over the 15 folds), so tuning the tree's size does not help. The absolute-error criterion fails: its leaves hold medians, which are
+  whole classes, so the scores have few distinct values and the cut points lose their freedom (the same effect as the median-like losses in E41). Confirms E38 under the
+  fixed fitter (S5 = 0.4211 here, 0.4207 in E52). No change to the picks.
+
+### E64: nested CV random search of LightGBM hyperparameters (2026-12-16)
+- **Question:** E06's `lgbm_reg` settings (7 leaves, min leaf 100, lr 0.01, 800 trees, subsample 0.7, colsample 0.7, lambda 5) were chosen by hand.
+  Does a systematic search find better ones?
+- **Setup:** `src/lgbm_search.py` (about 2 minutes on 28 cores). 80 random settings + the E06 setting from a grid of lr {.005, .01, .02, .05}, trees {200, 400, 800, 1500}, leaves {3, 5, 7, 15, 31}, min leaf
+  {20, 50, 100, 200, 400}, subsample {.5, .7, .9, 1}, colsample {.5, .7, 1}, lambda {0, 1, 5, 20, 50}. Outer 5-fold with seeds 2026 and 2027 (10 folds); each setting is scored in each outer training set by 4-fold inner OOF QWK
+  (cut points from `fit_thresholds_cd`), refitted and scored on the held-out fold. Per-setting means are optimistic for the best of 81; nested selection (each fold picks its best inner setting) is the honest score.
+- **Results** (`results/lgbm_search_configs.csv`, `results/lgbm_search_selection.csv`):
+
+  | | QWK (10 folds) | vs E06 |
+  |---|---:|---:|
+  | E06 setting | 0.4213 +/- 0.007 | |
+  | best of 81 (lr .005, 400 trees, 15 leaves, min leaf 100, subsample .9, colsample 1, lambda 1) | 0.4224 | +0.0011 (better on 8 of 10 folds) |
+  | second best (lr .02, 200 trees, 5 leaves, min leaf 100) | 0.4223 | +0.0010 |
+  | 6 of 81 settings above E06; the top 10 span | 0.4210-0.4224 | |
+  | nested selection | 0.4216 +/- 0.008 | +0.0003 +/- 0.0028 (5 better, 5 worse) |
+  | worst (lr .05, 1500 trees, 31 leaves) | 0.3378 | -0.0835 |
+
+  - The inner score tracks the outer one (Spearman 0.97 over the 81 settings), so the ranking is stable, but the top is flat: the 10 best settings sit within 0.0014.
+  - Nested selection picked 10 different settings in 10 folds.
+  - The bad settings are the high-capacity ones: lr 0.05 with 800-1500 trees, or 31 leaves with min leaf 20-50 (0.34-0.36). The labels are noisy, so extra fitting
+    only adds noise. The good ones stay low capacity (lr x trees from 2 to 8, 5-15 leaves, min leaf 100+).
+- **Takeaway:** E06 was already at the flat top of the search: the best of 81 gains +0.0011, and the honest nested gain is +0.0003 +/- 0.0028, which is zero within noise. Tuning cannot be the route to a better
+  score. LightGBM's ceiling is the same 0.42 as the alcohol tree's (E34, E63). Submitted the best setting as S11 (`lgbm_searched.csv`): public LB 0.4440, +0.0031 vs S3 and -0.0019 vs S5, both inside LB noise. No change to the picks.
 
 ### Archived experiments
 
