@@ -56,7 +56,7 @@ predicts no class 8). E34 added `alcohol_tree.csv`, submitted as S5. E35-E36 add
 ## 4. Experiments
 
 Kept in full: the experiments behind the final picks (E06, E34, E38, E52), the explainability story (E08, E10,
-E13, E15) and the latest analysis (E51, E53). The rest are indexed at the end of this
+E13, E15) and the latest analysis (E51, E53-E57). The rest are indexed at the end of this
 section and archived.
 
 ### E06: regularised LightGBM + ensembles (current best) (2026-11-30)
@@ -615,6 +615,187 @@ section and archived.
   far misses look like the 7s and 8s they are mistaken for. The one repeated signal is pH (higher pH, lower class at
   high alcohol; also E51's 6 vs 7). It is about 0.3 SD and, per E51, does not beat S5. The oracle bounds show what a
   perfect model would gain, not what these features can reach. No change to the picks.
+
+### E54: manual rules from the odd-looking 6 -> 5 wines, then the same for every mistake cell (2026-12-16)
+- **Question:** the wines behind S5's mistakes may have unusual chemistry. If a wine S5 calls 5 is unusual on features that
+  tend to appear together, does re-labelling it 6 recover QWK, and does the same idea work for the other mistake cells?
+- **Setup:** `src/manual_rules_65.py` and `src/manual_rules_cells.py` (under a minute each). S5's OOF predictions as in
+  E53 (QWK 0.4214). A feature is "outside the band" when a wine's value is below the 5th or above the 95th percentile of
+  the wines whose true class is the predicted class (for 6 -> 5: the 6,307 true 5s). Band edges come from the training
+  folds only (S5's 5 folds). The percentile check, co-occurrence counts and triples were exploratory, run on all of
+  train; the rules were chosen from them, so the numbers below are if anything optimistic. A rule re-labels a wine S5
+  predicts as c; QWK change is measured on the full OOF set.
+- **Results** (`results/manual_rules_65.csv`, `results/manual_rules_cells.csv`):
+
+  **The 6 -> 5 wines look like ordinary 5s.** Per feature, the 2,815 wrongly predicted 6s have a median percentile of
+  49-56 among true 5s, and 7.5-11 % fall outside the band (10 % is chance). Wines with 4+ features outside: 69, against
+  about 29 expected if independent. The excess comes from correlated features, not a subgroup:
+
+  | pair outside together | wines | expected if independent | ratio |
+  |---|---:|---:|---:|
+  | free SO2 + total SO2 (same side) | 98 | 19 | 5.3x |
+  | fixed acidity + citric acid (same side) | 100 | 25 | 4.1x |
+  | citric acid + density | 59 | 30 | 2.0x |
+  | fixed acidity + pH (opposite sides) | 46 | 25 | 1.9x |
+
+  The other pairs sit at 0.6-1.6x. The top triples all contain a linked pair: fixed acidity + citric acid + density
+  33 wines (12x), + sulphates 20, free + total SO2 + volatile acidity or density 12 each. The largest is 1.2 % of the
+  2,815 wines. The same check on the 19 true 3s predicted 7 and the 80 true 4s predicted 7 found about chance (medians
+  30-72, 5-16 % outside the band, as many wines with 2+ outside as expected).
+
+  **Manual rules on 6 -> 5** (S5 predicts 5, flip to 6; 8,107 wines, 34.7 % are truly 6, 58.7 % truly 5):
+
+  | rule | flagged | truly 6 | truly 5 | QWK change |
+  |---|---:|---:|---:|---:|
+  | fixed acidity and citric acid both high | 104 | 45 | 50 | -0.0006 |
+  | free and total SO2 both high | 125 | 36 | 78 | -0.0026 |
+  | free and total SO2 both low | 182 | 59 | 116 | -0.0046 |
+  | fixed acidity high and pH low | 46 | 20 | 24 | -0.0003 |
+  | citric acid and density both high | 31 | 12 | 19 | -0.0006 |
+  | any of these | 445 | 150 | 267 | -0.0086 |
+  | 3+ features outside the band | 420 | 141 | 254 | -0.0079 |
+  | 4+ features outside | 100 | 38 | 56 | -0.0018 |
+  | 5+ features outside | 27 | 7 | 19 | -0.0005 |
+
+  (Two rules, fixed acidity + citric acid both low and volatile acidity high + citric acid low, flag nothing: many 5s
+  have citric acid 0, so the 5th percentile is 0.) 2+ features outside flags 1,529 wines and costs -0.0322.
+
+  **The same count rule on every cell** (3+, 4+, 5+ outside the band of the predicted class, flip to the true class t;
+  cells with 15 or more wines, 48 variants). 41 lower QWK. The 7 that raise it do so by +0.0001 to +0.0003, with 1-38
+  wines flipped (6 -> 7 at 4+/5+, 6 -> 8 at 4+/5+, 7 -> 8 at 4+/5+, 5 -> 8 at 5+). One wine moves QWK by about 0.0002, so
+  these are noise. Flipping wines predicted 5, 6 or 7 to the far classes 3, 4 or 8 at 3+ costs -0.02 to -0.07, because
+  the flagged wines are mostly of the predicted class (true 5s: 254 of 420 flagged).
+
+  **Flagging the wrong 5s without naming the true class.** Of the 8,107 wines S5 predicts as 5, 3,351 (41.3 %) are wrong:
+  84 % of them true 6s, 6.9 % true 4s, 6.6 % true 7s, 1.4 % true 8s, 1.1 % true 3s. Flagging a wine with k+ features
+  outside the band of true 5s (band from training folds only) does not find them:
+
+  | flag if k+ features outside | flagged | wrong among flagged | share of all wrong 5s caught | wrong rate among unflagged |
+  |---|---:|---:|---:|---:|
+  | 1+ | 4,154 | 41.0 % | 50.9 % | 41.6 % |
+  | 2+ | 1,529 | 39.6 % | 18.1 % | 41.7 % |
+  | 3+ | 420 | 39.5 % | 5.0 % | 41.4 % |
+  | 4+ | 100 | 44.0 % | 1.3 % | 41.3 % |
+  | 5+ | 27 | 29.6 % | 0.2 % | 41.4 % |
+
+  The wrong rate is 40-42 % in the flagged and unflagged groups at every k, and the count's AUC for wrong vs right is
+  0.494. The 44 % at 4+ is 100 wines (standard error about 5 points). The count-by-count wrong rate (42, 42, 40, 38, 49,
+  30 % for 0-5 outside) has no trend. This follows from the mix above: most wrong 5s are 6s, which look like ordinary
+  5s on every feature. This part was run as a one-off query and has no script or results file.
+- **Takeaway:** being unusual on many features, or on a correlated pair, does not make a wine more likely to belong to
+  the neighbouring class: the flagged wines are about as often true 6 as the unflagged ones (34 % against 34.7 %) and
+  are mostly true 5s. The clusters are chemistry (free SO2 inside total SO2, acids moving together), not hidden
+  mislabelled groups. This is the E51/E53 result seen from the wine side: no feature separates the costly mistakes.
+  No change to the picks.
+
+### E55: anomaly detectors fitted on the true 5s, scoring the wines S5 predicts as 5 (2026-12-16)
+- **Question:** E54 found that the wrong 5s do not look unusual feature by feature. Does a model of what a 5 looks like,
+  taken over all 10 non-alcohol features at once, find them?
+- **Setup:** `src/gmm_anomaly_5.py` and `src/unsup_anomaly_5.py` (under a minute each). S5's pipeline as in E53, same 5
+  folds. In each fold, each detector is fitted on the true-5 wines of the training part (standardise, then Yeo-Johnson)
+  and scores the held-out wines S5 predicts as 5 (8,107 wines in all, 3,351 wrong = 41.3 %). A higher score means more
+  anomalous. Detectors: Gaussian mixture (1-6 components by BIC; 5-6 chosen), isolation forest, local outlier factor
+  (k=20), one-class SVM (rbf), Mahalanobis distance (classical and robust MCD), mean distance to the 10 nearest true 5s,
+  PCA reconstruction error (4 components), and the largest absolute z-score over features. Checks: AUC for wrong vs
+  right, the wrong rate among the top 10 % flagged, and QWK if the flagged wines are re-labelled 6.
+- **Results** (`results/gmm_anomaly_5.csv`, `results/unsup_anomaly_5.csv`):
+
+  | detector | AUC, wrong vs right | wrong rate, top 10 % flagged | share of wrong 5s caught |
+  |---|---:|---:|---:|
+  | Gaussian mixture | 0.504 | 39.3 % | 9.5 % |
+  | isolation forest | 0.500 | 39.8 % | 9.6 % |
+  | local outlier factor | 0.503 | 40.9 % | 9.9 % |
+  | one-class SVM | 0.498 | 40.0 % | 9.7 % |
+  | Mahalanobis, classical | 0.501 | 40.1 % | 9.7 % |
+  | Mahalanobis, robust (MCD) | 0.500 | 38.8 % | 9.4 % |
+  | kNN distance | 0.505 | 40.2 % | 9.7 % |
+  | PCA reconstruction | 0.504 | 41.2 % | 10.0 % |
+  | max abs z-score | 0.501 | 40.2 % | 9.7 % |
+
+  By true class (AUC against the true 5s, 7 detectors range): true 6 0.498-0.504; true 4 0.503-0.523; true 7
+  0.484-0.524; true 3 0.445-0.520 (37 wines); true 8 0.511-0.555 (47 wines). Flipping the top q % of the Gaussian
+  mixture's flags to 6 costs QWK at every q:
+
+  | top q % flagged | wines | wrong among flagged | true 6 | true 5 | QWK change |
+  |---|---:|---:|---:|---:|---:|
+  | 1 | 82 | 35.4 % | 23 | 53 | -0.0020 |
+  | 5 | 406 | 37.0 % | 115 | 256 | -0.0099 |
+  | 10 | 811 | 39.3 % | 254 | 492 | -0.0172 |
+  | 20 | 1,622 | 41.6 % | 547 | 947 | -0.0307 |
+  | 30 | 2,432 | 41.2 % | 837 | 1,429 | -0.0487 |
+
+  **Bug fixed along the way:** `PowerTransformer` alone turned density (range 0.9906-1.0037) into a constant, which made
+  the covariance singular. Both scripts standardise first. The first Gaussian mixture run, before the fix, gave AUC
+  0.506 and the same conclusion.
+- **Takeaway:** all nine detectors sit at AUC 0.50, and the top 10 % flagged catches about 10 % of the wrong 5s, which
+  is random picking. The true 6s, 84 % of the wrong 5s, have an AUC of 0.50 against the 5s for every detector, so they
+  lie inside the density of the 5s on all 10 features at once. This is E54's feature-by-feature result under nine
+  definitions of "unusual". No change to the picks.
+
+### E56: contrastive embeddings of the wines S5 predicts as 5 (2026-12-16)
+- **Question:** can a learned embedding separate the wrong 5s where the raw features and the anomaly detectors of E54
+  and E55 could not?
+- **Setup:** `src/contrastive_5.py` (a few minutes on CPU). Same wines, folds and flag as E55. In each fold an MLP
+  encoder (10 -> 64 -> 64 -> 16, L2-normalised) is trained for 60 epochs on the training-part wines that S5 predicts as
+  5, with the 10 non-alcohol features (standardised, Yeo-Johnson). Two objectives, 2 seeds each, averaged:
+  supervised contrastive (SupCon, positives are wines of the same true quality, temperature 0.1) and self-supervised
+  (SimCLR / NT-Xent, positives are two views of one wine, made with Gaussian noise 0.3 and 20 % feature masking, no
+  labels). Held-out wines are scored by the share of non-5 among their 25 nearest training wines in embedding space
+  (kNN), and by a logistic regression on the embedding. Controls: the same two scorers on the raw features, and a
+  regularised LightGBM classifier on the raw features. The target is "wrong" (true class != 5).
+- **Results** (`results/contrastive_5.csv`):
+
+  | model | AUC, wrong vs right | wrong rate, top 10 % flagged | AUC, true 6 vs true 5 |
+  |---|---:|---:|---:|
+  | raw features, kNN | 0.518 | 42.2 % | 0.516 |
+  | raw features, logistic | 0.526 | 44.6 % | 0.528 |
+  | raw features, LightGBM | **0.537** | 46.6 % | 0.535 |
+  | SupCon, kNN | 0.518 | 43.6 % | 0.518 |
+  | SupCon, logistic | 0.517 | 44.6 % | 0.516 |
+  | SimCLR, kNN | 0.517 | 42.5 % | 0.514 |
+  | SimCLR, logistic | 0.523 | 45.7 % | 0.524 |
+
+  The kNN scores come in steps of 1/25, so the top-10 % cut flags more than 10 % of the wines when scores tie (SupCon
+  kNN: 14.7 % of the wrong wines caught).
+- **Takeaway:** the embeddings do not beat the raw features. SupCon and SimCLR give AUC 0.517-0.523 against 0.526 for
+  the raw logistic and 0.537 for the raw LightGBM. A supervised model on the raw features finds a faint signal (AUC
+  0.537, 46.6 % wrong in the top 10 % against 41.3 % overall), too weak to correct predictions with. Contrastive
+  training reshapes what the features already hold; it does not add information. This is E51's result (5 vs 6 is not
+  separable from the other features) reached a third way. No change to the picks.
+
+### E57: how confident is S5 when it predicts 5 and is wrong? (2026-12-16)
+- **Question:** does S5's own output tell the wrong 5s from the right ones?
+- **Setup:** `src/s5_confidence.py`. S5 is a depth-3 regression tree on alcohol, so it has no class probability. Its
+  confidence is the leaf score (the mean quality of the training wines in the leaf), the distance of that score to the
+  cut points (5.316, 5.318, 5.669, 6.065, 6.415), and the class mix of the wines in the leaf. OOF scores as in E53.
+- **Results** (`results/s5_confidence.csv`): S5 predicts 5 for 8,107 wines, all with alcohol below 9.975 %; 3,351
+  (41.3 %) are wrong.
+
+  | | right 5s (4,756) | wrong 5s (3,351) |
+  |---|---:|---:|
+  | mean score | 5.381 | 5.381 |
+  | score std | 0.014 | 0.014 |
+  | mean alcohol | 9.51 % | 9.51 % |
+
+  By score band (6 equal-size groups):
+
+  | score band | wines | truly 5 | truly 6 | true 4 or lower | true 7 or higher |
+  |---|---:|---:|---:|---:|---:|
+  | 5.324-5.376 | 2,000 | 58.0 % | 35.2 % | 3.1 % | 3.6 % |
+  | 5.376 | 1,566 | 57.4 % | 36.3 % | 3.3 % | 3.0 % |
+  | 5.379 | 1,566 | 59.4 % | 34.2 % | 2.9 % | 3.4 % |
+  | 5.387 | 1,292 | 59.7 % | 33.7 % | 3.5 % | 3.1 % |
+  | 5.389 | 1,505 | 59.2 % | 33.9 % | 3.8 % | 3.1 % |
+  | 5.424-5.478 | 178 | 59.0 % | 33.1 % | 4.5 % | 3.4 % |
+
+  Among the wrong 5s: 2,815 are true 6s (84.0 %), 232 true 4s (6.9 %), 220 true 7s (6.6 %), 47 true 8s (1.4 %), 37 true
+  3s (1.1 %).
+- **Takeaway:** the score gives no sign of a mistake. Right and wrong 5s have the same score (5.381, std 0.014) and the
+  same alcohol, and the wrong rate is 41-43 % in every band. The score is 0.06 above the 4/5 cut and 0.29 below the 5/6
+  cut for all of them. The only confidence S5 has is the leaf's class mix: a predicted 5 is a 59 % chance of a 5 and a
+  35 % chance of a 6, whichever wine it is. This is why E54-E56 find nothing: no feature, and no output of the model,
+  separates the two. A different model's class probabilities (S3 or a multiclass classifier) were not checked. No
+  change to the picks.
 
 ### Archived experiments
 
