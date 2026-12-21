@@ -14,7 +14,7 @@ Vote rules:
     mode_median  most frequent class; ties go to the tied class closest to the median vote
     median       median class over the models (an ordinal vote, not a mode)
 
-Usage:  python src/mode_vote.py
+Usage:  python src/mode_vote.py [--submit]      --submit only writes submissions/vote_top5.csv
 Writes results/mode_vote_cv.csv (nested-CV QWK per voter) and results/mode_vote_agreement.csv.
 """
 import sys
@@ -25,7 +25,8 @@ import pandas as pd
 from sklearn.model_selection import StratifiedKFold
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import ROOT, TARGET, apply_thresholds, fit_thresholds, load_data, qwk  # noqa: E402
+from common import (ID, ROOT, SUBMISSIONS, TARGET, apply_thresholds, fit_thresholds, load_data, qwk,  # noqa: E402
+                    write_submission)
 
 OOF_DIR = ROOT / "oof"
 RESULTS = ROOT / "results"
@@ -58,6 +59,27 @@ def vote(C, labels, rule, prior):
     else:  # mode_median
         key = np.where(top, -np.abs(np.arange(k)[None, :] - med[:, None]), -np.inf)
     return labels[key.argmax(1)]
+
+
+def make_submission(name="vote_top5", k=5, rule="mode_freq"):
+    """Test-set vote: cut points and the top-k ranking come from all OOF rows. Writes submissions/<name>.csv."""
+    path = SUBMISSIONS / f"{name}.csv"
+    if path.exists():
+        raise SystemExit(f"{path} exists, not overwriting")
+    train, test = load_data()
+    y = train[TARGET].to_numpy()
+    labels = np.sort(np.unique(y))
+    cls, fit_qwk = {}, {}
+    for m, s in load_scores().items():
+        thr = fit_thresholds(y, s, labels)
+        fit_qwk[m] = qwk(y, apply_thresholds(s, thr, labels))
+        cls[m] = apply_thresholds(np.load(OOF_DIR / f"{m}.npz")["test_score"], thr, labels)
+    top = sorted(cls, key=fit_qwk.get, reverse=True)[:k]
+    prior = pd.Series(y).value_counts(normalize=True).to_dict()
+    pred = vote(np.column_stack([cls[m] for m in top]), labels, rule, prior)
+    write_submission(test[ID], pred, name)
+    print("voters:", {m: round(float(fit_qwk[m]), 4) for m in top})
+    print("test class counts:", pd.Series(pred).value_counts().sort_index().to_dict())
 
 
 def main():
@@ -119,4 +141,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    make_submission() if "--submit" in sys.argv[1:] else main()

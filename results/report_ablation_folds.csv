@@ -1,0 +1,226 @@
+seed,fold,group,variant,qwk,accuracy
+2026,1,final,Full model (S5),0.429303,0.509333
+2026,1,decision,Round to nearest class,0.366702,0.550667
+2026,1,decision,Nelder-Mead cut points only,0.429303,0.509333
+2026,1,decision,Never predict 8 (8 -> 7),0.426825,0.527667
+2026,1,features,All 11 features,0.431098,0.510667
+2026,1,features,Alcohol + pH,0.431098,0.510667
+2026,1,features,Alcohol + total SO2,0.429303,0.509333
+2026,1,features,No alcohol (other 10 features),0.117184,0.309000
+2026,1,tree,Depth 1 (2 leaves),0.364045,0.474667
+2026,1,tree,Depth 2 (4 leaves),0.427495,0.503000
+2026,1,tree,Depth 4,0.429303,0.509333
+2026,1,tree,"Unlimited depth, min leaf 1",0.426650,0.508333
+2026,1,tree,Monotone staircase (isotonic),0.427495,0.503000
+2026,1,reference,"LightGBM, all 11 features",0.429672,0.514000
+2026,1,decision,Classification tree (majority class),0.378175,0.551000
+2026,2,final,Full model (S5),0.408506,0.496333
+2026,2,decision,Round to nearest class,0.355986,0.543667
+2026,2,decision,Nelder-Mead cut points only,0.407913,0.516667
+2026,2,decision,Never predict 8 (8 -> 7),0.407913,0.516667
+2026,2,features,All 11 features,0.411413,0.501667
+2026,2,features,Alcohol + pH,0.411413,0.501667
+2026,2,features,Alcohol + total SO2,0.410321,0.498333
+2026,2,features,No alcohol (other 10 features),0.090495,0.265667
+2026,2,tree,Depth 1 (2 leaves),0.352949,0.468000
+2026,2,tree,Depth 2 (4 leaves),0.407928,0.490667
+2026,2,tree,Depth 4,0.408506,0.496333
+2026,2,tree,"Unlimited depth, min leaf 1",0.404110,0.490000
+2026,2,tree,Monotone staircase (isotonic),0.407928,0.490667
+2026,2,reference,"LightGBM, all 11 features",0.409501,0.500000
+2026,2,decision,Classification tree (majority class),0.366858,0.544000
+2026,3,final,Full model (S5),0.411806,0.497333
+2026,3,decision,Round to nearest class,0.340079,0.525333
+2026,3,decision,Nelder-Mead cut points only,0.394131,0.517000
+2026,3,decision,Never predict 8 (8 -> 7),0.408017,0.513000
+2026,3,features,All 11 features,0.409964,0.498333
+2026,3,features,Alcohol + pH,0.411806,0.497333
+2026,3,features,Alcohol + total SO2,0.409964,0.498333
+2026,3,features,No alcohol (other 10 features),0.103278,0.327333
+2026,3,tree,Depth 1 (2 leaves),0.364890,0.472333
+2026,3,tree,Depth 2 (4 leaves),0.409494,0.492667
+2026,3,tree,Depth 4,0.408498,0.493333
+2026,3,tree,"Unlimited depth, min leaf 1",0.410690,0.496667
+2026,3,tree,Monotone staircase (isotonic),0.409494,0.492667
+2026,3,reference,"LightGBM, all 11 features",0.410379,0.500000
+2026,3,decision,Classification tree (majority class),0.348697,0.526333
+2026,4,final,Full model (S5),0.434720,0.507000
+2026,4,decision,Round to nearest class,0.309932,0.535667
+2026,4,decision,Nelder-Mead cut points only,0.425059,0.530000
+2026,4,decision,Never predict 8 (8 -> 7),0.425059,0.530000
+2026,4,features,All 11 features,0.430008,0.513333
+2026,4,features,Alcohol + pH,0.430008,0.513333
+2026,4,features,Alcohol + total SO2,0.434720,0.507000
+2026,4,features,No alcohol (other 10 features),0.108931,0.327000
+2026,4,tree,Depth 1 (2 leaves),0.376324,0.481000
+2026,4,tree,Depth 2 (4 leaves),0.428751,0.501000
+2026,4,tree,Depth 4,0.434720,0.507000
+2026,4,tree,"Unlimited depth, min leaf 1",0.432016,0.507667
+2026,4,tree,Monotone staircase (isotonic),0.428751,0.501000
+2026,4,reference,"LightGBM, all 11 features",0.429180,0.514333
+2026,4,decision,Classification tree (majority class),0.365863,0.550333
+2026,5,final,Full model (S5),0.416185,0.519000
+2026,5,decision,Round to nearest class,0.360831,0.539000
+2026,5,decision,Nelder-Mead cut points only,0.416185,0.519000
+2026,5,decision,Never predict 8 (8 -> 7),0.416185,0.519000
+2026,5,features,All 11 features,0.424130,0.511000
+2026,5,features,Alcohol + pH,0.422425,0.507000
+2026,5,features,Alcohol + total SO2,0.425265,0.504667
+2026,5,features,No alcohol (other 10 features),0.094056,0.297667
+2026,5,tree,Depth 1 (2 leaves),0.352342,0.469000
+2026,5,tree,Depth 2 (4 leaves),0.416185,0.519000
+2026,5,tree,Depth 4,0.423142,0.501667
+2026,5,tree,"Unlimited depth, min leaf 1",0.421258,0.500667
+2026,5,tree,Monotone staircase (isotonic),0.419536,0.498333
+2026,5,reference,"LightGBM, all 11 features",0.422973,0.509667
+2026,5,decision,Classification tree (majority class),0.363479,0.539000
+2027,1,final,Full model (S5),0.420862,0.500000
+2027,1,decision,Round to nearest class,0.366686,0.541333
+2027,1,decision,Nelder-Mead cut points only,0.416031,0.521333
+2027,1,decision,Never predict 8 (8 -> 7),0.416031,0.521333
+2027,1,features,All 11 features,0.422231,0.504333
+2027,1,features,Alcohol + pH,0.422231,0.504333
+2027,1,features,Alcohol + total SO2,0.420933,0.500667
+2027,1,features,No alcohol (other 10 features),0.101348,0.343000
+2027,1,tree,Depth 1 (2 leaves),0.359869,0.472000
+2027,1,tree,Depth 2 (4 leaves),0.420719,0.495667
+2027,1,tree,Depth 4,0.420862,0.500000
+2027,1,tree,"Unlimited depth, min leaf 1",0.418963,0.499667
+2027,1,tree,Monotone staircase (isotonic),0.419798,0.495667
+2027,1,reference,"LightGBM, all 11 features",0.418781,0.507000
+2027,1,decision,Classification tree (majority class),0.373721,0.543000
+2027,2,final,Full model (S5),0.409273,0.498000
+2027,2,decision,Round to nearest class,0.354466,0.541000
+2027,2,decision,Nelder-Mead cut points only,0.407466,0.520000
+2027,2,decision,Never predict 8 (8 -> 7),0.407466,0.520000
+2027,2,features,All 11 features,0.410483,0.509333
+2027,2,features,Alcohol + pH,0.411891,0.506667
+2027,2,features,Alcohol + total SO2,0.409273,0.498000
+2027,2,features,No alcohol (other 10 features),0.108879,0.298000
+2027,2,tree,Depth 1 (2 leaves),0.345840,0.469000
+2027,2,tree,Depth 2 (4 leaves),0.405138,0.496000
+2027,2,tree,Depth 4,0.404728,0.493333
+2027,2,tree,"Unlimited depth, min leaf 1",0.404538,0.494000
+2027,2,tree,Monotone staircase (isotonic),0.405138,0.496000
+2027,2,reference,"LightGBM, all 11 features",0.414145,0.505000
+2027,2,decision,Classification tree (majority class),0.354413,0.540333
+2027,3,final,Full model (S5),0.425199,0.508000
+2027,3,decision,Round to nearest class,0.307914,0.538333
+2027,3,decision,Nelder-Mead cut points only,0.425199,0.508000
+2027,3,decision,Never predict 8 (8 -> 7),0.415660,0.526333
+2027,3,features,All 11 features,0.422822,0.512333
+2027,3,features,Alcohol + pH,0.421198,0.505667
+2027,3,features,Alcohol + total SO2,0.426377,0.510333
+2027,3,features,No alcohol (other 10 features),0.097233,0.364000
+2027,3,tree,Depth 1 (2 leaves),0.370691,0.479000
+2027,3,tree,Depth 2 (4 leaves),0.415660,0.526333
+2027,3,tree,Depth 4,0.425199,0.508000
+2027,3,tree,"Unlimited depth, min leaf 1",0.421561,0.507333
+2027,3,tree,Monotone staircase (isotonic),0.423517,0.502333
+2027,3,reference,"LightGBM, all 11 features",0.416945,0.517333
+2027,3,decision,Classification tree (majority class),0.366065,0.549000
+2027,4,final,Full model (S5),0.421008,0.499333
+2027,4,decision,Round to nearest class,0.360646,0.540333
+2027,4,decision,Nelder-Mead cut points only,0.417940,0.517000
+2027,4,decision,Never predict 8 (8 -> 7),0.417940,0.517000
+2027,4,features,All 11 features,0.421917,0.502667
+2027,4,features,Alcohol + pH,0.421917,0.502667
+2027,4,features,Alcohol + total SO2,0.422093,0.500667
+2027,4,features,No alcohol (other 10 features),0.088200,0.342000
+2027,4,tree,Depth 1 (2 leaves),0.351914,0.469667
+2027,4,tree,Depth 2 (4 leaves),0.415832,0.494000
+2027,4,tree,Depth 4,0.421008,0.499333
+2027,4,tree,"Unlimited depth, min leaf 1",0.419807,0.499333
+2027,4,tree,Monotone staircase (isotonic),0.415832,0.494000
+2027,4,reference,"LightGBM, all 11 features",0.423986,0.499667
+2027,4,decision,Classification tree (majority class),0.366353,0.540333
+2027,5,final,Full model (S5),0.428818,0.505333
+2027,5,decision,Round to nearest class,0.348522,0.536000
+2027,5,decision,Nelder-Mead cut points only,0.426589,0.521667
+2027,5,decision,Never predict 8 (8 -> 7),0.426589,0.521667
+2027,5,features,All 11 features,0.426194,0.503333
+2027,5,features,Alcohol + pH,0.428818,0.505333
+2027,5,features,Alcohol + total SO2,0.426194,0.503333
+2027,5,features,No alcohol (other 10 features),0.108961,0.284000
+2027,5,tree,Depth 1 (2 leaves),0.381932,0.475333
+2027,5,tree,Depth 2 (4 leaves),0.427556,0.497667
+2027,5,tree,Depth 4,0.428818,0.505333
+2027,5,tree,"Unlimited depth, min leaf 1",0.427850,0.503333
+2027,5,tree,Monotone staircase (isotonic),0.427556,0.497667
+2027,5,reference,"LightGBM, all 11 features",0.431576,0.512667
+2027,5,decision,Classification tree (majority class),0.362483,0.538000
+2028,1,final,Full model (S5),0.443666,0.511667
+2028,1,decision,Round to nearest class,0.331275,0.542667
+2028,1,decision,Nelder-Mead cut points only,0.435868,0.530000
+2028,1,decision,Never predict 8 (8 -> 7),0.435868,0.530000
+2028,1,features,All 11 features,0.442189,0.520333
+2028,1,features,Alcohol + pH,0.443071,0.516333
+2028,1,features,Alcohol + total SO2,0.443666,0.511667
+2028,1,features,No alcohol (other 10 features),0.078770,0.299333
+2028,1,tree,Depth 1 (2 leaves),0.373806,0.478000
+2028,1,tree,Depth 2 (4 leaves),0.441197,0.507000
+2028,1,tree,Depth 4,0.443666,0.511667
+2028,1,tree,"Unlimited depth, min leaf 1",0.443201,0.511667
+2028,1,tree,Monotone staircase (isotonic),0.441197,0.507000
+2028,1,reference,"LightGBM, all 11 features",0.439420,0.513000
+2028,1,decision,Classification tree (majority class),0.386329,0.552000
+2028,2,final,Full model (S5),0.429123,0.505333
+2028,2,decision,Round to nearest class,0.312574,0.527667
+2028,2,decision,Nelder-Mead cut points only,0.425916,0.524000
+2028,2,decision,Never predict 8 (8 -> 7),0.425916,0.524000
+2028,2,features,All 11 features,0.431660,0.506000
+2028,2,features,Alcohol + pH,0.432405,0.506000
+2028,2,features,Alcohol + total SO2,0.428356,0.505333
+2028,2,features,No alcohol (other 10 features),0.109123,0.352333
+2028,2,tree,Depth 1 (2 leaves),0.373102,0.474333
+2028,2,tree,Depth 2 (4 leaves),0.428494,0.501000
+2028,2,tree,Depth 4,0.424879,0.512000
+2028,2,tree,"Unlimited depth, min leaf 1",0.431206,0.504000
+2028,2,tree,Monotone staircase (isotonic),0.427541,0.501000
+2028,2,reference,"LightGBM, all 11 features",0.429668,0.509333
+2028,2,decision,Classification tree (majority class),0.365577,0.536000
+2028,3,final,Full model (S5),0.407883,0.499000
+2028,3,decision,Round to nearest class,0.340342,0.533667
+2028,3,decision,Nelder-Mead cut points only,0.407883,0.499000
+2028,3,decision,Never predict 8 (8 -> 7),0.409033,0.516667
+2028,3,features,All 11 features,0.412626,0.506000
+2028,3,features,Alcohol + pH,0.412103,0.504333
+2028,3,features,Alcohol + total SO2,0.407875,0.499667
+2028,3,features,No alcohol (other 10 features),0.089731,0.294000
+2028,3,tree,Depth 1 (2 leaves),0.365054,0.473333
+2028,3,tree,Depth 2 (4 leaves),0.405392,0.495333
+2028,3,tree,Depth 4,0.407883,0.499000
+2028,3,tree,"Unlimited depth, min leaf 1",0.407314,0.498000
+2028,3,tree,Monotone staircase (isotonic),0.405392,0.495333
+2028,3,reference,"LightGBM, all 11 features",0.411465,0.505667
+2028,3,decision,Classification tree (majority class),0.344582,0.535000
+2028,4,final,Full model (S5),0.417315,0.494333
+2028,4,decision,Round to nearest class,0.357113,0.538667
+2028,4,decision,Nelder-Mead cut points only,0.412513,0.513000
+2028,4,decision,Never predict 8 (8 -> 7),0.412513,0.513000
+2028,4,features,All 11 features,0.417946,0.497667
+2028,4,features,Alcohol + pH,0.417946,0.497667
+2028,4,features,Alcohol + total SO2,0.417315,0.494333
+2028,4,features,No alcohol (other 10 features),0.104933,0.298000
+2028,4,tree,Depth 1 (2 leaves),0.350950,0.468000
+2028,4,tree,Depth 2 (4 leaves),0.414079,0.489333
+2028,4,tree,Depth 4,0.417315,0.494333
+2028,4,tree,"Unlimited depth, min leaf 1",0.412782,0.492667
+2028,4,tree,Monotone staircase (isotonic),0.414079,0.489333
+2028,4,reference,"LightGBM, all 11 features",0.418531,0.502333
+2028,4,decision,Classification tree (majority class),0.365474,0.537333
+2028,5,final,Full model (S5),0.406096,0.497333
+2028,5,decision,Round to nearest class,0.356602,0.548000
+2028,5,decision,Nelder-Mead cut points only,0.400635,0.522667
+2028,5,decision,Never predict 8 (8 -> 7),0.400635,0.522667
+2028,5,features,All 11 features,0.405450,0.507333
+2028,5,features,Alcohol + pH,0.404579,0.504000
+2028,5,features,Alcohol + total SO2,0.406096,0.497333
+2028,5,features,No alcohol (other 10 features),0.112356,0.270333
+2028,5,tree,Depth 1 (2 leaves),0.347651,0.471333
+2028,5,tree,Depth 2 (4 leaves),0.404301,0.493000
+2028,5,tree,Depth 4,0.406096,0.497333
+2028,5,tree,"Unlimited depth, min leaf 1",0.402609,0.496000
+2028,5,tree,Monotone staircase (isotonic),0.404301,0.493000
+2028,5,reference,"LightGBM, all 11 features",0.402344,0.502667
+2028,5,decision,Classification tree (majority class),0.361220,0.550333
