@@ -15,6 +15,96 @@ uvx --with six kaggle competitions download -c nycu-big-data-2026-fall-assignmen
 cd data && unzip -o *.zip && rm *.zip
 ```
 
+## Reproducing the report (`Asg3_314561007.pdf`)
+
+Run everything from the repo root, in this order. Every script is seeded, so it gives the same numbers again.
+Scripts never overwrite a file that is already in `submissions/`. To regenerate the files, move `submissions/` away
+first, or pass `--overwrite` where the script has that flag.
+
+### 1. The final model (submission S5)
+
+```bash
+.venv/Scripts/python src/alcohol_tree.py   # -> submissions/alcohol_tree.csv (public LB 0.4459)
+```
+
+This fits a depth-3 regression tree on alcohol only (8 leaves, min 100 wines per leaf), then sets 5 cut points by
+maximising QWK on out-of-fold scores. It also writes `results/alcohol_tree_{cv,summary,leaves,confusion_counts}.csv`
+and the tree figures. The local CV in Table 5 (0.4183) comes from `results/alcohol_tree_summary.csv`.
+
+### 2. The other submissions in Table 5
+
+Five of the rows come from `src/ensemble.py`. It reads the cached out-of-fold predictions in `oof/`, so run
+`src/base_models.py` and `src/ontram.py` first. List the models explicitly, because `oof/` now holds more than the
+original nine and `nnls` would otherwise pick up all of them.
+
+```bash
+.venv/Scripts/python src/base_models.py    # 12 base learners + cat_reg -> oof/ (~2 min)
+.venv/Scripts/python src/ontram.py         # ONTRAM models -> oof/ (~9 min on CPU)
+
+# S2 + S3 and Table 2 (the 9 E02 models) -> results/ensemble_cv.csv, ens_nnls.csv, ens_single_lgbm_reg.csv
+.venv/Scripts/python src/ensemble.py --models clm rf_clf naive_of of_qwk rfsp lgbm_sp lgbm_reg lgbm_clf ebm \
+    --write nnls single:lgbm_reg
+# S10 CatBoost (Table 2 row) -> results/ensemble_cv_with_cat.csv, ens_single_cat_reg_with_cat.csv
+.venv/Scripts/python src/ensemble.py --models clm rf_clf naive_of of_qwk rfsp lgbm_sp lgbm_reg lgbm_clf ebm cat_reg \
+    --tag with_cat --write single:cat_reg
+# S6 ONTRAM hybrid -> results/ensemble_cv_alcohol.csv, ens_single_ontram_hybrid_steps_alcohol.csv
+.venv/Scripts/python src/ensemble.py --models lgbm_reg clm clm_steps ebm ebm_band ontram_si_ls ontram_gam \
+    ontram_gam_steps ontram_hybrid ontram_hybrid_steps --tag alcohol --write single:ontram_hybrid_steps
+```
+
+A `single:<model>` combiner depends only on that one model. So `ens_single_cat_reg_with_cat.csv` has the same
+predictions as the submitted `ens_single_cat_reg.csv`; only the file name differs.
+
+| Table 5 row | file | command |
+|---|---|---|
+| Final model (S5) | `alcohol_tree.csv` | `src/alcohol_tree.py` |
+| NNLS stacking of 9 models (S2) | `ens_nnls.csv` | `src/ensemble.py` (above) |
+| Final model + pH rule (S8) | `alcohol_tree_ph.csv` | `src/zone_features_qwk.py --submit` |
+| LightGBM, random search (S11) | `lgbm_searched.csv` | `src/lgbm_search.py --submit` |
+| Single tree, 11 features (S4) | `single_tree.csv` | `src/single_tree_regressor.py` |
+| LightGBM (S3) | `ens_single_lgbm_reg.csv` | `src/ensemble.py` (above) |
+| ONTRAM hybrid (S6) | `ens_single_ontram_hybrid_steps_alcohol.csv` | `src/ensemble.py` (above) |
+| CatBoost (S10) | `ens_single_cat_reg.csv` | `src/ensemble.py` (above) |
+| EBM (S1) | `ebm.csv` | `src/train.py --model ebm` |
+| Isotonic, no class-8 band (S7) | `alcohol_isotonic.csv` | `src/alcohol_isotonic.py` |
+
+The public LB scores are copied from Kaggle; the submission log is in [WRITEUP.md](WRITEUP.md) section 3. The local CV of
+each row is printed by its script.
+
+### 3. Numbers and figures in the report
+
+```bash
+.venv/Scripts/python src/score_drivers.py            # Table 1 permutation / ablation columns, Table 2 alcohol-only and no-alcohol rows (~2 min)
+.venv/Scripts/python src/explain_shap.py --model lgbm # Table 1 SHAP shares -> results/shap_importance_lgbm.csv
+.venv/Scripts/python src/research_questions.py       # Q1.3 mean quality per alcohol band -> results/rq_alcohol_bins.csv
+# the MLP for six_families.py runs in a separate TensorFlow 2.10 env (~3 min) -> oof/mlp_face.npz
+uv run --no-project --python 3.10 --with "tensorflow==2.10.*" --with "numpy<1.24" --with "pandas<2.1" \
+    --with "scikit-learn<1.4" --with "scipy<1.12" --with "matplotlib<3.9" python src/mlp_face.py
+.venv/Scripts/python src/six_families.py             # Q1.4 "6,037 wines wrong for all six"
+.venv/Scripts/python src/error_overlap.py tree       # Q2.2 tree and LightGBM agree on 97.5 % of wines (stdout)
+.venv/Scripts/python src/report_assets.py            # Figure 1, Tables 3, 4 and 6, Figure 2 (needs submissions/alcohol_tree.csv)
+.venv/Scripts/python src/report_cv.py                # Q3.1 accuracy 50.3 %, within one class 91.7 %, MAE 0.60, 6 -> 5 errors
+.venv/Scripts/python src/explain_ebm.py              # Q4.3 EBM vs LightGBM alcohol effect, correlation 0.99
+```
+
+| report item | source |
+|---|---|
+| Q1.1 class shares, Q1.2 correlations | `data/train.csv`; also shown in the dashboard's Overview tab |
+| Table 1 | `results/score_drivers.csv` (permutation, ablation, SHAP share), `results/shap_importance_lgbm.csv` |
+| Q1.3 alcohol staircase | `results/rq_alcohol_bins.csv`; the fall above 12.65 % is in `results/alcohol_tree_leaves.csv` |
+| Table 2 | `results/ensemble_cv.csv`, `results/ensemble_cv_with_cat.csv` (CatBoost), `results/score_drivers.csv` (alcohol only / without alcohol) |
+| Q1.4 cut points vs rounding (+0.08-0.13) | `src/train.py` baselines, E01 in [WRITEUP_ARCHIVE.md](WRITEUP_ARCHIVE.md) |
+| Figure 1 | `figures/report/framework.png` |
+| Tables 3, 4, 6 | `results/report_ablation.csv` (means, changes, folds better / worse), `results/report_ablation_folds.csv` (per seed and fold), `figures/report/ablation.png` |
+| Q3.1 per-class results | `results/report_cv_classes.csv`, `results/report_cv_confusion.csv` (counts averaged over the three seeds) |
+| Q3.4 class-8 band (-0.0118 on the LB) | S5 vs S7 in the submission log |
+| Figure 2 and the case study | `figures/report/case_study.png`, `results/report_case_study.csv` (wines 16501, 23540, 18304) |
+| Q4.3 LightGBM never right on 3 / 4 (5 wines) | error analysis in `src/score_drivers.py`, E13 in [WRITEUP.md](WRITEUP.md) |
+| Q4.3 EBM vs LightGBM, correlation 0.99 | `results/ebm_vs_shap.csv` (`corr_ebm_vs_shap_lgbm` for alcohol) |
+
+To redraw the report figures from the saved CSVs without rerunning the ablation, use
+`src/report_assets.py --skip-ablation`.
+
 ## Data
 
 - `data/train.csv`: 15,000 rows with columns `id`, the 11 features and `quality`. Quality is stored as a
@@ -28,93 +118,44 @@ cd data && unzip -o *.zip && rm *.zip
 ## Layout
 
 ```
-src/common.py       load_data, qwk, threshold fitting (regression -> classes), stratified folds, write_submission,
-                    alcohol step indicators / alcohol band features
-src/train.py        single-model 5-fold CV baseline: --model {lgbm, ebm, ridge}
-src/base_models.py  12 base learners -> oof/<name>.npz (OOF + test predictions)
-src/ensemble.py     combiners over oof/, scored by nested CV -> results/ensemble_cv[_tag].csv, submissions/ens_*.csv
-src/ontram.py       ONTRAM ordinal neural networks (Kook et al. 2022): CV, --report (NLL/RPS), --interpret
-src/explain_shap.py TreeSHAP for CatBoost / LightGBM regression -> figures/shap_<model>/, results/shap_importance_<model>.csv
-src/explain_ebm.py  EBM shape functions vs LightGBM SHAP -> figures/ebm[_band]/, results/ebm[_band]_{terms,vs_shap}.csv
-src/score_drivers.py which features the QWK score depends on (LightGBM refits, nested CV) -> results/score_*.csv/json
-src/two_stage.py    E14: other 10 features first, then alcohol (stacked) vs an additive LightGBM -> results/two_stage*.csv
-src/research_questions.py  E15: importance agreement, alcohol plateau, acidity x sugar interaction -> results/rq_*.csv
-src/alcohol_interactions.py E21: focused alcohol x pH / citric-acid tests -> results/alcohol_interactions*.csv
-src/class_analysis.py      E16: per-class profiles, adjacent-class boundary models, one-vs-rest -> results/class_*.csv
-src/class5_vs_rest.py      E25: binary class-5-vs-rest LightGBM with an out-of-fold class-distribution table
-src/single_tree_regressor.py E26: one tuned DecisionTreeRegressor vs LightGBM, with QWK thresholds -> results/single_tree_regressor_*.csv, submissions/single_tree.csv
-src/imbalance.py           E17: class weights, SMOTE, balanced / ordinal classifiers vs lgbm_reg -> results/imbalance*.csv
-src/ordinal_losses.py      E18: CORAL, distance-aware NLL (SORD), EMD vs MSE / CE in one MLP -> results/ordinal_losses*.csv
-src/hierarchical.py        E19: alcohol-only group routing, then feature-based class decisions -> results/hierarchical*.csv
-src/hierarchical_sulfur.py E20: separate class 5 first, then route A/B with alcohol + total SO2 -> results/hierarchical_sulfur*.csv
-src/hierarchical_thresholds.py E23: shared regression score with global vs router-specific thresholds -> results/hierarchical_thresholds*.csv
-src/specialist_56.py       E24: refine six-class predictions with a class-5/6 specialist -> results/specialist_56*.csv
-src/mlp_face.py            E27: Keras MLP + FACE exact attributions (separate TF 2.10 env) -> results/mlp_face_*.csv
-src/mlp_no_alcohol.py      E28: the E27 MLP without alcohol, FACE importance (TF 2.10 env) -> results/mlp_no_alcohol_*.csv
-src/vendor/mlpxai/         FACE explainer, vendored unchanged from github.com/CarlesBou/mlpxai (CC0)
-dashboard/          Dash dashboard: app.py (layout, callbacks), eda.py + models.py (numbers), charts.py (figures),
-                    findings.py (written interpretation), assets/
-figures/            SHAP plots, EBM shape functions, ontram GAM / hybrid / alcohol-effect plots
-data/               competition files (gitignored)
-oof/                cached base-model predictions (gitignored)
-submissions/        generated CSVs (gitignored)
+src/common.py            load_data, qwk, cut-point fitting (regression score -> classes), folds, write_submission
+src/alcohol_tree.py      the final model: depth-3 regression tree on alcohol + QWK cut points -> submissions/alcohol_tree.csv
+src/base_models.py       base learners -> oof/<name>.npz (OOF + test predictions)
+src/ontram.py            ONTRAM ordinal neural networks (Kook et al. 2022) -> oof/
+src/ensemble.py          combiners over oof/, scored by nested CV -> results/ensemble_cv[_tag].csv, submissions/ens_*.csv
+src/train.py             single-model baselines (EBM submission S1)
+src/alcohol_isotonic.py, src/alcohol_search.py, src/single_tree_regressor.py, src/lgbm_search.py, src/zone_features_qwk.py
+                         the comparison submissions in Table 5
+src/score_drivers.py     which features the QWK score depends on (permutation, drop-column, alcohol-only)
+src/explain_shap.py      TreeSHAP for LightGBM / CatBoost
+src/explain_ebm.py       EBM shape functions vs LightGBM SHAP
+src/research_questions.py, src/six_families.py, src/error_overlap.py, src/mlp_face.py
+                         supporting numbers for Q1-Q2 (alcohol bands, shared errors, tree vs LightGBM agreement)
+src/report_assets.py     ablation (Tables 3, 4, 6), framework and case-study figures
+src/report_cv.py         per-class CV results of the final model (Q3.1)
+src/vendor/mlpxai/       FACE explainer used by mlp_face.py, vendored unchanged from github.com/CarlesBou/mlpxai (CC0)
+dashboard/               Dash EDA dashboard
+figures/report/          the report's figures; other figures/ folders come from the side experiments
+results/                 CSV outputs of every script
+data/, oof/, submissions/  competition files, cached OOF predictions, generated CSVs (gitignored)
 ```
 
-## EDA dashboard
+The other scripts in `src/` are side experiments that did not change the final model. They are documented in
+[WRITEUP.md](WRITEUP.md) and [WRITEUP_ARCHIVE.md](WRITEUP_ARCHIVE.md).
+
+## Dashboard
 
 ```bash
 .venv/Scripts/python src/score_drivers.py         # once, ~2 min: the model analysis the "Models" tab reads
-.venv/Scripts/python src/hierarchical.py          # E19: alcohol-routed hierarchy for the "Experiments" tab
-.venv/Scripts/python src/hierarchical_sulfur.py   # E20: add total sulfur dioxide to A/B routing
-.venv/Scripts/python src/alcohol_interactions.py  # E21: focused alcohol x pH / citric-acid comparisons
-.venv/Scripts/python src/hierarchical_thresholds.py # E23: replace branch classifiers with score thresholds
-.venv/Scripts/python src/specialist_56.py        # E24: specialist refines only first-stage 5/6 predictions
-.venv/Scripts/python src/class5_vs_rest.py       # E25: classify quality 5 vs all other qualities
-.venv/Scripts/python src/single_tree_regressor.py # E26: single regression tree with nested-CV LightGBM comparison
-.venv/Scripts/python src/residual_lgbm.py         # E32: alcohol LightGBM + lambda x residual LightGBM
-.venv/Scripts/python src/split_ensemble.py        # E33: alcohol-only / no-alcohol LightGBM blend + SHAP, ~4 min
-.venv/Scripts/python src/plot_alcohol_quality.py  # figure: alcohol vs quality (counts, band means, class mix)
-.venv/Scripts/python src/alcohol_tree.py          # E34: decision tree on alcohol only
-.venv/Scripts/python src/alcohol_linear.py        # E35: linear / polynomial regression on alcohol only
-.venv/Scripts/python src/alcohol_isotonic.py      # E36: isotonic regression on alcohol only
-.venv/Scripts/python src/feature_trees.py         # E37: one tree per feature, then a final tree on their outputs
-.venv/Scripts/python src/alcohol_search.py        # E38: configuration search, alcohol-only tree and isotonic
-.venv/Scripts/python src/tsd_linear.py            # E40: shape of total SO2 and pH; linear TSD on top of alcohol
-.venv/Scripts/python src/alcohol_losses.py        # E41: CORAL, calibration and QWK-cost losses, alcohol-only models
-.venv/Scripts/python src/alcohol_cal.py           # E42: Confidence-Aware Learning (CE + CRL), alcohol-only models
-uv run --no-project --python 3.10 --with "tensorflow==2.10.*" --with "numpy<1.24" --with "pandas<2.1" \
-    --with "scikit-learn<1.4" --with "scipy<1.12" --with "matplotlib<3.9" python src/mlp_face.py  # E27, ~3 min
-uv run --no-project --python 3.10 --with "tensorflow==2.10.*" --with "numpy<1.24" --with "pandas<2.1" \
-    --with "scikit-learn<1.4" --with "scipy<1.12" --with "matplotlib<3.9" python src/mlp_no_alcohol.py  # E28, ~2 min
-uv run --no-project --python 3.10 --with "tensorflow==2.10.*" --with "numpy<1.24" --with "pandas<2.1" \
-    --with "scikit-learn<1.4" --with "scipy<1.12" --with "matplotlib<3.9" python src/mlp_alcohol_constraints.py  # E29
-uv run --no-project --python 3.10 --with "tensorflow==2.10.*" --with "numpy<1.24" --with "pandas<2.1" \
-    --with "scikit-learn<1.4" --with "scipy<1.12" --with "matplotlib<3.9" python src/mlp_residual_lambda.py  # E30
-uv run --no-project --python 3.10 --with "tensorflow==2.10.*" --with "numpy<1.24" --with "pandas<2.1" \
-    --with "scikit-learn<1.4" --with "scipy<1.12" --with "matplotlib<3.9" python src/mlp_residual_face_stability.py  # E31
 .venv/Scripts/python dashboard/app.py             # http://127.0.0.1:8050 (--port, --debug)
 ```
 
-Nine tabs: written findings (the interpretation, with every number computed live), overview (class balance,
-correlation with quality, summary statistics), a single-feature explorer (train vs test distribution, mean quality
-and class mix across the range), correlations (matrix and a 2-D mean-quality grid), the alcohol step effect, data
-quality / train-vs-test drift, a **By class** explorer (feature distributions and a raw-average heatmap by quality
-class), models (leaderboard, what the score depends on, and error analysis of out-of-fold predictions), and
-experiments E15-E28 (research questions, class imbalance, ordinal loss functions, alcohol-routed hierarchies, alcohol
-interactions, router-specific cut points, a class-5/6 specialist, class 5 vs rest, and the
-single decision tree with its figure, leaf rules, confusion matrix and public-LB score, FACE on an MLP, and the same MLP without alcohol). Every chart has a table view, and there is a light / dark switch. A tab can be opened from the URL, e.g. `/?tab=models&theme=dark`.
+Tabs: written findings, overview (class balance, correlation with quality, summary statistics), a single-feature
+explorer, correlations, the alcohol step effect, data quality / train-vs-test drift, a by-class explorer, models
+(leaderboard, what the score depends on, error analysis), and experiments (results of the side experiments in
+WRITEUP.md). Every chart has a table view, and there is a light / dark switch. A tab can be opened from the URL, e.g. `/?tab=models&theme=dark`.
 
-## Ensemble (following Buczak, Horn & Pauly, 2025)
-
-```bash
-.venv/Scripts/python src/base_models.py           # ~2 min on 28 cores; cached models are skipped (--force to redo)
-.venv/Scripts/python src/ensemble.py --write nnls hill tutz   # existing submissions are not overwritten (--overwrite, --tag)
-.venv/Scripts/python src/explain_shap.py --model cat         # or --model lgbm
-.venv/Scripts/python src/explain_ebm.py                     # EBM shape functions vs SHAP (--band: with floor(alcohol))
-.venv/Scripts/python src/ontram.py                          # 8 ONTRAM models -> oof/ (~9 min on CPU)
-.venv/Scripts/python src/ontram.py --report                 # NLL / RPS / QWK of all probabilistic models
-.venv/Scripts/python src/ontram.py --interpret              # SI-LS vs CLM, GAM shapes, alcohol curves, hybrid coefficients
-```
+## Base models and combiners (following Buczak, Horn & Pauly, 2025)
 
 Base learners: the paper's methods plus boosted variants.
 
@@ -143,11 +184,6 @@ the other 1/5.
 
 **Results, the submission log and the experiment history are in [WRITEUP.md](WRITEUP.md).**
 Superseded and side-branch experiments are archived verbatim in [WRITEUP_ARCHIVE.md](WRITEUP_ARCHIVE.md).
-
-## Single-model baseline
-
-`.venv/Scripts/python src/train.py --model {lgbm,ebm,ridge}` runs one model with the old E01 settings (see
-[WRITEUP.md](WRITEUP.md)). The tuned models are in `src/base_models.py`.
 
 ## References
 
